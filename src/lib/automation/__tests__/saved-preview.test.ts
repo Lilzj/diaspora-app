@@ -18,9 +18,11 @@ import {
   type AutomationSchedule,
   type AutomationStatus,
 } from '@/types/automation';
+import { AUTOMATION_GAPS } from '@/config/automation-gaps';
 import { ACTION_CATALOG, actionDefinition } from '../actions';
 import { CONDITION_CATALOG } from '../conditions';
 import { buildPreview, type DependencyContext } from '../dependencies';
+import { defaultSchedule } from '../schedule';
 import { TRIGGER_CATALOG, triggerDefinition } from '../triggers';
 
 const WILL_RUN = 'This will run whenever its trigger happens.';
@@ -270,14 +272,29 @@ describe('who it reaches', () => {
     for (const audience of [null, JUST_YOU, FOLLOWERS]) expect(reached(key, audience)).toMatchObject({ kind: 'self' });
   });
 
-  it('is said not to be known in the builder’s list whenever its card says so', () => {
-    const draft = automation('community', 'DRAFT');
+  // The builder said "Diaspora cannot run this automatically yet" of one that runs, for want of the number.
+  it.each([
+    ['can run all of it', null, null],
+    ['cannot run its trigger', 'trigger', 'communityTriggers'],
+    ['cannot check its condition', 'condition', 'analyticsThresholds'],
+    ['cannot do its action', 'action', 'automationNotificationDispatch'],
+    ['cannot run its schedule', 'schedule', 'automationScheduler'],
+  ])('changes nothing else the builder says, where Diaspora %s', (_, denied, gap) => {
+    const draft = automation('community', 'DRAFT', {
+      conditions: [{ id: 'c1', key: 'countAbove', operator: 'greaterThan', value: 100 }],
+      schedule: defaultSchedule('daily'),
+    });
+    const asked = (audience: AutomationAudience | null) =>
+      card(draft, ADMINISTRATOR, {
+        audience,
+        saved: undefined,
+        servedSupport: (kind) => (kind === denied ? 'BACKEND_GAP' : 'CONNECTED'),
+        hasScheduler: denied !== 'schedule',
+      });
 
-    for (const audience of [null, JUST_YOU]) {
-      const asked = card(draft, ADMINISTRATOR, { audience, saved: undefined });
-      expect(asked.audience).toBeNull();
-      expect(labels(asked)).toContain('Who this reaches is not known yet');
-    }
+    const known = asked(FOLLOWERS);
+    expect(known.gapIds).toEqual(gap ? [AUTOMATION_GAPS[gap].id] : []);
+    for (const audience of [null, JUST_YOU]) expect(asked(audience)).toEqual({ ...known, audience: null });
   });
 });
 
@@ -378,7 +395,6 @@ describe('the builder', () => {
         'You do not have permission to use this trigger',
         'You do not have permission to “Tell the community”',
         'Choose which community this acts in',
-        'Who this reaches is not known yet',
         'You are offline',
       ])
     );

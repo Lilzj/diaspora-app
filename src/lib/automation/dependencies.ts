@@ -411,25 +411,7 @@ export function checkDependencies(
     });
   }
 
-  // ── 8. Audience known — §34 ───────────────────────────────────────────────
-  // A saved one runs whether or not anybody is told how many it reaches.
-  if (!saved && anyReachesOtherPeople(draft.actions.map((action) => action.key))) {
-    if (audienceOf(draft, context.audience)?.provenance !== 'server') {
-      dependencies.push({
-        kind: 'scope',
-        label: 'Who this reaches is not known yet',
-        state: 'gap',
-        detail:
-          'Diaspora cannot work out how many people this would reach yet. It will only ever be sent to people who are eligible and who have not turned these notifications off.',
-        actionLabel: null,
-        actionRoute: null,
-        gapId: AUTOMATION_GAPS.audienceEvaluation?.id ?? null,
-        blocksActivation: false,
-      });
-    }
-  }
-
-  // ── 9. Schedule valid — §41 · §43 ─────────────────────────────────────────
+  // ── 8. Schedule valid — §41 · §43 ─────────────────────────────────────────
   if (draft.schedule) {
     const scheduleIssues = validateSchedule(draft.schedule, context.now);
     const blocking = scheduleIssues.filter((issue) => issue.severity === 'error');
@@ -479,7 +461,7 @@ export function checkDependencies(
     }
   }
 
-  // ── 10. Offline — §61 ─────────────────────────────────────────────────────
+  // ── 9. Offline — §61 ──────────────────────────────────────────────────────
   // A saved one is on or off whatever this phone can reach. It is only turning it on that
   // needs a connection, so only somebody offered that button is told.
   const canTurnOn = !saved || nextStep(saved, context.access ?? noAutomationAccess()).button === 'turnOn';
@@ -852,6 +834,7 @@ export function presentServerOutcomes(
 
 /**
  * Who it reaches. Null where it tells other people and the server has not said whom.
+ * That is no dependency: the automation runs all the same.
  *
  * The server counts everybody a scope could reach, whatever the automation does there. So its
  * count says nothing of one that tells nobody else, and its "Just you.", for a member's own

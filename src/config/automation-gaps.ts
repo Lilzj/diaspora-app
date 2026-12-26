@@ -2174,7 +2174,7 @@ export const AUTOMATION_GAPS: Record<string, AutomationGap> = {
     coverage: 'none',
     existingBackendCapability: [
       'RESOLVED (Remediation Wave C-02). `POST /automations/audience` answers with a count and a sentence, never a member list, and small counts are banded — `estimatedRecipients` is null both when the platform cannot say **and** when the true figure is between 1 and 9, so an audience preview cannot be used to count a community.',
-      'The request carries `scope` **and** `actionKeys`, and the count is per-action: `notify.community` reaches a community and `notify.self` reaches one person. The certified client sent only the scope until this wave, which asks “how many people are in this scope” — a different question, and on a community automation a larger and more alarming number than the true one.',
+      'The request carries `scope` **and** `actionKeys`, and the server reads only the scope (`GetAudienceQueryHandler`, read 26 Dec 2026): it counts everybody that scope could reach, whatever the automation does there. This entry called the count per-action until then. `audienceOf` in `lib/automation/dependencies.ts` takes no count for an automation that tells nobody else.',
       'Community statistics remain Phase 13’s own gap; this is a different question and now has its own answer.',
     ],
     missingBackendCapability: [
