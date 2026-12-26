@@ -42,6 +42,9 @@ export type {
   ScheduleEditorProps,
 } from './BuilderControls';
 
+export { BuilderQuestions } from './BuilderQuestions';
+export type { BuilderQuestionsProps } from './BuilderQuestions';
+
 export {
   AutomationPreviewCard,
   AudienceCard,

@@ -48,7 +48,6 @@ import {
   type ServedSupportLookup,
 } from '@/lib/automation/served-support';
 import { OPERATOR_LABELS } from '@/lib/automation/conditions';
-import { REMINDER_OFFSETS, describeOffset } from '@/lib/automation/schedule';
 import { firesInBackground } from '@/lib/automation/triggers';
 import type {
   AutomationActionDefinition,
@@ -733,16 +732,6 @@ export function ScheduleEditor({
 }: ScheduleEditorProps) {
   const { tokens } = useTheme();
 
-  if (schedule.frequency === 'eventRelative') {
-    return (
-      <EventOffsetEditor
-        schedule={schedule}
-        onChange={onChange}
-        nextOccurrenceLabel={nextOccurrenceLabel}
-      />
-    );
-  }
-
   const hour = schedule.hour ?? 9;
   const minute = schedule.minute ?? 0;
 
@@ -881,76 +870,6 @@ export function ScheduleEditor({
           </Text>
         </Card>
       ) : null}
-    </View>
-  );
-}
-
-interface EventOffsetEditorProps {
-  schedule: AutomationSchedule;
-  onChange: (schedule: AutomationSchedule) => void;
-  nextOccurrenceLabel: string | null;
-}
-
-/** §12's offsets. A separate editor because the choice is one list, not four. */
-function EventOffsetEditor({ schedule, onChange, nextOccurrenceLabel }: EventOffsetEditorProps) {
-  const { tokens } = useTheme();
-  const current = schedule.eventOffset?.minutesBefore ?? 60 * 24;
-
-  const label = useMemo(
-    () => (schedule.eventOffset ? describeOffset(schedule.eventOffset) : null),
-    [schedule.eventOffset]
-  );
-
-  return (
-    <View testID="automation-offset-editor">
-      <View accessibilityRole="radiogroup" accessibilityLabel="How long before">
-        {REMINDER_OFFSETS.map((offset) => (
-          <OptionRow
-            key={offset.minutes}
-            label={offset.label}
-            selected={current === offset.minutes}
-            onPress={() =>
-              onChange({
-                ...schedule,
-                eventOffset: { minutesBefore: offset.minutes, anchor: 'start' },
-              })
-            }
-            testID={`automation-offset-${offset.minutes}`}
-          />
-        ))}
-      </View>
-
-      <Card
-        variant="inset"
-        padding="none"
-        className="px-3 py-2.5 mt-1"
-        accessible
-        accessibilityRole="text"
-        accessibilityLabel={`This runs ${label ?? ''} in ${schedule.timezone.label}`}
-      >
-        <Text
-          style={{ color: tokens.color.text.primary }}
-          className="text-xs font-bold leading-relaxed"
-        >
-          {label}
-        </Text>
-        {/* §42's whole point, in one line: the offset is in the *event's* zone,
-            so it stays right if the member travels. */}
-        <Text
-          style={{ color: tokens.color.text.secondary }}
-          className="text-[11px] font-semibold mt-0.5"
-        >
-          {schedule.timezone.label}
-        </Text>
-        {nextOccurrenceLabel ? (
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-bold mt-1"
-          >
-            {nextOccurrenceLabel}
-          </Text>
-        ) : null}
-      </Card>
     </View>
   );
 }

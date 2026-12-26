@@ -49,7 +49,7 @@ import {
   AutomationTestButton,
   RunRow,
 } from '@/components/automation';
-import { belongsToAGroup, describeStop, nextStep, pauseWarning } from '@/lib/automation/authority';
+import { belongsToAGroup, deleteWarning, describeStop, nextStep, pauseWarning } from '@/lib/automation/authority';
 import { triggerDefinition } from '@/lib/automation/triggers';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { toAutomationError, type AutomationError } from '@/lib/automation/errors';
@@ -141,7 +141,7 @@ export default function AutomationDetailScreen() {
   const handleDelete = useCallback(() => {
     if (!automation) return;
 
-    showAlert({ type: 'error', title: 'Delete this automation?', message: 'It will stop running and cannot be brought back. Anything it has already done stays as it is.', buttons: [
+    showAlert({ type: 'error', title: 'Delete this automation?', message: deleteWarning(automation), buttons: [
         { text: 'Keep it', style: 'cancel' },
         {
           text: 'Delete',

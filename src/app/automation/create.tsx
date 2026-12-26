@@ -38,7 +38,6 @@ import { Input } from '@/components/Input';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { Chip } from '@/components/Chip';
 import { TestSubjectPicker } from '@/components/automation';
 import { useTheme } from '@/design-system';
 import {
@@ -56,14 +55,14 @@ import {
   AutomationErrorNotice,
   AutomationPreviewCard,
   AutomationTestButton,
+  BuilderQuestions,
   ConditionEditor,
-  CountryValueEditor,
   GroupScopeHeader,
   NoGroupYet,
   ScheduleEditor,
   TriggerPicker,
 } from '@/components/automation';
-import { triggerDefinition, triggersForOwner } from '@/lib/automation/triggers';
+import { runsOnTheirClock, triggerDefinition, triggersForOwner } from '@/lib/automation/triggers';
 import { conditionDefinition, conditionsForTrigger } from '@/lib/automation/conditions';
 import { actionDefinition, actionsForTrigger, anyReachesOtherPeople } from '@/lib/automation/actions';
 import { canUseAction, canUseTrigger } from '@/lib/automation/access';
@@ -72,7 +71,8 @@ import { isMissingItsGroup, runsUnderYouNote, whyNotCreate } from '@/lib/automat
 import { usePresence } from '@/hooks/presence';
 import { ARRIVAL_PRIVACY_NOTE, ARRIVAL_TRIGGER_KEY } from '@/lib/automation/arrival-presence';
 import { servedToOwner } from '@/lib/automation/served-support';
-import { applyTemplateField, draftFromTemplate, readFieldValue, templateById } from '@/lib/automation/templates';
+import { questionsFor } from '@/lib/automation/reminder-time';
+import { draftFromTemplate, templateById } from '@/lib/automation/templates';
 import {
   nameForDraft,
   withActionToggled,
@@ -82,7 +82,7 @@ import { defaultSchedule, previewNextOccurrence } from '@/lib/automation/schedul
 import { canSaveDraft, issuesForStep, validateDraft } from '@/lib/automation/validation';
 import { canSimulate } from '@/lib/automation/simulation';
 import { trackAutomationEvent } from '@/lib/automation/events';
-import type { AutomationDraft, AutomationTemplate } from '@/types/automation';
+import type { AutomationDraft } from '@/types/automation';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function AutomationBuilderScreen() {
@@ -182,6 +182,7 @@ export default function AutomationBuilderScreen() {
   }, []);
 
   const trigger = draft.trigger ? triggerDefinition(draft.trigger.key) : undefined;
+  const questions = questionsFor(draft, template);
 
   // Who may use a part is the deployment's to say, and it says so in the
   // catalogue. This build's own table stays the answer only for a part the
@@ -224,7 +225,6 @@ export default function AutomationBuilderScreen() {
    */
   const selectTrigger = useCallback(
     (key: string) => {
-      const definition = triggerDefinition(key);
       const hasWork = draft.conditions.length > 0 || draft.actions.length > 0;
 
       const apply = () => {
@@ -233,7 +233,7 @@ export default function AutomationBuilderScreen() {
           trigger: template?.trigger.key === key ? template.trigger : { key, parameters: {} },
           conditions: [],
           actions: [],
-          schedule: definition?.delivery === 'schedule' ? defaultSchedule('daily') : null,
+          schedule: runsOnTheirClock(key) ? defaultSchedule('daily') : null,
         }));
         trackAutomationEvent('automation.trigger.selected', { triggerKey: key });
       };
@@ -307,9 +307,7 @@ export default function AutomationBuilderScreen() {
       <KeyboardAwareScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter }} extraBottomInset={116}>
         {/* A template's questions come first, because for most people they are
             the only thing on this screen that needs an answer. */}
-        {template && template.fields.length > 0 ? (
-          <TemplateFields template={template} draft={draft} onChange={setDraft} />
-        ) : null}
+        <BuilderQuestions questions={questions.first} draft={draft} onChange={setDraft} />
 
         <Section title="Name">
           <Input
@@ -399,6 +397,7 @@ export default function AutomationBuilderScreen() {
             enabledChannels={support?.enabledChannels ?? ['InApp']}
             servedSupport={servedSupport}
           />
+          <BuilderQuestions questions={questions.then} draft={draft} onChange={setDraft} />
           <IssueList issues={issuesForStep(issues, 'actions')} />
         </Section>
 
@@ -645,90 +644,6 @@ function AddConditionMenu({
         </Text>
       </Pressable>
     </Card>
-  );
-}
-
-/** A template's questions — the two or three decisions genuinely the member's. */
-function TemplateFields({
-  template,
-  draft,
-  onChange,
-}: {
-  template: AutomationTemplate;
-  draft: AutomationDraft;
-  onChange: (draft: AutomationDraft) => void;
-}) {
-  const { tokens } = useTheme();
-
-  return (
-    <View className="mt-3">
-      {template.fields.map((field, index) => {
-        const currentValue = readFieldValue(draft, field);
-
-        return (
-          <View key={`${field.target}-${field.targetId ?? field.key}-${index}`} className="mb-4">
-            <Text
-              style={{ color: tokens.color.text.primary }}
-              className="text-[13px] font-bold mb-1"
-            >
-              {field.label}
-            </Text>
-            {field.helpText ? (
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-[11px] font-medium mb-2 leading-relaxed"
-              >
-                {field.helpText}
-              </Text>
-            ) : null}
-
-            {field.choices ? (
-              <View className="flex-row flex-wrap">
-                {field.choices.map((choice) => (
-                  <Chip
-                    key={choice.value}
-                    label={choice.label}
-                    size="sm"
-                    accessibilityRole="radio"
-                    selected={String(currentValue ?? '') === choice.value}
-                    onPress={() => onChange(applyTemplateField(draft, field, choice.value))}
-                    className="mr-1.5 mb-1.5"
-                  />
-                ))}
-              </View>
-            ) : field.valueKind === 'country' ? (
-              // The code the platform compares, chosen by name — see
-              // `CountryValueEditor`. A text box here asked for "Mauritius" and
-              // the platform compares `MU`.
-              <CountryValueEditor
-                value={(currentValue ?? null) as AutomationDraft['conditions'][number]['value']}
-                isList={false}
-                onChange={(next) => onChange(applyTemplateField(draft, field, next))}
-              />
-            ) : (
-              <Input
-                accessibilityLabel={field.label}
-                value={currentValue === null || currentValue === undefined ? '' : String(currentValue)}
-                onChangeText={(text) =>
-                  onChange(
-                    applyTemplateField(
-                      draft,
-                      field,
-                      field.valueKind === 'money' || field.valueKind === 'number'
-                        ? text === ''
-                          ? null
-                          : Number(text)
-                        : text
-                    )
-                  )
-                }
-                keyboardType={field.valueKind === 'money' || field.valueKind === 'number' ? 'numeric' : 'default'}
-              />
-            )}
-          </View>
-        );
-      })}
-    </View>
   );
 }
 

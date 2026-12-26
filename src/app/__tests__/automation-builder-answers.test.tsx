@@ -134,6 +134,19 @@ const goOffline = () => act(() => useConnectivityStore.getState().recordNetworkF
 const openedPageOf = async (id: string) =>
   waitFor(() => expect(mockReplace).toHaveBeenCalledWith(`/automation/${id}`));
 
+const remindMe = (time: string): void => {
+  fireEvent.press(screen.getByRole('radio', { name: time }));
+};
+
+/** The builder without a template, with a trigger and a step chosen by hand. */
+async function buildFromNothing(trigger: string, action: string) {
+  mockParams = {};
+  await openBuilder(DRAFT);
+  fireEvent.press(await screen.findByTestId(`automation-trigger-option-${trigger}`));
+  fireEvent.press(await screen.findByTestId(`automation-action-option-${action}`));
+  await screen.findByRole('button', { name: SAVE });
+}
+
 describe('“Save and turn on”', () => {
   it('saves one that is on from the start, and opens its page', async () => {
     await openBuilder();
@@ -220,13 +233,10 @@ describe('“Save and turn on”', () => {
   const rename = (): void => {
     fireEvent.changeText(screen.getByLabelText('Name for this automation'), 'Before I fly');
   };
-  const askForAnHour = (): void => {
-    fireEvent.press(screen.getAllByRole('radio', { name: '1 hour before' })[0]);
-  };
 
   it.each([
     ['its name', rename, { name: 'Before I fly' }],
-    ['anything else', askForAnHour, { trigger: { parameters: '{"offsetMinutes":"60"}' } }],
+    ['anything else', () => remindMe('3 hours before'), { actions: [{ parameters: '{"offsetMinutes":"180"}' }] }],
   ])('leaves one, with the change, when they change %s after an answer was lost', async (_what, change, changed) => {
     platform.fates = ['unconfirmed'];
     await openBuilder();
@@ -332,13 +342,7 @@ describe('saving with no connection', () => {
 });
 
 describe('an automation that watches for an arrival', () => {
-  const buildOne = async () => {
-    mockParams = {};
-    await openBuilder(DRAFT);
-    fireEvent.press(await screen.findByTestId('automation-trigger-option-location.enteredArea'));
-    fireEvent.press(await screen.findByTestId('automation-action-option-notify.self'));
-    await screen.findByRole('button', { name: SAVE });
-  };
+  const buildOne = () => buildFromNothing('location.enteredArea', 'notify.self');
 
   it('asks for the member’s location once it is saved', async () => {
     await buildOne();
@@ -363,6 +367,59 @@ describe('an automation that watches for an arrival', () => {
   });
 });
 
+describe('how long before a reminder comes', () => {
+  const ASKED = 'How long before do you want the reminder?';
+  const REMINDER = 'automation-action-option-reminder.schedule';
+  const threeHours = [{ key: 'reminder.schedule', parameters: '{"offsetMinutes":"180"}' }];
+
+  it('is asked once by the template, and goes with the reminder', async () => {
+    await openBuilder();
+    expect(screen.getAllByText(/How long before/)).toHaveLength(1);
+    remindMe('3 hours before');
+    press(SAVE);
+
+    await openedPageOf('made-1');
+    expect(platform.saved[0].sent).toMatchObject({
+      trigger: { key: 'event.rsvpConfirmed', parameters: '{}' },
+      actions: threeHours,
+      schedule: null,
+    });
+  });
+
+  it('is asked once when they take the template’s reminder out and tick it again', async () => {
+    await openBuilder();
+    fireEvent.press(screen.getByTestId(REMINDER));
+    expect(screen.queryByText(ASKED)).toBeNull();
+
+    fireEvent.press(screen.getByTestId(REMINDER));
+    remindMe('3 hours before');
+    press(SAVE);
+
+    await openedPageOf('made-1');
+    expect(platform.saved[0].sent.actions).toMatchObject(threeHours);
+  });
+
+  it('is asked in an automation they build themselves', async () => {
+    await buildFromNothing('event.created', 'reminder.schedule');
+    expect(screen.getByText(ASKED)).toBeTruthy();
+    remindMe('3 hours before');
+    press(SAVE);
+
+    await openedPageOf('made-1');
+    expect(platform.saved[0].sent.actions).toMatchObject(threeHours);
+  });
+
+  it.each(['event.startingSoon', 'job.closingSoon'])('is not asked for %s alone, which the platform has a time for', async (trigger) => {
+    await buildFromNothing(trigger, 'notify.self');
+    expect(screen.queryByText(/How long before|Every day/)).toBeNull();
+    press(SAVE);
+
+    await openedPageOf('made-1');
+    // With one, the platform would run it every day as well, about nothing.
+    expect(platform.saved[0].sent.schedule).toBeNull();
+  });
+});
+
 describe('“Test”', () => {
   const PHONES_RESULT = 'automation-simulation-result';
   const ACCEPTED = { data: { run: { conditionOutcomes: [] } } };
@@ -382,6 +439,22 @@ describe('“Test”', () => {
 
     expect(screen.queryByText(words)).toBeNull();
     expect(screen.getByRole('button', { name: SAVE })).toBeTruthy();
+  });
+
+  // This build's own table calls a reminder "not built yet", and the platform has set them all along.
+  it.each([
+    ['happens, when the platform can set one', true, 'Nothing was actually done. In a real run this would happen.'],
+    ['does not happen, when it cannot', false, 'Diaspora cannot do this automatically yet, so nothing would happen.'],
+  ])('says of the reminder that it %s', async (_what, isAvailable, words) => {
+    const reminder = { key: 'reminder.schedule', domain: 'events', isAvailable, allowedOwners: null };
+    mock.onGet('/automations/catalog').reply(200, { data: { triggers: [], conditions: [], actions: [reminder] } });
+    mock.onPost('/automations/simulate').reply(200, ACCEPTED);
+    await openBuilder();
+    await waitFor(() => expect(client.getQueryData(automationKeys.catalog())).toBeTruthy());
+    press(TEST);
+
+    const sheet = within(await screen.findByTestId('automation-test-result'));
+    expect(sheet.getByText(words)).toBeTruthy();
   });
 
   it('asks about the event they chose, and then about the next one they choose', async () => {

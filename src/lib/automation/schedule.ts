@@ -664,20 +664,3 @@ export function defaultSchedule(frequency: AutomationFrequency = 'daily'): Autom
     customDescription: null,
   };
 }
-
-/** An event-relative schedule, defaulting to §12's most-used offset. */
-export function defaultEventSchedule(eventZoneId: string | null, eventLabel?: string): AutomationSchedule {
-  return {
-    frequency: 'eventRelative',
-    timezone: resolveTimezone('event', { eventZoneId, eventLabel }),
-    hour: null,
-    minute: null,
-    daysOfWeek: [],
-    dayOfMonth: null,
-    startsAt: null,
-    endsAt: null,
-    maxExecutions: null,
-    eventOffset: { minutesBefore: 60 * 24, anchor: 'start' },
-    customDescription: null,
-  };
-}

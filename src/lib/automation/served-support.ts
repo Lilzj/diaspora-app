@@ -28,12 +28,10 @@
 //
 // `GET /automations/templates` also carries a `support`, and keying off it looks
 // simpler. It is wrong: **the two catalogues share ids without sharing
-// definitions.** The deployment's `event-reminder` fires on `event.rsvpConfirmed`
-// and calls `reminder.schedule`; this build's `event-reminder` fires on
-// `event.startingSoon` and calls `notify.self`. Copying one status onto the other
-// is asserting something about an automation nobody evaluated — it happened to
-// be right for that pair, and being right by coincidence is not a basis for a
-// capability claim.
+// definitions.** The deployment's `event-changed` only tells the member; this
+// build's also changes the entry in their calendar. Copying one status onto the
+// other is asserting something about an automation nobody evaluated, and being
+// right by coincidence is not a basis for a capability claim.
 //
 // The catalogue answers per *part*, which is the granularity the client's own
 // templates are assembled at, so the answer is about the thing being badged.

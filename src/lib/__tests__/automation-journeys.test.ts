@@ -26,7 +26,7 @@ import { triggerDefinition, triggersForOwner } from '@/lib/automation/triggers';
 import { buildPreview, checkDependencies, type DependencyContext } from '@/lib/automation/dependencies';
 import { canSaveDraft, issuesForStep, validateDraft } from '@/lib/automation/validation';
 import { canSimulate, simulate } from '@/lib/automation/simulation';
-import { defaultEventSchedule, defaultSchedule } from '@/lib/automation/schedule';
+import { defaultSchedule } from '@/lib/automation/schedule';
 import {
   applyTemplateField,
   draftFromTemplate,
@@ -250,56 +250,23 @@ describe('Journey 2 · a saved job search with alerts', () => {
 // JOURNEY 3 — event reminder
 // ═════════════════════════════════════════════════════════════════════════════
 
-describe('Journey 3 · a reminder on an event', () => {
-  it('builds an event-relative automation in the event’s own timezone', () => {
+describe('Journey 3 · a reminder of each event they are going to', () => {
+  it('asks how long before, and sets it on the reminder', () => {
     const template = templateById('event-reminder')!;
+    const started = draftFromTemplate(template, PERSONAL);
 
-    const draft = draftFromTemplate(template, PERSONAL, {
-      eventZoneId: 'Africa/Lagos',
-      eventLabel: 'Lagos Tech Meetup',
-    });
+    // Nothing has to be answered before it can be saved.
+    expect(canSaveDraft(validateDraft(started, NOW))).toBe(true);
+    expect(buildPreview(started, context()).actionSummaries).toEqual(['Remind me 1 hour before it starts']);
 
-    expect(draft.schedule).not.toBeNull();
-    expect(draft.schedule!.frequency).toBe('eventRelative');
-    // §42: the event's zone, not the device's — which is what keeps the
-    // reminder correct if the member travels.
-    expect(draft.schedule!.timezone.mode).toBe('event');
-    expect(draft.schedule!.timezone.ianaId).toBe('Africa/Lagos');
-
-    expect(canSaveDraft(validateDraft(draft, NOW))).toBe(true);
+    const draft = applyTemplateField(started, template.fields[0], '180');
+    expect(draft.trigger).toEqual({ key: 'event.rsvpConfirmed', parameters: {} });
+    expect(draft.actions).toEqual([{ id: 'a1', key: 'reminder.schedule', parameters: { offsetMinutes: '180' } }]);
+    expect(draft.schedule).toBeNull();
 
     const preview = buildPreview(draft, context());
-    expect(preview.timezoneSummary).toContain('Lagos');
+    expect(preview.actionSummaries).toEqual(['Remind me 3 hours before it starts']);
     expect(preview.canActivate).toBe(true);
-  });
-
-  it('saves a reminder for every event the member is going to, with no single event named', () => {
-    const schedule = defaultEventSchedule(null);
-    expect(schedule.timezone.ianaId).toBeNull();
-
-    const draft: AutomationDraft = {
-      id: null,
-      name: 'Remind me',
-      description: '',
-      scope: PERSONAL,
-      source: 'builder',
-      templateId: null,
-      trigger: { key: 'event.startingSoon', parameters: {} },
-      conditions: [],
-      actions: [{ id: 'a1', key: 'notify.self', parameters: {} }],
-      schedule,
-    };
-
-    // This used to be refused, for fear that a missing zone would fire the
-    // reminder at the wrong time. It cannot: the server arms each reminder from
-    // that event's own `StartsAt`, an instant, and never reads this zone, so
-    // "1 day before it starts" is 24 hours before that event wherever the member
-    // is. Refusing it meant the template could not be saved at all, behind an
-    // error asking for a timezone on a screen with no picker (Android UAT,
-    // 3 Nov 2026). No zone is substituted either: it stays null.
-    expect(canSaveDraft(validateDraft(draft, NOW))).toBe(true);
-    expect(issuesForStep(validateDraft(draft, NOW), 'schedule')).toEqual([]);
-    expect(draft.schedule!.timezone.ianaId).toBeNull();
   });
 });
 

@@ -465,6 +465,23 @@ describe('a button the platform would refuse', () => {
   });
 });
 
+const withReminders = () =>
+  saved('user', {
+    status: 'ACTIVE',
+    attentionReason: null,
+    actions: [{ id: 'a1', key: 'reminder.schedule', parameters: { offsetMinutes: '180' } }],
+  });
+
+it('says that the reminders it has set go with it, before it is deleted', async () => {
+  await open(withReminders(), MEMBER);
+
+  fireEvent.press(screen.getByRole('button', { name: 'Delete this automation' }));
+
+  expect(screen.getByText('Delete this automation?')).toBeTruthy();
+  expect(screen.getByText(/Any reminders it has set will be cancelled\./)).toBeTruthy();
+  expect(mock.history.delete).toHaveLength(0);
+});
+
 describe('pausing a running one', () => {
   const PAUSE = 'Pause this automation';
   const ASKED = 'Pause this automation?';
@@ -530,6 +547,19 @@ describe('pausing a running one', () => {
     expect(screen.getByText(ASKED)).toBeTruthy();
     expect(screen.getByText(/you do not have permission to turn it on again at the moment\.$/)).toBeTruthy();
     expect(screen.queryByText(/right role/)).toBeNull();
+  });
+
+  it('says that the reminders it has set go with it, to somebody who can turn it on again too', async () => {
+    await pressPause(withReminders(), MEMBER);
+
+    expect(screen.getByText(/^Any reminders it has set will be cancelled/)).toBeTruthy();
+    // Nothing on this page can change that time, so it is said here.
+    expect(screen.getByText('Remind me 3 hours before it starts')).toBeTruthy();
+    expect(askedFor()).toEqual([]);
+
+    answerWith('Pause');
+
+    await waitFor(() => expect(askedFor()).toEqual(['PAUSED']));
   });
 
   it.each([

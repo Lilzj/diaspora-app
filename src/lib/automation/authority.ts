@@ -22,6 +22,7 @@
 
 import { allowedOwnerKinds, hasCapability } from './access';
 import { actionDefinition } from './actions';
+import { setsReminders } from './reminder-time';
 import { triggerDefinition, triggersForOwner } from './triggers';
 import type {
   AutomationAccess,
@@ -230,8 +231,8 @@ export function nextStep(automation: AutomationDefinition, access: AutomationAcc
 }
 
 /**
- * What to say before pausing one, to somebody who could not turn it on again.
- * Null for everybody else, who pauses it with one tap.
+ * What to say before pausing one, to somebody who could not undo it. Null for
+ * everybody else, who pauses it with one tap.
  *
  * The server lets anybody who can open an automation pause it, and asks for the
  * role only to turn one on. So somebody who helps run an organisation could stop
@@ -239,11 +240,33 @@ export function nextStep(automation: AutomationDefinition, access: AutomationAcc
  * back (23 Dec 2026).
  *
  * Nobody else can turn a member's own on for them, so there it names nobody.
+ *
+ * And nobody can bring back the reminders it has set. The server cancels them
+ * with it, and it sets the next one when the next thing happens.
  */
 export function pauseWarning(automation: AutomationDefinition, access: AutomationAccess): string | null {
-  if (!mayNotTurnOn(automation, access)) return null;
+  const warnings: string[] = [];
 
-  return belongsToAGroup(automation.scope.ownerKind)
-    ? 'It will stop running, and your role does not let you turn it on again. Somebody with the right role will have to.'
-    : 'It will stop running, and you do not have permission to turn it on again at the moment.';
+  if (mayNotTurnOn(automation, access)) {
+    warnings.push(
+      belongsToAGroup(automation.scope.ownerKind)
+        ? 'It will stop running, and your role does not let you turn it on again. Somebody with the right role will have to.'
+        : 'It will stop running, and you do not have permission to turn it on again at the moment.'
+    );
+  }
+
+  if (setsReminders(automation.actions)) {
+    warnings.push('Any reminders it has set will be cancelled, and turning it on again does not bring them back.');
+  }
+
+  return warnings.length > 0 ? warnings.join(' ') : null;
+}
+
+/** What deleting one takes with it, and what it leaves. */
+export function deleteWarning({ actions }: AutomationDefinition): string {
+  const left = setsReminders(actions)
+    ? 'Any reminders it has set will be cancelled. Anything else it has already done stays as it is.'
+    : 'Anything it has already done stays as it is.';
+
+  return `It will stop running and cannot be brought back. ${left}`;
 }
