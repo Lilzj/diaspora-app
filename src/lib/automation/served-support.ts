@@ -5,7 +5,7 @@
 //
 // A template's badge came entirely from this build's static `triggers.ts`,
 // `conditions.ts` and `actions.ts` tables, combined by `weakestSupport`. Those
-// tables declare 65 parts `BACKEND_GAP` and 5 `PARTIAL`.
+// tables declared 65 parts `BACKEND_GAP` and 5 `PARTIAL`.
 //
 // Measured against `GET /automations/catalog` on 22 Aug 2026:
 //
@@ -35,6 +35,19 @@
 //
 // The catalogue answers per *part*, which is the granularity the client's own
 // templates are assembled at, so the answer is about the thing being badged.
+//
+// ── Until it has answered ────────────────────────────────────────────────────
+//
+// The tables are what is said until the catalogue has come, and for good where it
+// cannot. They had been left as they were, so all of the above went on being said
+// for as long as that took (26 Dec 2026). They say what the server runs now, and
+// `automation-support-drift.test.ts` fails when the two differ.
+//
+// That needs no state of its own for "not known yet": what the server runs is in
+// its source, so it is known beforehand. A mistake towards "works" is found when
+// the automation is turned on, because the server refuses a trigger or an action
+// that it cannot run. One towards "Coming" makes somebody give up an automation
+// that runs.
 //
 // ── What is deliberately not inferred ────────────────────------------------
 //

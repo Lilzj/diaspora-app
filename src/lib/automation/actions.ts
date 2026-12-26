@@ -33,8 +33,8 @@
 // §10: "The backend must remain authoritative for privileged actions." The test
 // applied to each entry was *who does the actual work* — and the answer changes
 // what the UI may promise. A `client` action cannot happen while the app is
-// closed. A `server` action can, once the platform ships. Rendering both as
-// "this will happen" would be true of only half of them.
+// closed. A `server` action can. Rendering both as "this will happen" would be
+// true of only half of them.
 //
 // The device-calendar write is the interesting case: it is genuinely `client`,
 // genuinely works today, and genuinely cannot fire unattended. The builder says
@@ -91,7 +91,7 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
       'Sends you a notification. It follows your normal notification settings, including quiet hours.',
     executor: 'server',
     repeatRisk: 'deduplicated',
-    support: 'PARTIAL',
+    support: 'CONNECTED',
     gapKey: 'automationNotificationDispatch',
     // B13's channels and B13's categories. There is no automation inbox.
     notificationChannel: 'InApp',
@@ -111,7 +111,7 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
       'Sends a notification to eligible members of the community. Who receives it is decided by Diaspora, and each person’s own settings still apply.',
     executor: 'server',
     repeatRisk: 'deduplicated',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'automationNotificationDispatch',
     notificationChannel: 'InApp',
     notificationCategoryKey: 'community.announcement',
@@ -133,7 +133,7 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     description: 'Sends a notification to eligible members of your organization.',
     executor: 'server',
     repeatRisk: 'deduplicated',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'automationNotificationDispatch',
     notificationChannel: 'InApp',
     notificationCategoryKey: 'organization.announcement',
@@ -151,7 +151,7 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     description: 'Sends a notification to people who follow you.',
     executor: 'server',
     repeatRisk: 'deduplicated',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'automationNotificationDispatch',
     notificationChannel: 'InApp',
     notificationCategoryKey: 'creator.update',
@@ -170,11 +170,7 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
       'Sends a push notification to your phone. Needs push to be switched on, and follows your quiet hours.',
     executor: 'server',
     repeatRisk: 'deduplicated',
-    // B13's device registry and preference contracts are real; what is missing
-    // is the device-side token, which is Phase 16's *provider* gap rather than
-    // a backend one. PARTIAL is the honest reading and pointing this at a
-    // backend gap would send a backend team work it cannot do.
-    support: 'PARTIAL',
+    support: 'CONNECTED',
     gapKey: 'automationNotificationDispatch',
     notificationChannel: 'Push',
     notificationCategoryKey: 'automation.personal',
@@ -192,7 +188,7 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     description: 'Sends you an email. Needs a verified email address and follows your email settings.',
     executor: 'server',
     repeatRisk: 'deduplicated',
-    support: 'PARTIAL',
+    support: 'CONNECTED',
     gapKey: 'automationNotificationDispatch',
     notificationChannel: 'Email',
     notificationCategoryKey: 'automation.personal',
@@ -215,7 +211,7 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     description: 'Sets a reminder for a time you choose before something starts, in its own local time.',
     executor: 'server',
     repeatRisk: 'deduplicated',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'eventReminders',
     notificationChannel: 'InApp',
     notificationCategoryKey: 'automation.reminder',
@@ -239,6 +235,8 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     // A second write is a second entry in somebody's calendar. The most visible
     // failure this integration has, and never retried automatically.
     repeatRisk: 'visible',
+    // The server lists all three calendar actions as available and skips them at every run: nothing there writes to a
+    // calendar yet. `automation-support-drift.test.ts` fails once something does.
     support: 'PARTIAL',
     gapKey: 'automationCalendarWrite',
     notificationChannel: null,
@@ -291,7 +289,7 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // ON-DEVICE — the actions that genuinely work today
+  // ON-DEVICE — the phone's part, not the server's
   // ═══════════════════════════════════════════════════════════════════════════
 
   {
@@ -301,9 +299,7 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     description: 'Adds it to your saved items so you can find it later.',
     executor: 'client',
     repeatRisk: 'safe',
-    // Saving is real today. It is the member's own list and needs no platform
-    // capability, which is why this and `open.deepLink` are the two actions a
-    // member can rely on now.
+    // It is the member's own list and needs no platform capability.
     support: 'CONNECTED',
     gapKey: null,
     notificationChannel: null,

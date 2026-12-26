@@ -77,7 +77,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run for one of the communities you belong to or follow.',
     valueKind: 'community',
     operators: ['equals', 'includes', 'excludes'],
-    support: 'PARTIAL',
+    support: 'CONNECTED',
     gapKey: 'communityTriggers',
     // Membership is a permission. A member who could assert membership locally
     // could receive community-scoped content they are not entitled to, so the
@@ -238,7 +238,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run for payments over an amount you set.',
     valueKind: 'money',
     operators: ['greaterThan'],
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'financialTriggers',
     // A financial figure. §9 and §48 both put this server-side, and the client
     // never sees the comparison happen.
@@ -252,7 +252,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run when your balance is above or below an amount.',
     valueKind: 'money',
     operators: ['greaterThan', 'lessThan'],
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'financialTriggers',
     requiresServerEvaluation: true,
     isSensitive: true,
@@ -264,7 +264,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run for payments for something you choose.',
     valueKind: 'choice',
     operators: ['equals', 'includes'],
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'financialTriggers',
     choices: [
       { value: 'Member', label: 'A subscription or my account' },
@@ -290,7 +290,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run once a count passes a number you set.',
     valueKind: 'number',
     operators: ['greaterThan'],
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'analyticsThresholds',
     requiresServerEvaluation: true,
     isSensitive: false,
@@ -319,7 +319,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run when an application reaches a status you choose.',
     valueKind: 'choice',
     operators: ['equals', 'includes'],
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'jobTriggers',
     // The states that the server moves one to, in its own words. A job and a home have different ones.
     choices: [
@@ -350,7 +350,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run while a subscription of yours is running.',
     valueKind: 'boolean',
     operators: ['isTrue', 'isFalse'],
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'monetizationTriggers',
     requiresServerEvaluation: true,
     isSensitive: true,
@@ -362,7 +362,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run at or above a creator level.',
     valueKind: 'choice',
     operators: ['equals', 'greaterThan'],
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'creatorTriggers',
     choices: [
       { value: 'contributor', label: 'Contributor' },
@@ -380,7 +380,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run when a listing is in a state you choose.',
     valueKind: 'choice',
     operators: ['equals', 'includes'],
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'marketplaceTriggers',
     choices: [
       { value: 'active', label: 'Active' },
@@ -403,7 +403,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run when one of your figures passes a number. Checked by Diaspora, not on your phone.',
     valueKind: 'number',
     operators: ['greaterThan'],
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'analyticsThresholds',
     // §27: frontend analytics are not authoritative triggers. This is the
     // canonical case — a number the client could compute and must not.
@@ -417,7 +417,7 @@ export const CONDITION_CATALOG: AutomationConditionDefinition[] = [
     description: 'Only run when one of your figures falls under a number.',
     valueKind: 'number',
     operators: ['lessThan'],
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     gapKey: 'analyticsThresholds',
     requiresServerEvaluation: true,
     isSensitive: false,

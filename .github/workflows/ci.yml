@@ -286,7 +286,7 @@ jobs:
     timeout-minutes: 20
 
     env:
-      DRIFT_SUITES: '(advertising-enum-drift|backend-gap-register-drift|backend-openapi-contract-drift|backend-request-binding-drift|backend-response-field-drift|backend-row-property-drift|creator-earning-drift|password-policy-drift|reputation-rules-drift|screen-response-field-drift|step-up-claims-drift|withdrawal-status|served-routes-drift|access-state|validation-limits-drift|countries-drift|community-social-mock-contract|community-directory-sorts|automation-stop-reason-drift|creator-verification-drift|organization-forms-drift|creator-refusals-drift|automation-trigger-times-drift|automation-conditions-drift)'
+      DRIFT_SUITES: '(advertising-enum-drift|backend-gap-register-drift|backend-openapi-contract-drift|backend-request-binding-drift|backend-response-field-drift|backend-row-property-drift|creator-earning-drift|password-policy-drift|reputation-rules-drift|screen-response-field-drift|step-up-claims-drift|withdrawal-status|served-routes-drift|access-state|validation-limits-drift|countries-drift|community-social-mock-contract|community-directory-sorts|automation-stop-reason-drift|creator-verification-drift|organization-forms-drift|creator-refusals-drift|automation-trigger-times-drift|automation-conditions-drift|automation-support-drift)'
 
     steps:
       - name: Check out the client
@@ -417,20 +417,25 @@ jobs:
       # what the server sends along with each trigger. A condition that asks for
       # anything else is never met, and the builder offered thirty of those.
       #
+      # Twenty-five since the same day. `automation-support-drift` reads which
+      # triggers, conditions and actions the server runs. The app goes by a list
+      # of its own until the server has answered, and that list called 59 of them
+      # "Coming" that the server ran.
+      #
       # The step below counts, and counting cannot see the failure that mattered
       # here: a suite written against a backend checkout and never added to
       # `DRIFT_SUITES` leaves the count where it was and runs only in
       # `static-and-unit`, where it skips. `drift-suite-coverage.test.ts` is
       # that direction — it reads this file and fails when a suite importing
       # `support/backend-checkout` is not named above.
-      - name: All twenty-four suites are still here
+      - name: All twenty-five suites are still here
         run: |
           found=$(npx jest --listTests "$DRIFT_SUITES" | grep -c 'test\.ts' || true)
           echo "matched $found suites"
-          if [ "$found" -ne 24 ]; then
-            echo "::error::Expected 24 contract-drift suites, matched $found. A suite was"
+          if [ "$found" -ne 25 ]; then
+            echo "::error::Expected 25 contract-drift suites, matched $found. A suite was"
             echo "::error::renamed, deleted, or DRIFT_SUITES no longer names it. Running"
-            echo "::error::fewer than twenty-four is the finding this job exists to close."
+            echo "::error::fewer than twenty-five is the finding this job exists to close."
             exit 1
           fi
 
@@ -483,7 +488,7 @@ jobs:
 
           case "$RESULT" in
             success)
-              echo "The twenty-four cross-repository suites ran against a backend checkout."
+              echo "The twenty-five cross-repository suites ran against a backend checkout."
               ;;
             skipped)
               echo "::error::Cross-repository verification did not run, so the platform's"
@@ -499,7 +504,7 @@ jobs:
               ;;
             *)
               echo "::error::The contract-drift job reported '$RESULT' rather than success."
-              echo "::error::The twenty-four cross-repository suites did not pass."
+              echo "::error::The twenty-five cross-repository suites did not pass."
               exit 1
               ;;
           esac

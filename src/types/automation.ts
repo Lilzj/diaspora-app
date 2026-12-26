@@ -401,7 +401,7 @@ export interface AutomationTriggerDefinition {
    * why the register is as long as it is.
    */
   backendEvent: string | null;
-  /** The gap key in `config/automation-gaps.ts`, when support is not CONNECTED. */
+  /** The gap in `config/automation-gaps.ts` that is named wherever the server cannot run this. */
   gapKey: string | null;
   /** Which condition keys make sense here. The builder offers only these. */
   supportedConditions: string[];

@@ -65,8 +65,7 @@ describe('the deployment’s catalogue decides a part’s status', () => {
       catalog({ triggers: [entry('savedSearch.newMatch', true)] }),
     );
 
-    // This build declares `savedSearch.newMatch` as BACKEND_GAP. The deployment
-    // creates automations on it.
+    // Whatever this build declares of it: the deployment creates automations on it.
     expect(lookup('trigger', 'savedSearch.newMatch')).toBe('CONNECTED');
   });
 
@@ -144,6 +143,15 @@ describe('a template’s badge is the weakest of its parts, resolved', () => {
 
   it('falls back to the declared status with no catalogue', () => {
     expect(templateSupportFrom(template, servedSupportLookup(null))).toBe(template.support);
+  });
+
+  it('marks only what writes to a calendar until there is one: all the others run', () => {
+    const marked = TEMPLATE_CATALOG.filter(
+      (entry) => templateSupportFrom(entry, servedSupportLookup(null)) !== 'CONNECTED'
+    );
+
+    expect(TEMPLATE_CATALOG.length).toBeGreaterThan(10);
+    expect(marked.map(({ id }) => id)).toEqual(['event-to-calendar', 'event-changed']);
   });
 });
 

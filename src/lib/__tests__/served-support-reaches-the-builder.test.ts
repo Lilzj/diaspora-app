@@ -27,10 +27,24 @@
 // `walletBalance`, `subscriptionActive`, `creatorStatus`, `metricAbove`,
 // `metricBelow` — which its own catalogue had been denying while the evaluator
 // resolved them. See `AutomationCatalogTruthfulnessTests` in the backend.
+//
+// Until the catalogue had answered, and for good when it could not, all of it was
+// still said: the constants had stayed as they were, and 61 of the 84 parts were
+// "Coming" (26 Dec 2026). They say what the backend does now, and
+// `automation-support-drift.test.ts` compares the two.
 // -----------------------------------------------------------------------------
 
+import { ACTION_CATALOG } from '@/lib/automation/actions';
+import { CONDITION_CATALOG } from '@/lib/automation/conditions';
 import { buildPreview } from '@/lib/automation/dependencies';
-import { resolvePartSupport, servedSupportLookup } from '@/lib/automation/served-support';
+import {
+  resolvePartSupport,
+  servedSupportLookup,
+  type CatalogPartKind,
+  type ServedSupportLookup,
+} from '@/lib/automation/served-support';
+import { simulate } from '@/lib/automation/simulation';
+import { TRIGGER_CATALOG } from '@/lib/automation/triggers';
 import type { DependencyContext } from '@/lib/automation/dependencies';
 import type { AutomationDraft } from '@/types/automation';
 
@@ -110,13 +124,63 @@ describe('the preview card stops contradicting the platform', () => {
 
     expect(preview.support).toBe('BACKEND_GAP');
   });
+});
 
-  it('falls back to the build declaration with no catalogue', () => {
-    // `event.startingSoon` is declared BACKEND_GAP by this build, so with no
-    // deployment answer the preview must keep saying so rather than guessing.
-    const preview = buildPreview(DRAFT, contextWith(undefined));
+describe('every part the builder offers', () => {
+  const PARTS = [
+    ...TRIGGER_CATALOG.map(({ key, gapKey }) => ({ kind: 'trigger' as const, key, gapKey })),
+    ...CONDITION_CATALOG.map(({ key, gapKey }) => ({ kind: 'condition' as const, key, gapKey })),
+    ...ACTION_CATALOG.map(({ key, gapKey }) => ({ kind: 'action' as const, key, gapKey })),
+  ];
+  const NOT_ANSWERED = servedSupportLookup(null);
+  const RUNS_ALL: ServedSupportLookup = () => 'CONNECTED';
+  const allBut = (part: { kind: CatalogPartKind; key: string }): ServedSupportLookup => (kind, key) =>
+    kind === part.kind && key === part.key ? 'BACKEND_GAP' : 'CONNECTED';
 
-    expect(preview.support).toBe('BACKEND_GAP');
+  /** An automation with that part, and otherwise with parts that need nothing of anybody. */
+  const using = ({ kind, key }: { kind: CatalogPartKind; key: string }): AutomationDraft => ({
+    ...DRAFT,
+    trigger: { key: kind === 'trigger' ? key : 'manual.run', parameters: {} },
+    conditions: kind === 'condition' ? [{ id: 'c1', key, operator: 'equals', value: 'x' }] : [],
+    actions: [{ id: 'a1', key: kind === 'action' ? key : 'open.deepLink', parameters: {} }],
+  });
+  const card = (part: { kind: CatalogPartKind; key: string }, served: ServedSupportLookup) =>
+    buildPreview(using(part), contextWith(served));
+
+  it('is spoken of before the server has answered as it is once the server says that it runs it', () => {
+    const trial = (part: { kind: CatalogPartKind; key: string }, servedSupport: ServedSupportLookup) =>
+      simulate(using(part), {
+        enabledChannels: ['InApp', 'Push', 'Email'],
+        audience: null,
+        now: new Date('2026-12-26T10:00:00Z'),
+        serverEvaluated: false,
+        servedSupport,
+      });
+    const said = (part: { kind: CatalogPartKind; key: string }, served: ServedSupportLookup) =>
+      JSON.stringify([card(part, served), trial(part, served)]);
+
+    const calledMissing = PARTS.filter((part) => said(part, NOT_ANSWERED) !== said(part, RUNS_ALL));
+
+    expect(PARTS.length).toBeGreaterThan(80);
+    // These three are. The server lists them as available and skips them at every run: nothing there writes to a calendar.
+    expect(calledMissing.map(({ key }) => key)).toEqual(['calendar.addEvent', 'calendar.updateEvent', 'calendar.removeEvent']);
+  });
+
+  it('is still called missing, with the banner, once the server has said that it cannot run it', () => {
+    // The key of a gap is what draws the row and the banner, whatever the constant says beside it.
+    // Counted, because a part that lost its key would be refused without either.
+    const named = PARTS.filter(({ gapKey }) => gapKey !== null);
+    expect(named).toHaveLength(66);
+
+    for (const part of named) {
+      const { support, gapIds, limitations } = card(part, allBut(part));
+      expect({ part, support, banner: gapIds.length, rows: limitations.length }).toEqual({
+        part,
+        support: 'BACKEND_GAP',
+        banner: 1,
+        rows: 1,
+      });
+    }
   });
 });
 

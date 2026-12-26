@@ -247,8 +247,7 @@ export interface SupportBadgeProps {
  *
  * Separate from the status badge because they answer genuinely different
  * questions and a member needs both: an automation can be ACTIVE and
- * BACKEND_GAP at once, which is the single most common state in this build and
- * the one a single badge would misrepresent.
+ * BACKEND_GAP at once, which a single badge would misrepresent.
  */
 export function SupportBadge({ support, compact = false }: SupportBadgeProps) {
   const presentation = SUPPORT_PRESENTATION[support];

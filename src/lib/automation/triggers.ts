@@ -33,19 +33,17 @@
 // it exists in code." `delivery` is that distinction as a field, and it changes
 // what the UI is allowed to promise:
 //
-//   `domainEvent`  can fire while the app is shut — **if** the backend
-//                  publishes it, which today it does not for any of these.
+//   `domainEvent`  can fire while the app is shut: the server runs it.
 //   `schedule`     needs the server-side scheduler.
 //   `deviceLocal`  can only fire while the app is running, and the builder says
 //                  so in those words rather than letting a member assume.
 //   `manual`       always works, in every build, today. The honest fallback.
 //
-// `support` is the second axis and is independent: `manual` triggers are
-// `CONNECTED` because running something yourself needs no platform capability,
-// while every `domainEvent` here is `BACKEND_GAP` because there is no event
-// stream. Collapsing the two into one field would lose exactly the case that
-// matters — a trigger that *will* work when the platform ships versus one that
-// works now.
+// `support` is the second axis and is independent: whether the server runs the
+// trigger. The app goes by it until the server has said so itself, and for good
+// where it cannot (`served-support.ts`), so it has to be what the server does:
+// `automation-support-drift.test.ts` compares the two. A trigger that is built
+// here before the server has it is `BACKEND_GAP`.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type {
@@ -119,7 +117,7 @@ const NOTIFY_ORGANIZATION = ['notify.organization', 'notify.self'];
 
 export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
   // ═══════════════════════════════════════════════════════════════════════════
-  // MANUAL — the only family that works today, in every build
+  // MANUAL — works in every build, whatever the server runs
   // ═══════════════════════════════════════════════════════════════════════════
 
   {
@@ -130,8 +128,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
       'Nothing happens on its own. You open the automation and run it when you want to. Works today, in every build.',
     delivery: 'manual',
     // CONNECTED and not a gap: running something yourself needs no platform
-    // capability. This is the one trigger a member can rely on now, and having
-    // it means the builder is never a tour of things that do not work.
+    // capability.
     support: 'CONNECTED',
     backendEvent: null,
     gapKey: null,
@@ -156,7 +153,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     // reminder is for those.
     description: 'Runs a day before any public event starts, whether you are going or not, and before any event you host.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'eventReminders',
     supportedConditions: ['country', 'category'],
@@ -175,7 +172,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     // automation, any other event only its host's (d72ec0b, 21 Oct 2026). Never on a draft.
     description: 'Runs when a public event is published, or when an event you host is published.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'EventPublished',
     gapKey: 'eventTriggers',
     supportedConditions: ['country', 'eventType'],
@@ -193,7 +190,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     description:
       'Runs when the time, date or place of an event you saved is changed. Small edits like a typo do not count.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'EventUpdated',
     gapKey: 'eventTriggers',
     supportedConditions: [],
@@ -210,7 +207,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'An event I saved is cancelled',
     description: 'Runs when an event you saved or registered for is called off.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'EventCancelled',
     gapKey: 'eventTriggers',
     supportedConditions: [],
@@ -228,7 +225,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     description:
       'Runs when you say you are going to an event, or when you get a place from its waiting list. Saying you are interested does not count.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'EventRegistrationConfirmed',
     gapKey: 'eventTriggers',
     supportedConditions: [],
@@ -245,7 +242,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A date in a repeating event changes',
     description: 'Runs when one date in a series you follow moves, without affecting the rest of the series.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'EventOccurrenceRescheduled',
     gapKey: 'eventTriggers',
     supportedConditions: [],
@@ -268,7 +265,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     description:
       'Runs when a new job, listing, home, provider or event matches one of your saved searches. A ready-made alert looks for what you tell it here instead.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'JobPublished · ListingPublished · HousingPublished · ProviderPublished · EventPublished',
     gapKey: 'savedSearches',
     supportedConditions: [...LISTING_CONDITIONS],
@@ -285,7 +282,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'The price changes on something I am watching',
     description: 'Runs when the price of a saved listing or home changes by more than a small amount.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'ListingPriceChanged · HousingPriceChanged',
     gapKey: 'savedSearches',
     supportedConditions: ['priceBelow', 'priceAbove'],
@@ -302,7 +299,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'Something I am watching is no longer available',
     description: 'Runs when a home that one of your searches or alerts found has been let, or a listing has sold.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'HousingAvailabilityChanged · ListingStatusChanged',
     gapKey: 'savedSearches',
     supportedConditions: ['category', 'country', 'neighbourhood'],
@@ -324,7 +321,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A job is about to close',
     description: 'Runs a day before any job stops taking applications, whether you saved it or not.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'jobTriggers',
     supportedConditions: ['country', 'category'],
@@ -341,7 +338,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'My application status changes',
     description: 'Runs when an employer moves one of your applications forward or closes it.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'ApplicationStatusChanged',
     gapKey: 'jobTriggers',
     supportedConditions: ['applicationStatus'],
@@ -358,7 +355,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'Someone applies to my job posting',
     description: 'Runs when an application arrives on a job you posted.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'ApplicationSubmitted',
     gapKey: 'jobTriggers',
     supportedConditions: ['category'],
@@ -375,7 +372,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'My job posting reaches a number of applications',
     description: 'Runs once when a posting you own passes an application count you choose.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'ApplicationSubmitted',
     gapKey: 'jobTriggers',
     supportedConditions: [],
@@ -397,7 +394,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'One of my listings is about to expire',
     description: 'Runs a set time before a listing you posted stops being shown.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'marketplaceTriggers',
     supportedConditions: [],
@@ -415,7 +412,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     description:
       'Runs when somebody makes an offer on your listing. It tells you an offer arrived — accepting it is always something you do yourself.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'OfferReceived',
     gapKey: 'marketplaceTriggers',
     supportedConditions: [],
@@ -432,7 +429,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'Somebody asks about my listing',
     description: 'Runs when a buyer sends an enquiry. The message itself stays in your inbox.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'ListingInquiryReceived',
     gapKey: 'marketplaceTriggers',
     supportedConditions: [],
@@ -449,7 +446,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A reservation is ending',
     description: 'Runs before a reservation on one of your listings runs out.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'marketplaceTriggers',
     supportedConditions: [],
@@ -472,7 +469,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     description:
       'Runs when an enquiry arrives. It tells you one arrived — who it is from stays in your inbox.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'HousingInquiryReceived',
     gapKey: 'housingTriggers',
     supportedConditions: [],
@@ -489,7 +486,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'My housing application status changes',
     description: 'Runs when a landlord moves your application forward or closes it.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'HousingApplicationStatusChanged',
     gapKey: 'housingTriggers',
     supportedConditions: ['applicationStatus'],
@@ -506,7 +503,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'I have a viewing coming up',
     description: 'Runs before a viewing you arranged, in the property’s local time.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'housingTriggers',
     supportedConditions: [],
@@ -547,7 +544,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'An announcement is published',
     description: 'Runs when your organisation publishes an announcement to its members.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'CommunityAnnouncementPublished',
     gapKey: 'communityTriggers',
     supportedConditions: [],
@@ -564,7 +561,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A community update is posted',
     description: 'Runs when somebody posts an update in a community you follow.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'CommunityUpdatePublished',
     gapKey: 'communityTriggers',
     supportedConditions: ['country', 'category', 'urgency'],
@@ -581,7 +578,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'The community reaches a milestone',
     description: 'Runs when a community you help run passes a size or activity milestone.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'CommunityMilestoneReached',
     gapKey: 'communityTriggers',
     supportedConditions: ['countAbove'],
@@ -623,7 +620,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'Someone joins the organization',
     description: 'Runs when a new member joins an organization you help run.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'OrganizationMemberJoined',
     gapKey: 'organizationTriggers',
     supportedConditions: [],
@@ -640,7 +637,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'Someone registers for our event',
     description: 'Runs when a registration arrives for an event your organization is running.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'OrganizationRegistrationReceived',
     gapKey: 'organizationTriggers',
     supportedConditions: [],
@@ -657,7 +654,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A membership is due for renewal',
     description: 'Runs before a member’s subscription to your organization runs out.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'organizationTriggers',
     supportedConditions: [],
@@ -679,7 +676,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A new guide is published',
     description: 'Runs when a guide is published for a country or topic you follow.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'GuidePublished',
     gapKey: 'guideTriggers',
     supportedConditions: ['country', 'category'],
@@ -697,7 +694,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     description:
       'Runs when a guide you saved is meaningfully changed. Typo fixes and small edits do not count.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'GuideUpdated',
     gapKey: 'guideTriggers',
     supportedConditions: [],
@@ -714,7 +711,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'My guide reaches a milestone',
     description: 'Runs when a guide you wrote passes a reader or helpfulness milestone.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'GuideMilestoneReached',
     gapKey: 'guideTriggers',
     supportedConditions: ['countAbove'],
@@ -736,7 +733,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'I reach a creator milestone',
     description: 'Runs when you pass a milestone in the creator programme.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'CreatorMilestoneReached',
     gapKey: 'creatorTriggers',
     supportedConditions: [],
@@ -750,15 +747,14 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
   // Phase 5. The Backend Gap Build Order listed ChallengeCompleted among the four
   // events the creator triggers were waiting on. It was not missing:
   // `CreatorChallengeCompletedIntegrationEvent` is published once, on the
-  // transition to complete, and the platform now consumes it. `support` stays at
-  // what this build declares; the builder reads the deployment's own answer.
+  // transition to complete, and the platform now consumes it.
   {
     key: 'creator.challengeCompleted',
     domain: 'creator',
     label: 'I complete a creator challenge',
     description: 'Runs when you finish every task in a creator programme challenge.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'CreatorChallengeCompleted',
     gapKey: 'creatorTriggers',
     supportedConditions: [],
@@ -776,7 +772,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     description:
       'Runs when you have a reward waiting. It tells you and takes you to the claim screen — claiming is always something you do yourself.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'CreatorRewardAvailable',
     gapKey: 'creatorTriggers',
     supportedConditions: [],
@@ -793,7 +789,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'Someone I referred joins',
     description: 'Runs when a referral you made is completed.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'ReferralCompleted',
     gapKey: 'creatorTriggers',
     supportedConditions: [],
@@ -811,7 +807,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     description:
       'Runs when one of your figures crosses a threshold. Checked by the platform on a schedule, not live.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'analyticsThresholds',
     supportedConditions: ['metricAbove', 'metricBelow'],
@@ -833,7 +829,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A payment of mine completes',
     description: 'Runs when one of your payments goes through. Amounts stay behind your passcode.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'PaymentCompleted',
     gapKey: 'financialTriggers',
     supportedConditions: ['amountAbove', 'paymentKind'],
@@ -850,7 +846,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A payment of mine fails',
     description: 'Runs when a payment does not go through, so you can deal with it quickly.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'PaymentFailed',
     gapKey: 'financialTriggers',
     supportedConditions: [],
@@ -867,7 +863,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A refund reaches me',
     description: 'Runs when a refund completes.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'RefundCompleted',
     gapKey: 'financialTriggers',
     supportedConditions: ['amountAbove'],
@@ -884,7 +880,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A donation I made completes',
     description: 'Runs when a donation goes through — useful for keeping your own records.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'DonationCompleted',
     gapKey: 'financialTriggers',
     supportedConditions: ['amountAbove'],
@@ -902,7 +898,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     description:
       'Runs before a subscription runs out, with the notice period you choose. It reminds you — it never renews or charges anything.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'monetizationTriggers',
     supportedConditions: [],
@@ -919,7 +915,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'A featured placement or boost is ending',
     description: 'Runs before a placement you paid for stops running, so it does not lapse unnoticed.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'monetizationTriggers',
     supportedConditions: [],
@@ -941,7 +937,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'I get a new lead',
     description: 'Runs when somebody contacts you through your provider profile.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'ProviderLeadReceived',
     gapKey: 'providerTriggers',
     supportedConditions: [],
@@ -958,7 +954,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'I get a new review',
     description: 'Runs when somebody reviews you. The review text stays on your profile.',
     delivery: 'domainEvent',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: 'ProviderReviewReceived',
     gapKey: 'providerTriggers',
     supportedConditions: ['ratingBelow'],
@@ -975,7 +971,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'My featured placement is ending',
     description: 'Runs before your featured placement finishes.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'providerTriggers',
     supportedConditions: [],
@@ -998,7 +994,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     description:
       'Runs when a conversation you are part of has had no reply for a while. It reminds you — it never replies for you.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'messagingTriggers',
     supportedConditions: [],
@@ -1015,7 +1011,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     label: 'I have unread messages',
     description: 'Runs when messages have been sitting unread. Nothing about their contents is read.',
     delivery: 'schedule',
-    support: 'BACKEND_GAP',
+    support: 'CONNECTED',
     backendEvent: null,
     gapKey: 'messagingTriggers',
     supportedConditions: ['countAbove'],
@@ -1119,9 +1115,9 @@ const NEEDS_AN_ANSWER_NOBODY_GIVES: ReadonlySet<string> = new Set(['job.applicat
  * Whether a trigger can fire without the app being open.
  *
  * The question a member actually has, answered from `delivery` rather than from
- * `support`: a `domainEvent` trigger will fire in the background *once the
- * platform ships*, whereas a `deviceLocal` one never will. Conflating them
- * would promise the wrong thing about the wrong half of the catalogue.
+ * `support`: a `domainEvent` trigger fires in the background wherever the server
+ * runs it, whereas a `deviceLocal` one never will. Conflating them would promise
+ * the wrong thing about the wrong half of the catalogue.
  */
 export function firesInBackground(trigger: AutomationTriggerDefinition): boolean {
   return trigger.delivery === 'domainEvent' || trigger.delivery === 'schedule';
