@@ -441,7 +441,8 @@ export interface EventSeries {
   recurrence: RecurrenceRule;
   location: EventLocation;
   timezone: string;
-  price?: Money | null;
+  /** The server keeps no amount. Whoever organises it says what it costs in the description. */
+  isFree: boolean;
   organizerId: string;
   organizerName: string;
   organizerType: 'Organization' | 'User';
@@ -519,7 +520,6 @@ export interface CreateEventSeriesRequest {
   areaName: string;
   addressLine: string;
   landmark?: string;
-  neighborhood?: string;
   /**
    * The venue's coordinates: the picked town's (Google), since the editor has
    * no venue pin. Both or neither (14 Oct 2026).
@@ -527,8 +527,7 @@ export interface CreateEventSeriesRequest {
   latitude?: number;
   longitude?: number;
   organizationId?: string;
-  priceAmount?: number;
-  priceCurrency?: string;
+  isFree: boolean;
   capacity?: number;
   publish: boolean;
   idempotencyKey?: string;

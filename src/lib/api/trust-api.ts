@@ -148,6 +148,8 @@ export const APPEAL_REASON_MIN_LENGTH = 20;
 export const APPEAL_REASON_MAX_LENGTH = 2000;
 /** `Appeal.MaxEvidenceItems`. */
 export const APPEAL_MAX_EVIDENCE = 10;
+/** `MediaPermissions.UploadForAppeal`. Everybody who may appeal holds it, and a suspension leaves no other upload. */
+export const UPLOAD_FOR_APPEAL = 'media:upload:appeal';
 /** `Appeal.MaxTargetIdLength`. */
 export const APPEAL_TARGET_ID_MAX_LENGTH = 128;
 

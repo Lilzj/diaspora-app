@@ -110,9 +110,15 @@ import { readPage, unwrapEnvelope } from '../transport/platform-envelope';
 import { partsInZone } from './event-wire';
 import { coordinatesOf } from '../platform/place-coordinates';
 import { toWriteError, type ContactDetailsWire } from './community-life-api';
-import { organizationTypeName, toOrgCategory, toOrganizationTypeKey } from '../domain/community-life-catalogue';
+import {
+  organizationTypeName,
+  toEventCategory,
+  toEventCategoryKey,
+  toOrgCategory,
+  toOrganizationTypeKey,
+} from '../domain/community-life-catalogue';
 import type { Money } from '@/types/financial';
-import type { EventCategory, EventLocation, OrganizationMembershipRole } from '@/types/community-life';
+import type { EventLocation, OrganizationMembershipRole } from '@/types/community-life';
 import type {
   AnnouncementScope,
   CreateEventSeriesRequest,
@@ -2307,6 +2313,7 @@ export interface SeriesWire {
   venue: VenueWire;
   contact: ContactDetailsWire;
   capacity?: number | null;
+  isFree?: boolean;
   status: string;
   visibility: string;
   nextOccurrence?: OccurrenceWire | null;
@@ -2318,79 +2325,6 @@ export interface SeriesWire {
   revision: number;
   publishedAt?: string | null;
   createdAt: string;
-}
-
-/**
- * The client's `EventCategory` union → B12's event-category catalogue key.
- *
- * **The two vocabularies do not correspond, and this table is the record of
- * that.** The client declares twenty-eight display categories ("Naming
- * Ceremony", "Football Match", "Independence Celebration"); B12's
- * `DefaultEventCategoryContributor` seeds sixteen lower-kebab keys
- * ("naming-ceremony", "sports", "cultural-celebration"). Neither is derivable
- * from the other by casing: several client categories collapse onto one key,
- * and several keys have no client category at all.
- *
- * So the mapping is written out rather than computed, from both sides' source,
- * with `'other'` as the fallback — which is a real catalogue key and not a
- * sentinel. A guessed slug would be rejected by the server at create time,
- * which is the failure mode this table exists to prevent.
- *
- * Note this divergence is **not confined to series**: `community-life-api.ts`'s
- * `createEvent` sends the display name as `category` on single events too. That
- * is a pre-existing divergence on B12's event contract and is out of this
- * wave's scope; it is recorded here so the next reader finds it.
- */
-const EVENT_CATEGORY_KEYS: Record<string, string> = {
-  Wedding: 'wedding',
-  'Naming Ceremony': 'naming-ceremony',
-  Birthday: 'cultural-celebration',
-  Graduation: 'student-event',
-  'Football Match': 'sports',
-  Basketball: 'sports',
-  Concert: 'cultural-celebration',
-  'Comedy Show': 'cultural-celebration',
-  Networking: 'networking',
-  'Career Fair': 'career-fair',
-  'Job Fair': 'career-fair',
-  'Business Seminar': 'workshop',
-  Conference: 'workshop',
-  Training: 'workshop',
-  Workshop: 'workshop',
-  'Church Program': 'worship-service',
-  'Mosque Event': 'worship-service',
-  'Bible Study': 'worship-service',
-  'Prayer Meeting': 'worship-service',
-  'Youth Program': 'community-meeting',
-  'Cultural Festival': 'cultural-celebration',
-  'Independence Celebration': 'cultural-celebration',
-  'Food Festival': 'market',
-  Picnic: 'community-meeting',
-  'Volunteer Activity': 'volunteering',
-  'Charity Event': 'fundraiser',
-  'Embassy Event': 'community-meeting',
-  'Student Orientation': 'student-event',
-  Other: 'other',
-};
-
-/** The catalogue key a client category means. `'other'` when there is none. */
-export function toEventCategoryKey(category: string): string {
-  return EVENT_CATEGORY_KEYS[category] ?? 'other';
-}
-
-/**
- * The reverse: a catalogue key back to a client display category.
- *
- * Lossy, and it has to be — `sports` came from either `Football Match` or
- * `Basketball` and the key does not remember which. The first client category
- * that maps to the key wins, deterministically, and anything unrecognised
- * becomes `Other` rather than being cast through the union.
- */
-function toEventCategory(categoryKey: string): EventCategory {
-  for (const [category, key] of Object.entries(EVENT_CATEGORY_KEYS)) {
-    if (key === categoryKey) return category as EventCategory;
-  }
-  return 'Other';
 }
 
 const SERIES_STATUSES = ['Draft', 'Published', 'Paused', 'Completed', 'Cancelled'] as const;
@@ -2405,10 +2339,14 @@ function toEventLocation(
   location: CommunityLifeLocationWire,
   venue?: VenueWire | null
 ): EventLocation {
+  const cityName = location.cityName ?? '';
+  const areaName = location.neighborhoodName ?? location.regionName ?? '';
+
   return {
-    cityName: location.cityName ?? '',
-    areaName: location.neighborhoodName ?? location.regionName ?? '',
-    addressLine: venue?.addressLine1 ?? location.displayName,
+    cityName,
+    areaName,
+    // `displayName` is the town or the area once more, or the country when the server knows neither.
+    addressLine: venue?.addressLine1 ?? (cityName || areaName ? '' : location.displayName),
     landmark: venue?.landmark ?? undefined,
     latitude: venue?.latitude ?? undefined,
     longitude: venue?.longitude ?? undefined,
@@ -2466,10 +2404,10 @@ function toSeries(wire: SeriesWire) {
     description: wire.description ?? wire.summary,
     // B12 attaches media as B5 assets rather than inlining a URL on the series.
     coverImage: '',
-    // B12's catalogue key, translated back through the table above. The
-    // catalogue's own `categoryName` is *not* used: it is B12's label
-    // ("Funeral or memorial") and is not a member of the client's union, so
-    // rendering it would put a value into the model that no `switch` handles.
+    // B12's catalogue key, translated back. The catalogue's own `categoryName`
+    // is *not* used: it is B12's label ("Funeral or memorial") and is not a
+    // member of the client's union, so rendering it would put a value into the
+    // model that no `switch` handles.
     category: toEventCategory(wire.categoryKey),
     status: oneOf(wire.status, SERIES_STATUSES, 'Draft'),
     recurrence: {
@@ -2491,7 +2429,7 @@ function toSeries(wire: SeriesWire) {
     },
     location: toEventLocation(wire.location, wire.venue),
     timezone: wire.timeZoneId,
-    price: null,
+    isFree: wire.isFree ?? true,
     organizerId: wire.organizationId ?? wire.organizerUserId,
     organizerName: wire.organizationName ?? wire.hostName ?? '',
     organizerType: wire.organizationId ? ('Organization' as const) : ('User' as const),
@@ -2623,10 +2561,9 @@ export async function createEventSeries(request: CreateEventSeriesRequest) {
       // rather than inferred from the city name — a wrong country code is worse
       // than a validation failure the member can see and fix.
       countryCode: request.countryCode ?? '',
+      // The page of a series, and the form that edits it, read the area from here.
+      regionName: request.areaName || undefined,
       cityName: request.cityName,
-      neighborhoodName: request.neighborhood ?? request.areaName,
-      addressLine1: request.addressLine,
-      landmark: request.landmark,
       // `CreateEventSeriesRequest` takes the address and the pin in `venue`
       // (`EventVenueRequest`); the series is filed by the pin (14 Oct 2026).
       venue: {
@@ -2635,6 +2572,7 @@ export async function createEventSeries(request: CreateEventSeriesRequest) {
         ...coordinatesPair(request),
       },
       capacity: request.capacity,
+      isFree: request.isFree,
       publish: request.publish,
     },
     { idempotencyKey: request.idempotencyKey }

@@ -5,6 +5,7 @@
  */
 import {
   ARRIVAL_TRIGGER_KEY,
+  askAndSwitchPresenceOn,
   releasePresenceIfUnused,
   switchPresenceOn,
   watchesArrivals,
@@ -66,6 +67,17 @@ describe('saving an arrival automation', () => {
     const p = ports(false, 'denied');
     await expect(switchPresenceOn(p)).resolves.toBe('denied');
     expect(p.calls).toEqual([]);
+  });
+
+  it('goes ahead when presence cannot be switched on, and only the button hears why', async () => {
+    const p = {
+      ...ports(false),
+      setEnabled: async () => {
+        throw new Error('refused');
+      },
+    };
+    await expect(switchPresenceOn(p)).resolves.toBe('failed');
+    await expect(askAndSwitchPresenceOn(p)).rejects.toThrow('refused');
   });
 });
 

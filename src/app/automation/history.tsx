@@ -99,7 +99,7 @@ export default function AutomationHistoryScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        className="pt-2 pb-1"
+        className="grow-0 pt-2 pb-1"
         contentContainerStyle={{ paddingHorizontal: gutter }}
         accessibilityRole="tablist"
       >

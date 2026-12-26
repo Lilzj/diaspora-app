@@ -57,6 +57,7 @@ import { ListState } from '@/components/ListState';
 import { useCommunityAccess, useCommunityLifeSummary, useDismissRecommendation } from '@/hooks/community-life';
 import { useMyMemberships } from '@/hooks/community-life';
 import { useLocationStore } from '@/store/location';
+import { describeEventPrice } from '@/lib/api/event-wire';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/community-access';
 import { organizationRoleWords } from '@/lib/domain/organization-roles';
@@ -510,7 +511,7 @@ function NearbyEventCard({ event }: { event: Event }) {
       onPress={() => router.push(`/community-life/event/${event.id}` as never)}
       accessibilityLabel={`${event.title}. ${spokenDate(event.date, { weekday: true })} at ${timeWords(event.time)}. ${event.location.areaName}.${
         event.location.distanceKm ? ` ${event.location.distanceKm.toFixed(1)} kilometres away.` : ''
-      }${event.price ? ` ${event.price} ${event.currency ?? ''}.` : ' Free.'}`}
+      } ${describeEventPrice(event)}.`}
       accessibilityHint="Opens the event"
       style={{ width: 220 }}
     >

@@ -719,9 +719,7 @@ export function setupCommunityGapMocks(mock: MockAdapter): () => void {
         landmark: request.landmark ? String(request.landmark) : undefined,
       },
       timezone: String(request.timezone ?? 'BST'),
-      price: request.priceAmount
-        ? money(Math.round(Number(request.priceAmount) * 100), String(request.priceCurrency ?? 'GBP'))
-        : null,
+      isFree: request.isFree !== false,
       organizerId: organizationId ?? ME,
       organizerName: organizationId
         ? (programmes.find((p) => p.organizationId === organizationId)?.organizationName ?? 'Organisation')
