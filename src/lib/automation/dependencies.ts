@@ -57,6 +57,7 @@ import { actionDefinition, anyReachesOtherPeople, channelsForActions } from './a
 import { conditionDefinition, anyRequiresServerEvaluation, OPERATOR_LABELS } from './conditions';
 import { triggerDefinition, firesInBackground } from './triggers';
 import { canUseAction, canUseTrigger } from './access';
+import { categoryInWords } from './category-choices';
 import { belongsToAGroup, nextStep } from './authority';
 import {
   resolvePartSupport,
@@ -765,16 +766,19 @@ export function describeCondition(condition: {
   const operator = OPERATOR_LABELS[condition.operator] ?? condition.operator;
 
   // A country is stored as the code the platform compares — `MU` — and read as
-  // its name. A code this list does not know is shown as it is.
+  // its name. A code this list does not know is shown as it is. A category is
+  // stored as its key, and several of either come back as one text.
+  const isCoded = definition?.valueKind === 'country' || definition?.valueKind === 'category';
   const shown = (entry: unknown): string => {
     const text = String(entry ?? '');
+    if (definition?.valueKind === 'category') return categoryInWords(text);
     if (definition?.valueKind !== 'country') return text;
     return allCountries.find((country) => country.code === text.trim())?.name ?? text;
   };
 
   const value = Array.isArray(condition.value)
     ? condition.value.map(shown).join(', ')
-    : definition?.valueKind === 'country' && typeof condition.value === 'string'
+    : isCoded && typeof condition.value === 'string'
       ? condition.value.split(',').map(shown).join(', ')
       : shown(condition.value);
 

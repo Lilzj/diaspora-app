@@ -3,7 +3,8 @@
 //
 // `usePresence` / `useSetPresence` read and switch the server's setting. It has
 // no screen of its own since 4 Nov 2026: saving an arrival automation switches
-// it on (`useSwitchPresenceOn`) and deleting the last one switches it off.
+// it on (`useSwitchPresenceOn`), as does the button where it is off
+// (`usePresenceSwitch`), and deleting the last one switches it off.
 // `usePresenceReporter` drives `PresenceLoop` from AppState, mounted once at the
 // root; it does nothing for a signed-out member or while the setting is off.
 // See `lib/location/presence-loop.ts` for how the reporting is bounded.
@@ -107,7 +108,12 @@ export async function requestForegroundPermission(): Promise<PresencePermission>
 export function presencePorts(queryClient: QueryClient): ArrivalPresencePorts {
   return {
     requestPermission: requestForegroundPermission,
-    isEnabled: async () => (await fetchPresence()).enabled === true,
+    isEnabled: async () => {
+      // Kept: a page that could not read the setting went on saying so after this had.
+      const setting = await fetchPresence();
+      queryClient.setQueryData(presenceKeys.setting(), setting);
+      return setting.enabled;
+    },
     setEnabled: async (enabled) => {
       queryClient.setQueryData(presenceKeys.setting(), await setPresence(enabled));
     },

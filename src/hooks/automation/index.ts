@@ -40,7 +40,9 @@
 
 export * from './scopes';
 export * from './catalog';
+export * from './category-choices';
 export * from './automations';
 export * from './builder-save';
 export * from './runs';
 export * from './reminders';
+export * from './presence-switch';

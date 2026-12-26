@@ -42,7 +42,6 @@ import {
   useAutomationRuns,
   usePersonalScope,
 } from '@/hooks/automation';
-import { useSwitchPresenceOn } from '@/hooks/presence';
 import {
   AutomationErrorNotice,
   AutomationPreviewCard,
@@ -479,16 +478,12 @@ function StopSection({ automation }: { automation: AutomationDefinition }) {
  */
 function PreviewSection({ draft, automation }: { draft: AutomationDraft; automation: AutomationDefinition }) {
   const preview = useAutomationPreview(draft, automation.scope, automation);
-  const switchPresenceOn = useSwitchPresenceOn();
 
   return (
     <View className="mb-6">
       <AutomationPreviewCard
         preview={preview}
         onNavigate={(route) => router.push(route as never)}
-        onAction={(key) => {
-          if (key === 'presence.switchOn') void switchPresenceOn();
-        }}
         // Null until the server has said who an automation reaches, and it never says so to
         // somebody without the role. With this left out, "Tell the community" above still
         // says that it reaches other people.

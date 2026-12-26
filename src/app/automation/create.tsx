@@ -41,12 +41,14 @@ import { Card } from '@/components/Card';
 import { TestSubjectPicker } from '@/components/automation';
 import { useTheme } from '@/design-system';
 import {
+  useAskableConditions,
   useAutomationAccess,
   useAutomationCatalog,
   useAutomationPreview,
   useAutomationSupport,
   useBuilderSave,
   useScopeFor,
+  useTemplateChoices,
 } from '@/hooks/automation';
 import {
   ActionPicker,
@@ -66,7 +68,7 @@ import { actionDefinition, actionsForTrigger, anyReachesOtherPeople } from '@/li
 import { canUseAction, canUseTrigger } from '@/lib/automation/access';
 import { ownerKindFrom } from '@/lib/automation/addresses';
 import { isMissingItsGroup, runsUnderYouNote, whyNotCreate } from '@/lib/automation/authority';
-import { usePresence, useSwitchPresenceOn } from '@/hooks/presence';
+import { usePresence } from '@/hooks/presence';
 import { ARRIVAL_PRIVACY_NOTE, ARRIVAL_TRIGGER_KEY } from '@/lib/automation/arrival-presence';
 import { servedToOwner } from '@/lib/automation/served-support';
 import { questionsFor } from '@/lib/automation/reminder-time';
@@ -95,10 +97,7 @@ export default function AutomationBuilderScreen() {
   const { access } = useAutomationAccess(scope);
   const { support } = useAutomationSupport();
 
-  const template = useMemo(
-    () => (params.template ? templateById(params.template) : undefined),
-    [params.template]
-  );
+  const template = useTemplateChoices(params.template ? templateById(params.template) : undefined);
 
   const [draft, setDraft] = useState<AutomationDraft>(() =>
     template
@@ -164,7 +163,6 @@ export default function AutomationBuilderScreen() {
   // `location.enteredArea` is noticed only while "Location while the app is
   // open" is on. Null until the server answers, and then no prompt is shown.
   const { presence } = usePresence();
-  const switchPresenceOn = useSwitchPresenceOn();
 
   // Captured once per render rather than read inside each helper: two reads in
   // one frame could straddle a minute boundary and make a schedule warning
@@ -199,6 +197,7 @@ export default function AutomationBuilderScreen() {
     [scope.ownerKind, access, servedOwners]
   );
 
+  const askable = useAskableConditions(draft.trigger);
   const availableConditions = useMemo(
     () => (trigger ? conditionsForTrigger(trigger.supportedConditions) : []),
     [trigger]
@@ -231,7 +230,7 @@ export default function AutomationBuilderScreen() {
       const apply = () => {
         setDraft((current) => ({
           ...current,
-          trigger: { key, parameters: {} },
+          trigger: template?.trigger.key === key ? template.trigger : { key, parameters: {} },
           conditions: [],
           actions: [],
           schedule: runsOnTheirClock(key) ? defaultSchedule('daily') : null,
@@ -247,9 +246,9 @@ export default function AutomationBuilderScreen() {
         return;
       }
 
-      apply();
+      if (draft.trigger?.key !== key) apply(); // Pressing the chosen one again changes nothing.
     },
-    [draft.conditions.length, draft.actions.length, draft.trigger?.key, showAlert]
+    [draft.conditions.length, draft.actions.length, draft.trigger?.key, showAlert, template]
   );
 
   const addCondition = useCallback((key: string) => {
@@ -352,7 +351,7 @@ export default function AutomationBuilderScreen() {
         {trigger && availableConditions.length > 0 ? (
           <Section title="If" subtitle="Narrow it down (optional)">
             {draft.conditions.map((condition) => {
-              const definition = conditionDefinition(condition.key);
+              const definition = askable(conditionDefinition(condition.key));
               if (!definition) return null;
 
               return (
@@ -380,7 +379,7 @@ export default function AutomationBuilderScreen() {
 
             <AddConditionMenu
               conditions={availableConditions.filter(
-                (definition) => !draft.conditions.some((entry) => entry.key === definition.key)
+                (definition) => askable(definition) && !draft.conditions.some((entry) => entry.key === definition.key)
               )}
               onAdd={addCondition}
             />
@@ -426,9 +425,6 @@ export default function AutomationBuilderScreen() {
             <AutomationPreviewCard
               preview={preview}
               onNavigate={(route) => router.push(route as never)}
-              onAction={(key) => {
-                if (key === 'presence.switchOn') void switchPresenceOn();
-              }}
               showAudience={reachesOthers}
             />
           </Section>

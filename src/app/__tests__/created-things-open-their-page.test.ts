@@ -39,7 +39,7 @@ describe('each create flow opens what it made, on the page where a draft is publ
   const ORGANISATION = code(path.join(SRC, 'app', 'community-life', 'org', 'create.tsx'));
 
   it('a one-off event', () => {
-    expect(EVENT).toMatch(/openCreatedButton\(createdEvent\.id \? `\/community-life\/event\/\$\{createdEvent\.id\}`/);
+    expect(EVENT).toMatch(/openCreatedButton\(eventId \? `\/community-life\/event\/\$\{eventId\}`/);
   });
 
   it('a series', () => {

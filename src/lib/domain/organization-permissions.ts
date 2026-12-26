@@ -203,18 +203,19 @@ function rankOf(role: OrganizationMembershipRole | null): number {
  *
  * The server's rules, from its `ChangeMemberRoleCommandHandler`, so that a role
  * is offered only where it would be given. Nobody changes the role of somebody
- * above them, somebody who does not belong has none to change, and the last
- * Owner stays one: without them nobody could administer the organisation.
+ * above them, and somebody who does not belong has none to change.
  *
- * `ownerCount` is the number of Owners **currently loaded**. On a paged roster
- * that can undercount, which is why this refuses on `<= 1` rather than `=== 1`
- * — a page that shows one Owner and might be hiding another is not a page to
- * demote from. The Members tab loads with `role` unfiltered for exactly this
- * reason.
+ * And one of the app's own: nobody changes their own role in a list of people,
+ * as in a community. An administrator who took a smaller one could not undo it.
+ *
+ * That keeps the last Owner one as well, which the server insists on. Only an
+ * Owner may change an Owner, so whoever is asked about here is never the last.
+ * Until 25 Dec 2026 this counted the Owners loaded so far, and called one of
+ * two the only one while the other was on a later page.
  */
 export function canChangeRole(
   member: { userId: string; role: OrganizationMembershipRole | null },
-  options: { capabilities: OrganizationCapabilities; ownerCount: number; selfUserId?: string },
+  options: { capabilities: OrganizationCapabilities; selfUserId: string | null },
 ): { allowed: true } | { allowed: false; reason: string } {
   if (!options.capabilities.canManageMembers) {
     return { allowed: false, reason: 'Your role does not include managing members.' };
@@ -244,11 +245,13 @@ export function canChangeRole(
     };
   }
 
-  if (member.role === 'Owner' && options.ownerCount <= 1) {
+  if (member.userId === options.selfUserId) {
     return {
       allowed: false,
       reason:
-        'This is the only owner. Somebody else has to take the organisation over first, so that it is never left without one.',
+        member.role === 'Owner'
+          ? 'You cannot change your own role here. To stop being an owner, hand the organisation over.'
+          : 'You cannot change your own role. An owner or another administrator can.',
     };
   }
 
@@ -259,20 +262,13 @@ export function canChangeRole(
     };
   }
 
-  if (options.selfUserId && member.userId === options.selfUserId && member.role === 'Owner') {
-    return {
-      allowed: false,
-      reason: 'You cannot change your own owner role here. Transfer ownership instead.',
-    };
-  }
-
   return { allowed: true };
 }
 
 /** Whether this member may be removed from the organisation. */
 export function canRemoveMember(
   member: { userId: string; role: OrganizationMembershipRole | null },
-  options: { capabilities: OrganizationCapabilities; ownerCount: number; selfUserId?: string },
+  options: { capabilities: OrganizationCapabilities; selfUserId: string | null },
 ): { allowed: true } | { allowed: false; reason: string } {
   if (!options.capabilities.canManageMembers) {
     return { allowed: false, reason: 'Your role does not include managing members.' };
@@ -289,7 +285,7 @@ export function canRemoveMember(
     };
   }
 
-  if (options.selfUserId && member.userId === options.selfUserId) {
+  if (member.userId === options.selfUserId) {
     return { allowed: false, reason: 'To leave an organisation, use your membership rather than this list.' };
   }
 

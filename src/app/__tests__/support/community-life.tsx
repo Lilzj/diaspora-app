@@ -66,6 +66,9 @@ function capabilities(organizationId: string, name: OrganizationMembershipRole |
   };
 }
 
+/** Where the server says what the reader's role at `ORG_ID` lets them do. `role` is what it answers. */
+export const CAPABILITIES = `/communities/organizations/${ORG_ID}/capabilities`;
+
 /** What the server answers about a role at `ORG_ID`. */
 export const role = (name: OrganizationMembershipRole | null) => ({ data: capabilities(ORG_ID, name) });
 
@@ -144,7 +147,7 @@ let client: QueryClient | undefined;
 
 /** Nobody signed in, nothing kept and the app online, for whichever test is next. */
 export function resetSession() {
-  useAuthStore.setState({ status: 'unauthenticated', isAuthenticated: false, user: null });
+  useAuthStore.setState({ status: 'unauthenticated', isAuthenticated: false, user: null, access: null });
   useConnectivityStore.setState({ isOnline: true, source: 'assumed', lastSuccessAt: null });
   // A hook may ask to keep its answer for half an hour, and Jest would wait as long.
   client?.clear();

@@ -716,11 +716,13 @@ export const INTEGRATION_GAPS: Record<string, IntegrationGap> = {
     capabilityKeys: ['email.preferences', 'email.unsubscribe'],
     feature: '§17 Email Integration · §14 Notification Preferences',
     screens: ['/settings/integrations/email', '/settings/notifications'],
-    frontendStatus: 'IMPLEMENTED + BACKEND PARTIAL',
+    frontendStatus: 'IMPLEMENTED + BACKEND CONNECTED',
     frontendBehaviour:
-      'Built entirely on B13’s real preference contract — per-category email switches, digest frequency, digest hour and day, quiet hours, marketing consent and the mandatory-category explanation are all live against `PUT /notifications/preferences`. **No duplicate preference system was created**; §14 forbids it and the existing AsyncStorage-only screen was migrated onto the server contract rather than left beside it. What is missing is only the unsubscribe *state* an email footer link produces.',
+      'Built entirely on B13’s real preference contract, `GET/PUT /notifications/preferences`: the general email switch, one switch per category for all channels together, digest frequency and hour, quiet hours, marketing consent and the mandatory-category explanation. **There is no email switch per category in the app**, although this entry said so until 24 Dec 2026. A category the member has unsubscribed from says since when on `/settings/notifications`, with a button that asks for its emails again (`categoryChannels: [{ categoryKey, email: true }]`). **No duplicate preference system was created**; §14 forbids it.',
     coverage: 'partial',
     existingBackendCapability: [
+      'RESOLVED (B13.3, shown in the app since 24 Dec 2026). `GET /notifications/preferences/subscriptions` answers `unsubscribedAt` and `unsubscribeSource` for each category, and the link in an email writes both. Nothing on the server writes `bounce` yet: the email provider’s bounce events are GAP-008.',
+      'Since 24 Dec 2026 the general `email` switch is enough for every category that is on and not unsubscribed from. Before, each category also needed its own `email: true`, which no screen ever sent, so the switch sent nothing. An app with the new words needs that backend first.',
       '`GET/PUT /notifications/preferences` with `email`, per-category `email`, `useDigest`, `digestFrequency`, `digestHour`, `digestDayOfWeek`, `allowsMarketing`, quiet hours and `criticalOverrideEnabled` — all real and all used.',
       '`GET /notifications/categories` for the category definitions and their mandatory flags.',
     ],

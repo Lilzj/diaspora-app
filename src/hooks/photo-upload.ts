@@ -20,9 +20,9 @@
 
 import { useCallback } from 'react';
 
-import { useMediaUpload, toLocalFile } from '@/hooks/media';
+import { useMediaUpload, toLocalFile, type UseMediaUploadOptions } from '@/hooks/media';
 import { usePhotoSource, type PhotoLaunchOptions, type PhotoSource } from '@/hooks/photo-source';
-import type { ChosenPhoto, MediaKind } from '@/types/media';
+import type { ChosenPhoto } from '@/types/media';
 
 /** How the wizards have always opened the camera and the gallery. */
 const DEFAULT_LAUNCH: PhotoLaunchOptions = { allowsEditing: true, quality: 0.8 };
@@ -35,11 +35,11 @@ const DEFAULT_LAUNCH: PhotoLaunchOptions = { allowsEditing: true, quality: 0.8 }
  */
 export function usePhotoUpload(
   title: string,
-  kind: MediaKind = 'image',
+  uploadOptions: UseMediaUploadOptions = {},
   launchOptions: PhotoLaunchOptions = DEFAULT_LAUNCH
 ) {
   const photoSource = usePhotoSource();
-  const upload = useMediaUpload({ kind });
+  const upload = useMediaUpload(uploadOptions);
 
   /** One photograph from that source, uploaded: null if refused, backed out of, or not received. */
   const takeFrom = useCallback(

@@ -90,7 +90,11 @@ const CREATOR: AutomationOwnerKind[] = ['creator'];
  */
 const PLACE_CONDITIONS = ['country', 'community', 'neighbourhood', 'distance'];
 const TIME_CONDITIONS = ['dayOfWeek', 'timeOfDay'];
-const LISTING_CONDITIONS = [...PLACE_CONDITIONS, 'category', 'priceBelow', 'priceAbove'];
+/**
+ * What somebody can say about what they are looking for. Not a community or a distance: nothing that comes up
+ * says either, so an alert with one of those would never find anything.
+ */
+const LISTING_CONDITIONS = ['country', 'neighbourhood', 'category', 'priceBelow', 'priceAbove'];
 
 /**
  * Action sets that recur.
@@ -263,9 +267,9 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
   {
     key: 'savedSearch.newMatch',
     domain: 'search',
-    label: 'Something new matches a search I saved',
+    label: 'Something new matches what I am looking for',
     description:
-      'Runs when a new job, listing, home, provider or event matches one of your saved searches.',
+      'Runs when a new job, listing, home, provider or event matches one of your saved searches. A ready-made alert looks for what you tell it here instead.',
     delivery: 'domainEvent',
     support: 'BACKEND_GAP',
     backendEvent: 'JobPublished · ListingPublished · HousingPublished · ProviderPublished · EventPublished',
@@ -298,8 +302,8 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
   {
     key: 'savedSearch.availabilityChanged',
     domain: 'search',
-    label: 'Something I am watching becomes available',
-    description: 'Runs when a home or listing you saved changes its availability.',
+    label: 'Something I am watching is no longer available',
+    description: 'Runs when a home that one of your searches or alerts found has been let, or a listing has sold.',
     delivery: 'domainEvent',
     support: 'BACKEND_GAP',
     backendEvent: 'HousingAvailabilityChanged · ListingStatusChanged',
