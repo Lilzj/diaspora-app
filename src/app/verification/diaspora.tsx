@@ -496,22 +496,20 @@ export default function DiasporaVerificationWizard() {
 
             <View className="flex-row gap-3">
               <View className="flex-1">
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Issue Date</Text>
                 <DatePickerInput
-                  label=""
+                  label="Issue date"
                   value={issueDate}
                   onChangeDate={setIssueDate}
-                  placeholder="YYYY-MM-DD"
+                  placeholder="Select date"
                   maxDate={today}
                 />
               </View>
               <View className="flex-1">
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Expiry Date</Text>
                 <DatePickerInput
-                  label=""
+                  label="Expiry date"
                   value={expiryDate}
                   onChangeDate={setExpiryDate}
-                  placeholder="YYYY-MM-DD"
+                  placeholder="Select date"
                   minDate={issueDate ? dayAfter(issueDate) : undefined}
                 />
               </View>

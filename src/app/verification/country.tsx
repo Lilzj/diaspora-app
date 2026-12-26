@@ -257,7 +257,7 @@ export default function CountryVerificationScreen() {
         {countryMatches.length === 0 && <View className="mb-2" />}
 
         {/* Input: Date of Arrival */}
-        <View className="flex-row justify-between items-center mb-1">
+        <View className="flex-row justify-between items-center mb-2">
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Date of Arrival</Text>
           {calculatedYears !== null && (
             <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded-xs">
@@ -266,7 +266,9 @@ export default function CountryVerificationScreen() {
           )}
         </View>
         <DatePickerInput
-          label=""
+          label="Date of arrival"
+          // Its heading shares a row with the years.
+          hideLabel
           value={arrivalDate}
           onChangeDate={handleArrivalDateChange}
           placeholder="Select arrival date..."

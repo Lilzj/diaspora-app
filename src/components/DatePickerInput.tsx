@@ -4,10 +4,14 @@ import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Dialog } from '@/components/overlays/AppModal';
 import { Card } from '@/components/Card';
-import { MONTH_NAMES } from '@/lib/domain/date-words';
+import { MONTH_NAMES, dateWords, spokenDate } from '@/lib/domain/date-words';
+import { toDateString } from '@/utils/calendar-date';
 
 interface DatePickerInputProps {
+  /** Names the field for a screen reader and heads the calendar, so it is never empty. */
   label: string;
+  /** Leaves the name above the field to a page that draws its own. */
+  hideLabel?: boolean;
   value: string; // YYYY-MM-DD format
   onChangeDate: (date: string) => void;
   placeholder?: string;
@@ -19,23 +23,40 @@ interface DatePickerInputProps {
 
 const MONTHS = MONTH_NAMES;
 
-export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Select date...', minDate, maxDate }: DatePickerInputProps) {
+/**
+ * The year and month (0 is January) the calendar opens on: the chosen day's, or
+ * this month's when no day is chosen.
+ *
+ * Read from the digits. `new Date('2027-01-01')` is midnight UTC, which west of
+ * Greenwich is still 31 December.
+ */
+function openingMonth(value: string): { year: number; month: number } {
+  const day = dateWords(value) ? value : toDateString(new Date());
+  const [year, month] = day.split('-').map(Number);
+  return { year, month: month - 1 };
+}
+
+export function DatePickerInput({
+  label,
+  hideLabel = false,
+  value,
+  onChangeDate,
+  placeholder = 'Select date...',
+  minDate,
+  maxDate,
+}: DatePickerInputProps) {
   const [modalVisible, setModalVisible] = useState(false);
   const [showYearPicker, setShowYearPicker] = useState(false);
   const [showMonthPicker, setShowMonthPicker] = useState(false);
   
-  // Parse initial date value or default to today
-  const initialDate = value ? new Date(value) : new Date();
-  const [currentYear, setCurrentYear] = useState(isNaN(initialDate.getTime()) ? new Date().getFullYear() : initialDate.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(isNaN(initialDate.getTime()) ? new Date().getMonth() : initialDate.getMonth());
+  const [currentYear, setCurrentYear] = useState(() => openingMonth(value).year);
+  const [currentMonth, setCurrentMonth] = useState(() => openingMonth(value).month);
 
   // Sync internal view states when value changes externally
   useEffect(() => {
-    const d = value ? new Date(value) : new Date();
-    if (!isNaN(d.getTime())) {
-      setCurrentYear(d.getFullYear());
-      setCurrentMonth(d.getMonth());
-    }
+    const opening = openingMonth(value);
+    setCurrentYear(opening.year);
+    setCurrentMonth(opening.month);
   }, [value]);
 
   const prevMonth = () => {
@@ -56,20 +77,15 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
     }
   };
 
-  const handleSelectDay = (day: number) => {
-    const formattedMonth = String(currentMonth + 1).padStart(2, '0');
-    const formattedDay = String(day).padStart(2, '0');
-    const newDateStr = `${currentYear}-${formattedMonth}-${formattedDay}`;
-    onChangeDate(newDateStr);
+  const handleSelectDay = (iso: string) => {
+    onChangeDate(iso);
     setModalVisible(false);
   };
 
   const openDatePicker = () => {
-    const d = value ? new Date(value) : new Date();
-    if (!isNaN(d.getTime())) {
-      setCurrentYear(d.getFullYear());
-      setCurrentMonth(d.getMonth());
-    }
+    const opening = openingMonth(value);
+    setCurrentYear(opening.year);
+    setCurrentMonth(opening.month);
     setShowYearPicker(false);
     setShowMonthPicker(false);
     setModalVisible(true);
@@ -90,22 +106,21 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
 
     // Days grid
     for (let day = 1; day <= totalDays; day++) {
-      const isSelected = value && 
-        new Date(value).getFullYear() === currentYear &&
-        new Date(value).getMonth() === currentMonth &&
-        new Date(value).getDate() === day;
-
       // YYYY-MM-DD strings compare correctly as strings, so no Date parsing
-      // (and no time zone) is involved in deciding what is out of range.
+      // (and no time zone) is involved in deciding which day is the chosen one
+      // and what is out of range.
       const iso = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const isSelected = iso === value;
       const outOfRange = (minDate !== undefined && iso < minDate) || (maxDate !== undefined && iso > maxDate);
 
       dayViews.push(
         <TouchableOpacity
           key={`day-${day}`}
-          onPress={() => handleSelectDay(day)}
+          onPress={() => handleSelectDay(iso)}
           disabled={outOfRange}
-          accessibilityState={{ disabled: outOfRange, selected: Boolean(isSelected) }}
+          accessibilityRole="button"
+          accessibilityLabel={spokenDate(iso, { weekday: true })}
+          accessibilityState={{ disabled: outOfRange, selected: isSelected }}
           style={{ width: '14.28%', height: 36 }}
           // The chosen day takes the selected-chip fill, never amber (OD-7).
           className={`items-center justify-center rounded-full ${
@@ -124,17 +139,23 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
     return dayViews;
   };
 
+  // '' when no day is chosen.
+  const words = dateWords(value);
+
   return (
     <View className="mb-4 w-full">
-      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">{label}</Text>
-      
+      {hideLabel ? null : (
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">{label}</Text>
+      )}
+
       <Card
         variant="inset"
         className="flex-row justify-between items-center h-14"
         onPress={openDatePicker}
+        accessibilityLabel={`${label}: ${spokenDate(value) || placeholder}`}
       >
-        <Text className={`text-sm font-semibold ${value ? 'text-content-strong' : 'text-content-muted'}`}>
-          {value || placeholder}
+        <Text className={`text-sm font-semibold ${words ? 'text-content-strong' : 'text-content-muted'}`}>
+          {words || placeholder}
         </Text>
         <Icon name="calendar-outline" size="xs" tone="muted" />
       </Card>

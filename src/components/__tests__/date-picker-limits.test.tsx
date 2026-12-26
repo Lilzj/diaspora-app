@@ -19,7 +19,7 @@ function openOn(value: string, limits: { minDate?: string; maxDate?: string }) {
       <DatePickerInput label="Issue date" value={value} onChangeDate={onChangeDate} {...limits} />
     </ThemeProvider>,
   );
-  fireEvent.press(screen.getByText(value));
+  fireEvent.press(screen.getByLabelText(/^Issue date: /));
   return onChangeDate;
 }
 

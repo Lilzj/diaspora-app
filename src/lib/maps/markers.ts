@@ -325,7 +325,7 @@ export function eventMarker(
   const coordinate = coordinateOf(event.location);
   if (!coordinate) return null;
 
-  const when = event.date ? formatEventDate(event.date) : '';
+  const when = dateWords(event.date);
 
   return buildMarker({
     id: `event:${event.id}`,
@@ -350,12 +350,6 @@ export function eventMarker(
     source,
     origin,
   });
-}
-
-function formatEventDate(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return dateWords(date);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

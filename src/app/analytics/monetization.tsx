@@ -43,12 +43,7 @@ import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
-import { dateWords } from '@/lib/domain/date-words';
-
-function formatDay(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : dateWords(date);
-}
+import { dateRangeWords } from '@/lib/domain/date-words';
 
 export default function PromotionsAnalyticsScreen() {
   const gutter = useScreenGutter();
@@ -85,7 +80,7 @@ export default function PromotionsAnalyticsScreen() {
     <>
       <MonetizationSection
         title="Your promotions"
-        subtitle={`${formatDay(summary.periodStart)} to ${formatDay(summary.periodEnd)}`}
+        subtitle={dateRangeWords(summary.periodStart, summary.periodEnd)}
       >
         <Card
           className="flex-row flex-wrap"
