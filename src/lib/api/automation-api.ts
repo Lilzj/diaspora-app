@@ -136,6 +136,11 @@ export function isCategoryMandatory(
  * see `fetchCertifiedAutomationSupport`.
  */
 export interface CertifiedAutomationSupport {
+  /**
+   * Whether the server said what it runs. Where it did not, the six fields after this one are
+   * `false` for want of an answer, and no screen may tell that as a no.
+   */
+  isKnown: boolean;
   /** GAP-001: can an automation be stored server-side? */
   hasRegistry: boolean;
   /** GAP-002: is there anything that would run one? */
@@ -255,6 +260,8 @@ export async function fetchCertifiedAutomationSupport(): Promise<CertifiedAutoma
   const hasRunnableAction = actions.some((entry) => entry.isAvailable);
 
   return {
+    isKnown: registryAnswered && catalog !== null,
+
     // The registry is the capability document itself: it answers with a
     // ceiling and a live count of what this member has stored.
     hasRegistry: registryAnswered && access!.canViewAutomations,

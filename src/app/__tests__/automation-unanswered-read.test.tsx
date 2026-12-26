@@ -1,6 +1,6 @@
 /**
  * The automation screens claim nothing about the catalogue before it answers —
- * 20 Dec 2026.
+ * 20 and 26 Dec 2026.
  *
  * Two claims were made on every visit, for as long as a read was in flight, and
  * for as long as one was held or had failed (`docs/audits/held-reads-audit.md`,
@@ -14,11 +14,16 @@
  *   four parts together and never fails, so a capability set that did not answer
  *   arrived as "no engine". Its counts said "0 active · 0 in total" the same way.
  *
+ * And all of them said that Diaspora cannot do what it does, where only the list of
+ * what it can do had not come: the builder and the gallery marked it "Coming", the
+ * Automation Center said "This deployment is not running automations", and the
+ * settings that everything automations depend on is "Coming".
+ *
  * The real hooks run against the real API client.
  */
 import React from 'react';
 import MockAdapter from 'axios-mock-adapter';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
@@ -28,9 +33,25 @@ import { useConnectivityStore } from '@/lib/platform/connectivity';
 import { apiClient } from '@/lib/transport/apiClient';
 import { NotificationProvider } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
+import { ACTION_CATALOG } from '@/lib/automation/actions';
+import { CONDITION_CATALOG } from '@/lib/automation/conditions';
+import { TRIGGER_CATALOG } from '@/lib/automation/triggers';
 import type { AutomationAccess, AutomationScope } from '@/types/automation';
 import AutomationBuilderScreen from '../automation/create';
 import AutomationCenterScreen from '../automation/index';
+import AutomationSettingsScreen from '../automation/settings';
+import AutomationTemplatesScreen from '../automation/templates';
+
+let mockParams: Record<string, string> = {};
+jest.mock('expo-router', () => ({
+  ...jest.requireActual('expo-router'),
+  useLocalSearchParams: () => mockParams,
+}));
+// As in a release. A simulated build says that it is one, and nothing else of what runs.
+jest.mock('@/config/automation-gaps', () => ({
+  ...jest.requireActual('@/config/automation-gaps'),
+  areAutomationGapsEnabled: () => false,
+}));
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -80,6 +101,15 @@ const NOTHING_RUNS = {
   ],
 };
 
+/** A catalogue with every part the app has, in which all but the refused can run. */
+const runsAllBut = (refused: string) => {
+  const entries = (parts: { key: string }[]) =>
+    parts.map(({ key }) => ({
+      key, domain: null, isAvailable: key !== refused, unavailableReason: null, requiredCapability: null, allowedOwners: null,
+    }));
+  return { triggers: entries(TRIGGER_CATALOG), conditions: entries(CONDITION_CATALOG), actions: entries(ACTION_CATALOG) };
+};
+
 const NO_TRIGGERS = 'There are no triggers available for this kind of automation.';
 const NOT_RUNNING = /This deployment is not running automations/;
 const RUNNING_UNCHECKED = 'We could not check whether automations are running at the moment.';
@@ -88,6 +118,7 @@ const never = () => new Promise<never>(() => undefined);
 let mock: MockAdapter;
 
 beforeEach(() => {
+  mockParams = {};
   mock = new MockAdapter(apiClient);
   setOnline(true);
   // `status` as well: an unknown status starts the keystore restore on the first
@@ -154,6 +185,90 @@ describe('the builder', () => {
   });
 });
 
+describe('what Diaspora can run', () => {
+  const WAITING = 'Waiting on Diaspora';
+  const WILL_RUN = 'This will run whenever its trigger happens.';
+  /** A ready-made one, and what sets it off. */
+  const READY_MADE = 'guide-updates';
+  const ITS_TRIGGER = 'guide.savedChanged';
+  /** The marks in the builder on what does not fully work. */
+  const marks = () => screen.queryAllByTestId(/^automation-support-(?!CONNECTED)/).map(({ props }) => props.testID);
+
+  let client: QueryClient;
+  beforeEach(() => {
+    client = newClient();
+    mock.onGet(CAPABILITIES_URL).reply(200, { data: ANSWERED });
+  });
+  // The builder reads the community with a clean-up time of its own, thirty minutes, and Jest would wait for it.
+  afterEach(() => client.clear());
+  const catalogueIs = (status: string) =>
+    waitFor(() => expect(client.getQueryState(automationKeys.catalog())?.status).toBe(status));
+
+  async function openBuilder() {
+    mockParams = { template: READY_MADE };
+    renderWith(<AutomationBuilderScreen />, client);
+    for (const picker of ['automation-trigger-picker', 'automation-action-picker', 'automation-preview']) {
+      expect(await screen.findByTestId(picker)).toBeTruthy();
+    }
+  }
+
+  async function openGallery() {
+    renderWith(<AutomationTemplatesScreen />, client);
+    expect(await screen.findByTestId(`automation-template-${READY_MADE}`)).toBeTruthy();
+  }
+  /** The ready-made ones that carry a mark. It is drawn beside what a screen reader does not go to. */
+  const markedInGallery = () =>
+    screen
+      .getAllByTestId(/^automation-template-/)
+      .filter((card) => within(card).queryByTestId(/^automation-support-/, { includeHiddenElements: true }))
+      .map(({ props }) => props.testID.replace('automation-template-', ''));
+
+  describe.each([
+    ['has not said', 'pending', () => mock.onGet(CATALOG_URL).reply(never)],
+    ['could not say', 'error', () => mock.onGet(CATALOG_URL).reply(500)],
+  ])('while the server %s', (_, status, answer) => {
+    it('is not called missing by the builder, in its lists or on its card', async () => {
+      answer();
+      await openBuilder();
+      await catalogueIs(status);
+
+      expect(marks()).toEqual([]);
+      expect(screen.queryByText(WAITING)).toBeNull();
+      expect(screen.getByText(WILL_RUN)).toBeTruthy();
+    });
+
+    it('is not called missing by the gallery', async () => {
+      answer();
+      await openGallery();
+      await catalogueIs(status);
+
+      // These two write to a calendar, which nothing on the server does yet.
+      expect(markedInGallery()).toEqual(['event-to-calendar', 'event-changed']);
+    });
+  });
+
+  it('is told apart by the builder from what the server says that it cannot', async () => {
+    mock.onGet(CATALOG_URL).reply(200, { data: runsAllBut(ITS_TRIGGER) });
+    await openBuilder();
+    await catalogueIs('success');
+
+    // Its row in the list of triggers, and the card.
+    expect(marks()).toHaveLength(2);
+    expect(within(screen.getByTestId(`automation-trigger-option-${ITS_TRIGGER}`)).getByText('Coming')).toBeTruthy();
+    expect(within(screen.getByTestId('automation-preview')).getByText('Coming')).toBeTruthy();
+    expect(screen.getByText(WAITING)).toBeTruthy();
+    expect(screen.queryByText(WILL_RUN)).toBeNull();
+  });
+
+  it('is told apart by the gallery from what the server says that it cannot', async () => {
+    mock.onGet(CATALOG_URL).reply(200, { data: runsAllBut(ITS_TRIGGER) });
+    await openGallery();
+    await catalogueIs('success');
+
+    await waitFor(() => expect(markedInGallery()).toEqual([READY_MADE]));
+  });
+});
+
 describe('the trigger picker, told its scope', () => {
   const scope: AutomationScope = {
     ownerKind: 'user',
@@ -206,5 +321,44 @@ describe('the Automation Center', () => {
 
     expect(await screen.findByText(NOT_RUNNING)).toBeTruthy();
     expect(screen.queryByText(RUNNING_UNCHECKED)).toBeNull();
+  });
+
+  it('says so too where only the list of what Diaspora can run did not come', async () => {
+    mock.onGet(LIST_URL).reply(200, { data: { items: [], nextCursor: null, totalCount: 0 } });
+    mock.onGet(CAPABILITIES_URL).reply(200, { data: ANSWERED });
+    mock.onGet(CATALOG_URL).reply(500);
+    renderWith(<AutomationCenterScreen />);
+
+    expect(await screen.findByText(RUNNING_UNCHECKED)).toBeTruthy();
+    expect(screen.queryByText(NOT_RUNNING)).toBeNull();
+  });
+});
+
+describe('the settings', () => {
+  const COMING = 'Coming';
+  const NOT_AVAILABLE = /Automations are not available yet/;
+
+  it.each([
+    ['what the member may do', CAPABILITIES_URL],
+    ['what Diaspora can run', CATALOG_URL],
+  ])('call nothing missing when %s could not be read, offer Try again, then draw the answer', async (_, failing) => {
+    mock.onGet(CAPABILITIES_URL).reply(200, { data: ANSWERED });
+    mock.onGet(CATALOG_URL).reply(200, { data: NOTHING_RUNS });
+    mock.onGet(failing).reply(500);
+    renderWith(<AutomationSettingsScreen />);
+
+    expect(await screen.findByText(RUNNING_UNCHECKED)).toBeTruthy();
+    expect(screen.queryByText(COMING)).toBeNull();
+    expect(screen.queryByText(NOT_AVAILABLE)).toBeNull();
+
+    // The deployment answers, and says nothing can run: now it may be said.
+    mock.onGet(failing).reply(200, { data: failing === CATALOG_URL ? NOTHING_RUNS : ANSWERED });
+    fireEvent.press(screen.getByText('Try again'));
+
+    expect(await screen.findByText(NOT_AVAILABLE)).toBeTruthy();
+    expect(screen.getAllByText(COMING).length).toBeGreaterThan(0);
+    expect(screen.queryByText(RUNNING_UNCHECKED)).toBeNull();
+    // What the member may do is on this screen too, and was asked again.
+    expect(await screen.findByText(/^Up to \d+ active automations$/)).toBeTruthy();
   });
 });

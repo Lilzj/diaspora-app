@@ -137,7 +137,7 @@ export interface TriggerPickerProps {
    *
    * **Every badge here used to come from `trigger.support`, a constant compiled
    * into the app.** Measured against the live catalogue on 11 Sep 2026: 43 of
-   * the 49 triggers this build declares `BACKEND_GAP` are served by the
+   * the 49 triggers this build declared `BACKEND_GAP` were served by the
    * deployment, and the builder told a member each one was not connected while
    * offering it. `useAutomationCatalog` had been fetching the answer since Wave
    * C-06 and only the template gallery read it.

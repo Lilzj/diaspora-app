@@ -557,7 +557,7 @@ const SEEDS: TemplateSeed[] = [
  * A template's support, recomputed against what the deployment says it can run.
  *
  * `hydrate` derives the badge from this build's static parts tables, which is
- * right in shape and wrong in fact: 59 of the 83 parts both sides name were
+ * right in shape and was wrong in fact: 59 of the 83 parts both sides name were
  * declared not-connected here while the deployment reported them available.
  * This applies the same `weakestSupport` rule to the deployment's answers,
  * falling back to the declaration for any part it does not name.

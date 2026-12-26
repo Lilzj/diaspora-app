@@ -5,10 +5,10 @@
 //
 // ── Why the row carries two badges ───────────────────────────────────────────
 //
-// Status and support answer different questions, and in this build the most
-// common automation is ACTIVE + BACKEND_GAP — switched on, and unable to run.
-// A single badge would have to pick one of those to say, and either choice is a
-// lie: "Active" implies it works; "Coming" implies the member has not finished.
+// Status and support answer different questions, and an automation can be
+// ACTIVE + BACKEND_GAP — switched on, and unable to run. A single badge would
+// have to pick one of those to say, and either choice is a lie: "Active" implies
+// it works; "Coming" implies the member has not finished.
 //
 // ── §62, and the accessibility decision worth explaining ─────────────────────
 //

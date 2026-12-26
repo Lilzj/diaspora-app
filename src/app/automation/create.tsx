@@ -154,7 +154,7 @@ export default function AutomationBuilderScreen() {
 
   // Phase 5. What this deployment says it can actually observe and do, rather
   // than what this build was compiled believing. Measured 11 Sep 2026: 43 of the
-  // 49 triggers here are declared `BACKEND_GAP` by the app and served by the
+  // 49 triggers here were declared `BACKEND_GAP` by the app and served by the
   // platform, and every one of them carried a "not connected" badge in this
   // picker. The answer had been fetched since Wave C-06 and read only by the
   // template gallery.

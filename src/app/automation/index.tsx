@@ -139,14 +139,13 @@ export default function AutomationCenterScreen() {
 
   // Whether automations run is the deployment's to say, and only its answer says
   // it (held-reads audit, 20 Dec 2026). `support` is null until it is read, and
-  // the read settles its four parts together and never fails, so a capability set
-  // that did not answer arrives as "no engine". The line under the counts said
-  // the deployment was not running automations on every visit, and whenever the
-  // connection dropped. `hasExecutionHistory` is true exactly when the capability
-  // set answered (`fetchCertifiedAutomationSupport`).
+  // the read settles its four parts together and never fails, so one that did not
+  // answer arrives as "no engine". The line under the counts said the deployment
+  // was not running automations on every visit, and whenever the connection
+  // dropped. `isKnown` tells the two apart.
   const queryClient = useQueryClient();
   const memberId = useAuthStore((state) => state.user?.userId ?? null);
-  const running = !support ? null : support.hasExecutionHistory ? support.hasExecutionEngine : 'unchecked';
+  const running = !support ? null : support.isKnown ? support.hasExecutionEngine : 'unchecked';
   const checkRunningAgain = () =>
     void queryClient.refetchQueries({ queryKey: automationKeys.platformSupport(memberId) });
 

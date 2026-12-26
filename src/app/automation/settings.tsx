@@ -27,6 +27,7 @@
 
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
@@ -42,11 +43,14 @@ import {
 } from '@/hooks/automation';
 import { useArrivalPresence } from '@/hooks/presence';
 import type { ArrivalPresence } from '@/lib/automation/arrival-presence';
+import { automationKeys } from '@/lib/automation/query-keys';
+import { useAuthStore } from '@/store/auth';
 import { isGapPreviewBuild } from '@/config/gap-preview';
 import { areAutomationGapsEnabled } from '@/config/automation-gaps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 /** "Location while the app is open" in a few words. What to do about it is on the automation's own page. */
 const LOCATION_NOW: Record<ArrivalPresence, string> = {
@@ -78,6 +82,14 @@ export default function AutomationSettingsScreen() {
   // whether the platform runs automations, and the deployment does.
   const automationsRun =
     (support?.hasRegistry ?? false) && (support?.hasExecutionEngine ?? false);
+
+  // Without its answer nothing here is called missing: all of it was "Coming" whenever the
+  // connection dropped (26 Dec 2026). What the member may do is asked again as well.
+  const isKnown = support?.isKnown ?? false;
+  const queryClient = useQueryClient();
+  const memberId = useAuthStore((state) => state.user?.userId ?? null);
+  const checkAgain = () =>
+    void queryClient.refetchQueries({ queryKey: automationKeys.all(memberId), type: 'active' });
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
@@ -143,18 +155,29 @@ export default function AutomationSettingsScreen() {
             {/* ── §54. What automation depends on. ────────────────────────── */}
             <SectionHeading title="What automations depend on" />
 
-            <Card className="mb-6">
-              <CapabilityRow label="Storing your automations" available={support?.hasRegistry ?? false} />
-              <CapabilityRow label="Running them automatically" available={support?.hasExecutionEngine ?? false} />
-              <CapabilityRow label="Running them at set times" available={support?.hasScheduler ?? false} />
-              <CapabilityRow label="Keeping a record of what ran" available={support?.hasExecutionHistory ?? false} />
-              <CapabilityRow
-                label="Watching your saved searches"
-                available={support?.hasSavedSearchEvaluation ?? false}
-              />
-              <CapabilityRow label="Notifying you" available={support?.hasNotificationInbox ?? false} />
-              <CapabilityRow label="Adding to your phone’s calendar" available={support?.hasDeviceCalendar ?? false} />
-            </Card>
+            {isKnown ? (
+              <Card className="mb-6">
+                <CapabilityRow label="Storing your automations" available={support?.hasRegistry ?? false} />
+                <CapabilityRow label="Running them automatically" available={support?.hasExecutionEngine ?? false} />
+                <CapabilityRow label="Running them at set times" available={support?.hasScheduler ?? false} />
+                <CapabilityRow label="Keeping a record of what ran" available={support?.hasExecutionHistory ?? false} />
+                <CapabilityRow
+                  label="Watching your saved searches"
+                  available={support?.hasSavedSearchEvaluation ?? false}
+                />
+                <CapabilityRow label="Notifying you" available={support?.hasNotificationInbox ?? false} />
+                <CapabilityRow label="Adding to your phone’s calendar" available={support?.hasDeviceCalendar ?? false} />
+              </Card>
+            ) : (
+              <Notice
+                tone="warning"
+                compact
+                className="mb-6"
+                actions={[{ label: 'Try again', onPress: checkAgain }]}
+              >
+                We could not check whether automations are running at the moment.
+              </Notice>
+            )}
 
             {/* ── §15. Location — opt-in, foreground only (21 Oct 2026). ─── */}
             <SectionHeading title="Location" />
@@ -178,19 +201,21 @@ export default function AutomationSettingsScreen() {
             <SectionHeading title="This build" />
 
             <Card variant="inset">
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-[11px] font-semibold leading-relaxed"
-              >
-                {areAutomationGapsEnabled()
-                  ? // §57: a development build says so, unmissably. A member
-                    // handed an internal APK should never wonder whether what
-                    // they are looking at is real.
-                    'Automations in this build are simulated. Nothing is sent, nobody is notified and no money moves.'
-                  : automationsRun
-                    ? 'Automations in this build are real. They run on Diaspora’s servers, so they keep running when the app is closed.'
-                    : 'Automations are not available yet. The list above shows what is still missing.'}
-              </Text>
+              {areAutomationGapsEnabled() || isKnown ? (
+                <Text
+                  style={{ color: tokens.color.text.secondary }}
+                  className="text-[11px] font-semibold leading-relaxed"
+                >
+                  {areAutomationGapsEnabled()
+                    ? // §57: a development build says so, unmissably. A member
+                      // handed an internal APK should never wonder whether what
+                      // they are looking at is real.
+                      'Automations in this build are simulated. Nothing is sent, nobody is notified and no money moves.'
+                    : automationsRun
+                      ? 'Automations in this build are real. They run on Diaspora’s servers, so they keep running when the app is closed.'
+                      : 'Automations are not available yet. The list above shows what is still missing.'}
+                </Text>
+              ) : null}
 
               {isGapPreviewBuild() ? (
                 <Text

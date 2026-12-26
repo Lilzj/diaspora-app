@@ -160,14 +160,12 @@ describe('Journey 1 · building an automation from scratch', () => {
     // The code is what is kept and compared; the member reads the country.
     expect(preview.conditionSummaries).toEqual(['Country is Mauritius']);
     expect(preview.actionSummaries).toEqual(['Tell me']);
-    expect(preview.support).toBe('BACKEND_GAP');
-    expect(preview.gapIds.length).toBeGreaterThan(0);
+    expect(preview.support).toBe('CONNECTED');
+    expect(preview.gapIds).toEqual([]);
 
-    // → Activation is allowed. §55: a backend gap does not block, because the
-    //   configuration is complete and durable and will start working when the
-    //   platform ships. Blocking would throw the member's work away.
+    // → Activation is allowed, and Diaspora runs it. Where it cannot: Journey 9.
     expect(preview.canActivate).toBe(true);
-    expect(preview.expectedBehaviour).toMatch(/Diaspora cannot run this automatically yet/);
+    expect(preview.expectedBehaviour).toBe('This will run whenever its trigger happens.');
 
     // → Save.
     const created = createAutomationSimulated({ ...draft, status: 'DRAFT' });
@@ -479,7 +477,10 @@ describe('Journey 9 · configuration completes, the gap is visible, nothing fals
   });
 
   it('the gap is shown, named, and does not block activation', () => {
-    const preview = buildPreview(draft, context());
+    const preview = buildPreview(
+      draft,
+      context({ servedSupport: (_, key) => (key === 'savedSearch.newMatch' ? 'BACKEND_GAP' : 'CONNECTED') })
+    );
 
     expect(preview.support).toBe('BACKEND_GAP');
     expect(preview.gapIds).toContain(AUTOMATION_GAPS.savedSearches.id);

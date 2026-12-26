@@ -275,10 +275,10 @@ describe('who it reaches', () => {
   // The builder said "Diaspora cannot run this automatically yet" of one that runs, for want of the number.
   it.each([
     ['can run all of it', null, null],
-    ['cannot run its trigger', 'trigger', 'communityTriggers'],
-    ['cannot check its condition', 'condition', 'analyticsThresholds'],
-    ['cannot do its action', 'action', 'automationNotificationDispatch'],
-    ['cannot run its schedule', 'schedule', 'automationScheduler'],
+    ['cannot run its trigger', 'community.milestoneReached', 'communityTriggers'],
+    ['cannot check its condition', 'countAbove', 'analyticsThresholds'],
+    ['cannot do its action', 'notify.community', 'automationNotificationDispatch'],
+    ['cannot run its schedule', 'reminder.schedule', 'automationScheduler'],
   ])('changes nothing else the builder says, where Diaspora %s', (_, denied, gap) => {
     const draft = automation('community', 'DRAFT', {
       conditions: [{ id: 'c1', key: 'countAbove', operator: 'greaterThan', value: 100 }],
@@ -288,8 +288,7 @@ describe('who it reaches', () => {
       card(draft, ADMINISTRATOR, {
         audience,
         saved: undefined,
-        servedSupport: (kind) => (kind === denied ? 'BACKEND_GAP' : 'CONNECTED'),
-        hasScheduler: denied !== 'schedule',
+        servedSupport: (_kind, key) => (key === denied ? 'BACKEND_GAP' : 'CONNECTED'),
       });
 
     const known = asked(FOLLOWERS);
@@ -301,17 +300,16 @@ describe('who it reaches', () => {
 describe('a condition Diaspora cannot check', () => {
   // The server does nothing at one it cannot answer, on every run (`AutomationEngine`,
   // `CompleteAsSkipped`). This said that it would pass the condition over and go on.
-  it('stops the automation, whether the server says that it cannot or has not answered', () => {
-    const declared = CONDITION_CATALOG.filter(({ support }) => support === 'BACKEND_GAP');
-    expect(declared.length).toBeGreaterThan(5);
+  it('stops the automation, where the server says that it cannot', () => {
+    const named = CONDITION_CATALOG.filter(({ gapKey }) => gapKey !== null);
+    expect(named.length).toBeGreaterThan(5);
 
-    for (const { key, label } of declared) {
+    for (const { key, label } of named) {
       const one = automation('user', 'PAUSED', {
         conditions: [{ id: 'c1', key, operator: 'equals', value: 'x' }],
         gapIds: [key],
       });
       const said = [
-        card(one, NOT_ANSWERED, { saved: undefined }),
         card(one, NOT_ANSWERED, { saved: undefined, servedSupport: () => 'BACKEND_GAP' }),
         card(one),
       ];

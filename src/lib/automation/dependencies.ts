@@ -88,7 +88,7 @@ export interface DependencyContext {
    *
    * **Every support decision below used to read a constant compiled into the
    * app.** Measured against the live catalogue on 11 Sep 2026: 59 of the 83
-   * parts this build declares as gaps are served by the deployment. So a member
+   * parts this build declared as gaps were served by the deployment. So a member
    * building a rule out of working parts was told "Diaspora cannot do this
    * automatically yet" about an action it does today, and "Diaspora cannot check
    * this yet, so it will be ignored" about a condition it checks.
@@ -99,11 +99,8 @@ export interface DependencyContext {
    */
   servedSupport?: ServedSupportLookup;
   /**
-   * Whether this deployment runs schedules — `AutomationSupport.hasScheduler`,
-   * true when it serves `reminder.schedule`, the action its scheduler sweeps for.
-   *
-   * Optional, and absent means "not known to", so a schedule keeps saying it
-   * cannot run yet until the deployment has said otherwise.
+   * Whether this deployment has said that it runs schedules — `AutomationSupport.hasScheduler`.
+   * Only a saved automation asks: without a yes it says nothing of them. See `runsSchedules`.
    */
   hasScheduler?: boolean;
   /**
@@ -136,10 +133,22 @@ function statusOf(
 ): AutomationSupportStatus {
   const { saved, servedSupport } = context;
 
-  // A saved automation arrives with the server's word on its own parts: the keys of those it
-  // cannot run. This build's table calls most triggers "not built yet", and the server runs them.
+  // A saved automation arrives with the server's word on its own parts: the keys of those it cannot run.
   const otherwise = !saved ? declared : saved.gapIds.includes(key) ? 'BACKEND_GAP' : 'CONNECTED';
   return servedSupport ? resolvePartSupport(servedSupport, kind, key, otherwise) : otherwise;
+}
+
+/**
+ * Whether the deployment runs schedules.
+ *
+ * It says so by serving `reminder.schedule`, the action its scheduler sweeps for. The builder asks for
+ * that as for any other part, because `hasScheduler` is false for want of an answer too.
+ */
+function runsSchedules(context: DependencyContext): boolean {
+  if (context.saved) return context.hasScheduler ?? false;
+
+  const declared = actionDefinition('reminder.schedule')?.support ?? 'BACKEND_GAP';
+  return statusOf(context, 'action', 'reminder.schedule', declared) === 'CONNECTED';
 }
 
 /**
@@ -427,7 +436,7 @@ export function checkDependencies(
         gapId: null,
         blocksActivation: true,
       });
-    } else if (context.hasScheduler) {
+    } else if (runsSchedules(context)) {
       // **This used to be a gap whatever the deployment said**, under a comment
       // that "the scheduler does not exist". It has existed since Wave C-02 —
       // `AutomationSchedulerWorker`, durable occurrences, missed-run counting —
@@ -448,8 +457,8 @@ export function checkDependencies(
       dependencies.push({
         kind: 'schedule',
         label: describeSchedule(draft.schedule),
-        // Only while this deployment has not said it runs schedules. Saying so
-        // is what stops the preview implying a daily reminder starts tomorrow.
+        // Only where this deployment does not run schedules. Saying so is what
+        // stops the preview implying a daily reminder starts tomorrow.
         state: 'gap',
         detail:
           'Diaspora cannot run things on a schedule yet. Your times are saved and will be used when it can.',

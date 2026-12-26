@@ -256,8 +256,8 @@ describe('every read route answers', () => {
     const context = await gapApi.fetchTriggerContext('event.created', 'evt-1');
 
     expect(typeof context.summary).toBe('string');
-    // Honest: the platform cannot observe a gap-backed trigger.
-    expect(context.isObservable).toBe(false);
+    // The platform runs this trigger, so it can observe it.
+    expect(context.isObservable).toBe(true);
   });
 });
 

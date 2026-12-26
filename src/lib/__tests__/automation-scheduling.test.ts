@@ -31,7 +31,9 @@ import {
   resolveTimezone,
   validateSchedule,
 } from '@/lib/automation/schedule';
+import { AUTOMATION_GAPS } from '@/config/automation-gaps';
 import { checkDependencies } from '@/lib/automation/dependencies';
+import type { ServedSupportLookup } from '@/lib/automation/served-support';
 import type { AutomationSchedule } from '@/types/automation';
 import { withoutComments } from './support/source-text';
 
@@ -522,6 +524,10 @@ describe('§63 · schedules are described without hardcoded assumptions', () => 
 // that "the scheduler does not exist". It has existed since Wave C-02, and the
 // device showed "Diaspora cannot run things on a schedule yet" under a rule
 // the platform would have run.
+//
+// And it was one until the deployment had answered, and for good where it could not
+// (26 Dec 2026). It is asked for by `reminder.schedule`, the action its scheduler
+// sweeps for, so it is known beforehand as every other part is.
 
 describe('a schedule says whether this deployment will run it', () => {
   const draft = {
@@ -545,7 +551,7 @@ describe('a schedule says whether this deployment will run it', () => {
     schedule: defaultSchedule('daily'),
   };
 
-  const context = (hasScheduler?: boolean) => ({
+  const context = (servedSupport?: ServedSupportLookup) => ({
     access: null,
     connectedIntegrations: [],
     pushEnabled: false,
@@ -554,23 +560,34 @@ describe('a schedule says whether this deployment will run it', () => {
     audience: null,
     isOffline: false,
     now: new Date('2026-09-11T08:00:00.000Z'),
-    hasScheduler,
+    servedSupport,
   });
 
-  const scheduleDependency = (hasScheduler?: boolean) =>
-    checkDependencies(draft, context(hasScheduler)).find((entry) => entry.kind === 'schedule')!;
+  const scheduleDependency = (servedSupport?: ServedSupportLookup) =>
+    checkDependencies(draft, context(servedSupport)).find((entry) => entry.kind === 'schedule')!;
 
-  it('is met where the deployment runs schedules', () => {
-    const dependency = scheduleDependency(true);
+  const NOT_REFUSED: [string, ServedSupportLookup | undefined][] = [
+    ['runs schedules', () => 'CONNECTED'],
+    ['has not answered', () => undefined],
+    ['was not asked', undefined],
+  ];
+
+  it.each(NOT_REFUSED)('is met where the deployment %s', (_, servedSupport) => {
+    const dependency = scheduleDependency(servedSupport);
 
     expect(dependency.state).toBe('met');
     expect(dependency.gapId).toBeNull();
     expect(dependency.detail).toMatch(/runs this at these times/);
   });
 
-  it('is a gap only while the deployment has not said so', () => {
-    expect(scheduleDependency(false).state).toBe('gap');
-    expect(scheduleDependency(undefined).state).toBe('gap');
+  it('is a gap where the deployment says that it does not', () => {
+    const dependency = scheduleDependency((kind, key) =>
+      kind === 'action' && key === 'reminder.schedule' ? 'BACKEND_GAP' : 'CONNECTED'
+    );
+
+    expect(dependency.state).toBe('gap');
+    expect(dependency.gapId).toBe(AUTOMATION_GAPS.automationScheduler.id);
+    expect(dependency.detail).toMatch(/^Diaspora cannot run things on a schedule yet\./);
   });
 });
 
