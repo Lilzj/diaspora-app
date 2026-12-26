@@ -36,6 +36,11 @@ const STANDING: Record<AppealStatus, { label: string; tone: StatusTone; says?: s
   Withdrawn: { label: 'Withdrawn', tone: 'neutral', says: 'You withdrew it.' },
 };
 
+/** Those that nobody has decided yet: `Appeal.IsOpen`. While there is one, the server takes no other about the same thing. */
+const OPEN: readonly AppealStatus[] = ['Pending', 'UnderReview', 'Escalated'];
+
+export const isOpenAppeal = (appeal: WireAppeal) => OPEN.includes(appeal.status);
+
 /** The two answers, by the titles of the server's own notices, so that the member knows them again. */
 const ANSWERS: Partial<Record<AppealStatus, { tone: NoticeTone; title: string }>> = {
   Approved: { tone: 'success', title: 'Your appeal was upheld' },

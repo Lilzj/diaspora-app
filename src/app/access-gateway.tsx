@@ -5,13 +5,16 @@ import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScroll
 import { router, useFocusEffect } from 'expo-router';
 import { useAuthStore } from '@/store/auth';
 import { grantsCommunityAccess } from '@/lib/domain/access-state';
-import { useMyVerifications, useSubmitAppeal } from '@/hooks/trust';
+import { useMyAppeals, useMyVerifications, useSubmitAppeal } from '@/hooks/trust';
 import { APPEAL_REASON_MIN_LENGTH, isAppealAlreadyOpenError, trustErrorMessage } from '@/lib/api/trust-api';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
+import { ListLoading } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
+import { AppealCard, isOpenAppeal } from '@/components/verification/AppealCard';
 import { AppealPhotos, useAppealPhotos } from '@/components/verification/AppealPhotos';
 import { ReviewerRequests, reviewerRequests } from '@/components/verification/ReviewerRequests';
 import { REVIEWER_ASKS } from '@/components/verification/WhatIsMissingNotice';
@@ -21,6 +24,7 @@ import { fixedColours, palettes, statusColours, useThemeTokens } from '@/design-
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 import { dateWords } from '@/lib/domain/date-words';
+import type { WireAppeal } from '@/types/trust';
 
 export default function AccessGatewayScreen() {
   const gutter = useScreenGutter();
@@ -49,7 +53,17 @@ export default function AccessGatewayScreen() {
   const [showAppealForm, setShowAppealForm] = useState(false);
   const [appealExplanation, setAppealExplanation] = useState('');
   const photos = useAppealPhotos();
-  const [suspensionAppealSent, setSuspensionAppealSent] = useState(false);
+
+  // Whether the member has appealed is the server's to say (26 Dec 2026). This page knew only of an appeal it had just
+  // sent, so once the app was closed it offered the empty form again, and whoever filled it in was refused.
+  const filed = useMyAppeals({}, { enabled: accountState === 'Suspended' });
+  // The one that was just sent, for as long as the list does not have it: the next read may be slow, or fail.
+  const [sent, setSent] = useState<WireAppeal | null>(null);
+  const isListed = filed.appeals.some(({ appealId }) => appealId === sent?.appealId);
+  const latest = sent && !isListed ? sent : filed.appeals.find(({ type }) => type === 'Suspension');
+  // Nothing is said of one that was withdrawn, or upheld: that one ended the suspension it was about, and this is another.
+  const appeal = latest?.status === 'Approved' || latest?.status === 'Withdrawn' ? undefined : latest;
+  const isWaiting = appeal !== undefined && isOpenAppeal(appeal);
 
   // Whoever is no longer held goes on from here. Only while this screen is the one in view: a suspended
   // member may be reading the answer to their appeal above it, and `replace` takes away whatever is on top.
@@ -103,14 +117,15 @@ export default function AccessGatewayScreen() {
     if (!user?.userId) return;
 
     try {
-      await submitAppeal({
-        type: 'Suspension',
-        targetId: user.userId,
-        reason: appealExplanation.trim(),
-        additionalDocuments: photos.references,
-        correctionRequest: false,
-      });
-      setSuspensionAppealSent(true);
+      setSent(
+        await submitAppeal({
+          type: 'Suspension',
+          targetId: user.userId,
+          reason: appealExplanation.trim(),
+          additionalDocuments: photos.references,
+          correctionRequest: false,
+        })
+      );
       setShowAppealForm(false);
       setAppealExplanation('');
       photos.clear();
@@ -121,9 +136,8 @@ export default function AccessGatewayScreen() {
       });
     } catch (cause) {
       if (isAppealAlreadyOpenError(cause)) {
-        setSuspensionAppealSent(true);
-        setShowAppealForm(false);
-        // "Appeal sent" on this page is about the first one, so say that this one did not go.
+        // From another phone, say. Once it is read, it takes the place of the form, so say that this one did not go.
+        filed.refresh();
         showAlert({
           type: 'info',
           title: 'You already have an appeal open',
@@ -347,22 +361,23 @@ export default function AccessGatewayScreen() {
               <Text className="text-xs text-content-secondary leading-relaxed mt-2">
                 {access?.restrictedUntil
                   ? `It ends on ${dateWords(access.restrictedUntil)}.`
-                  : 'It has no end date.'}{' '}
-                If you think it is a mistake, appeal below and a person on the Diaspora team will review it.
+                  : 'It has no end date.'}
+                {isWaiting
+                  ? null
+                  : ' If you think it is a mistake, appeal below and a person on the Diaspora team will review it.'}
               </Text>
             </Card>
 
             <View className="space-y-3 mb-8">
-              {suspensionAppealSent ? (
-                <Card variant="inset" padding="lg">
-                  <Text className="text-xs font-bold text-warning-default">Appeal sent</Text>
-                  <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">
-                    Your appeal is with the Diaspora team. A person will review it.
-                  </Text>
-                </Card>
-              ) : !showAppealForm ? (
-                <Button label="Appeal this suspension" variant="primary" onPress={() => setShowAppealForm(true)} />
-              ) : (
+              {/* Nothing says when this suspension began, so one that was turned down may be about an earlier one. */}
+              {appeal && !isWaiting ? (
+                <Text className="text-xs text-content-muted font-bold uppercase mb-2">Your earlier appeal</Text>
+              ) : null}
+              {appeal ? <AppealCard appeal={appeal} /> : null}
+
+              {/* Before the list is asked about: the app reads it again on return from the phone's gallery, and what
+                  is half written stays. */}
+              {isWaiting ? null : showAppealForm ? (
                 <Card padding="lg" className="mt-4">
                   <Text className="text-sm font-bold text-content-strong mb-3">Appeal this suspension</Text>
 
@@ -399,6 +414,23 @@ export default function AccessGatewayScreen() {
                     />
                   </View>
                 </Card>
+              ) : filed.isLoading ? (
+                <ListLoading label="Loading your appeals" />
+              ) : (
+                <>
+                  {/* An appeal is the only way back in, so not knowing takes nothing away. */}
+                  {filed.error !== null && filed.appeals.length === 0 ? (
+                    <Notice
+                      tone="warning"
+                      title="We could not check whether you have appealed already"
+                      actions={[{ label: 'Try again', onPress: filed.refresh }]}
+                      className="mb-4"
+                    >
+                      {`${filed.error} If you have, there is no need to send another.`}
+                    </Notice>
+                  ) : null}
+                  <Button label="Appeal this suspension" variant="primary" onPress={() => setShowAppealForm(true)} />
+                </>
               )}
             </View>
           </View>

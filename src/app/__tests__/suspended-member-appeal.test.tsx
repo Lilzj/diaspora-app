@@ -1,8 +1,11 @@
 /**
- * The photos of an appeal against a suspension — 24 Dec 2026.
+ * An appeal against a suspension: its photos, 24 Dec 2026, and that it was sent at all, 26 Dec 2026.
  *
  * A suspended member has this one page, and could upload nothing, so an appeal was words alone. The page learns that the
  * server has an upload for appeals from the answer that renews the session, so that answer is the server's here too.
+ *
+ * And the page knew only of an appeal it had just sent. Once the app was closed it offered the empty form again, and the
+ * member learned from a refusal, after writing it all once more, that theirs was still being looked at.
  *
  * Only the network is stubbed, and it keeps what the app sent.
  */
@@ -19,7 +22,7 @@ import { authTransport } from '@/lib/api/auth-api';
 import { apiClient } from '@/lib/transport/apiClient';
 import { buildAuthenticationResult } from '@/mocks/auth-session';
 import { __setSessionForTests, useAuthStore } from '@/store/auth';
-import type { SubmitAppealBody } from '@/types/trust';
+import type { AppealStatus, SubmitAppealBody, WireAppeal } from '@/types/trust';
 import { ME, newClient, refusal, resetSession, signIn, Surroundings } from './support/community-life';
 import AccessGatewayScreen from '../access-gateway';
 
@@ -40,7 +43,13 @@ jest.setTimeout(60000);
 
 const HOUR = 60 * 60 * 1000;
 const REASON = 'I posted nothing that breaks the rules. Please look again at my account.';
+const EARLIER = 'Somebody else had my phone that week, and I have changed my password.';
+const EXPLANATION = 'The messages were sent from your own phone.';
 const ADD = 'Photos (optional). Tap to add a photo';
+const APPEAL = 'Appeal this suspension';
+const UNKNOWN = 'We could not check whether you have appealed already';
+/** Those that the server takes no second appeal beside. */
+const OPEN: AppealStatus[] = ['Pending', 'UnderReview', 'Escalated'];
 
 let queries: QueryClient;
 
@@ -62,11 +71,31 @@ let permissions: string[];
 let photos: string[][];
 /** The appeals it took. */
 let appeals: SubmitAppealBody[];
-/** Its answer to a photo, and to an appeal, while a test wants it to refuse. */
+/** Every appeal of the member's that it holds, the newest first, which is how it lists them. */
+let held: WireAppeal[];
+/** Its answer to a photo, to an appeal, and to the question which there are, while a test wants it to refuse. */
 let refusesPhotos: [status: number, body: object] | null;
 let refusesAppeals: [status: number, body: object] | null;
-/** What a photo waits for before the server answers about it. */
+let refusesList: [status: number, body: object] | null;
+/** What a photo, and the list, wait for before the server answers about them. */
 let photoArrives: Promise<void>;
+let listArrives: Promise<void>;
+
+/** One of the member's appeals. Against the suspension, unless a test says otherwise. */
+const appeal = (status: AppealStatus, over: Partial<WireAppeal> = {}): WireAppeal => ({
+  appealId: `the ${status} appeal`,
+  type: 'Suspension',
+  targetId: ME,
+  reason: EARLIER,
+  status,
+  // The server writes something into every appeal before anybody has looked at it.
+  explanation: OPEN.includes(status) ? 'Our governance team is reviewing your appeal request.' : EXPLANATION,
+  isCorrectionRequest: false,
+  evidenceCount: 0,
+  createdAt: '2025-12-21T09:00:00Z',
+  resolvedAt: OPEN.includes(status) ? null : '2025-12-23T09:00:00Z',
+  ...over,
+});
 
 beforeEach(() => {
   consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -83,9 +112,12 @@ beforeEach(() => {
   permissions = ['trust:appeal:submit', 'media:upload:appeal'];
   photos = [];
   appeals = [];
+  held = [];
   refusesPhotos = null;
   refusesAppeals = null;
+  refusesList = null;
   photoArrives = Promise.resolve();
+  listArrives = Promise.resolve();
   jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({
     canceled: false,
     assets: [{ uri: 'file:///cache/letter.jpg', width: 1200, height: 900 }],
@@ -103,10 +135,28 @@ beforeEach(() => {
     photos.push([...(data as FormData).keys()]);
     return [201, { data: { mediaId: `photo ${photos.length}`, status: 'ready', thumbnailUrl: null } }];
   });
+  mock.onGet('/trust/appeals').reply(async () => {
+    await listArrives;
+    return refusesList ?? [200, { data: { items: held, totalCount: held.length, page: 1, pageSize: 20 } }];
+  });
   mock.onPost('/trust/appeals').reply(({ data }) => {
     if (refusesAppeals) return refusesAppeals;
-    appeals.push(JSON.parse(data) as SubmitAppealBody);
-    return [201, { data: { appealId: 'the appeal', status: 'Pending', createdAt: '2026-12-24T09:00:00Z' } }];
+    const body = JSON.parse(data) as SubmitAppealBody;
+    // As the server has it: one at a time about the same thing.
+    if (held.some(({ status, targetId }) => OPEN.includes(status) && targetId === body.targetId)) {
+      return [409, refusal('trust.appeal.already-open', 'There is already an open appeal for this decision.')];
+    }
+    appeals.push(body);
+    const { type, targetId, reason, additionalDocuments } = body;
+    const taken = appeal('Pending', {
+      appealId: `appeal ${appeals.length}`,
+      type,
+      targetId,
+      reason,
+      evidenceCount: additionalDocuments?.length ?? 0,
+    });
+    held = [taken, ...held];
+    return [201, { data: taken }];
   });
   // Every other upload, as it is for a suspended member, and whatever else the page asks for.
   mock.onPost(/^\/media\//).reply(403, refusal('Platform.Auth.Forbidden', 'Your account does not have access to this resource.'));
@@ -124,11 +174,16 @@ afterEach(() => {
 
 const press = async (name: string) => fireEvent.press(await screen.findByRole('button', { name }));
 
-/** Opens the page as the app does, waits for what the server says about the account, and starts an appeal. */
-async function openForm() {
+/** Opens the page as the app does, and waits for what the server says about the account. */
+async function openPage() {
   await renderRouter(routes, { initialUrl: '/access-gateway' });
   await waitFor(() => expect(useAuthStore.getState().access?.permissions).toEqual(permissions));
-  await press('Appeal this suspension');
+}
+
+/** The same, and starts an appeal. */
+async function openForm() {
+  await openPage();
+  await press(APPEAL);
 }
 
 /** Takes a photo from the phone's gallery. */
@@ -223,15 +278,164 @@ it('keeps what was written and added when the server refuses the appeal', async 
   expect(screen.getByRole('button', { name: 'Remove photo 1' })).toBeTruthy();
 });
 
-/** The page then says "Appeal sent", which is true of the first one only. */
-it('says that nothing was sent when an appeal is open already', async () => {
-  refusesAppeals = [409, refusal('trust.appeal.already-open', 'There is already an open appeal for this decision.')];
+/** From another phone, while this page was open. */
+it('says that nothing was sent when an appeal is open already, and shows that one', async () => {
   await openForm();
   write();
   await addPhoto(1);
+  held = [appeal('Pending')];
   await press('Send appeal');
 
   expect(await screen.findByText('You already have an appeal open')).toBeTruthy();
   expect(screen.getByText(/What you added now was not sent\.$/)).toBeTruthy();
-  expect(screen.getByText('Appeal sent')).toBeTruthy();
+  expect(await screen.findByText(EARLIER)).toBeTruthy();
+  expect(screen.queryByLabelText('Why it is a mistake')).toBeNull();
+  expect(appeals).toEqual([]);
+});
+
+describe('whether the member has appealed already', () => {
+  const offersToAppeal = () => screen.queryByRole('button', { name: APPEAL }) !== null;
+
+  /** The app closed: what comes next has only the server to go by. */
+  function closeTheApp() {
+    screen.unmount();
+    queries = newClient();
+  }
+
+  it('is known again after the app was closed', async () => {
+    await openForm();
+    write();
+    await press('Send appeal');
+    expect(await screen.findByText('It is waiting for a reviewer.')).toBeTruthy();
+    expect(screen.getByText(REASON)).toBeTruthy();
+
+    closeTheApp();
+    await openPage();
+
+    expect(await screen.findByText('It is waiting for a reviewer.')).toBeTruthy();
+    expect(screen.getByText(REASON)).toBeTruthy();
+    expect(offersToAppeal()).toBe(false);
+  });
+
+  it.each<[AppealStatus, string]>([
+    ['Pending', 'Waiting'],
+    ['UnderReview', 'Being looked at'],
+    ['Escalated', 'Senior review'],
+  ])('one that nobody has decided takes the place of the form: %s', async (status, word) => {
+    held = [appeal(status)];
+    await openPage();
+
+    expect(await screen.findByText('Suspension appeal')).toBeTruthy();
+    expect(screen.getByText(word)).toBeTruthy();
+    expect(screen.getByText(EARLIER)).toBeTruthy();
+    expect(offersToAppeal()).toBe(false);
+    expect(screen.queryByText(/appeal below/)).toBeNull();
+    expect(screen.queryByText('Your earlier appeal')).toBeNull();
+  });
+
+  it('one that was turned down is shown with its answer, and another can be sent', async () => {
+    held = [appeal('Rejected')];
+    await openPage();
+
+    expect(await screen.findByText('Your earlier appeal')).toBeTruthy();
+    expect(screen.getByLabelText(`Your appeal was not upheld. ${EXPLANATION}`)).toBeTruthy();
+    expect(screen.getByText('Filed on 21 Dec 2025 · Answered on 23 Dec 2025')).toBeTruthy();
+    expect(screen.getByText(/appeal below/)).toBeTruthy();
+
+    await press(APPEAL);
+    write();
+    await press('Send appeal');
+    expect(await screen.findByText(REASON)).toBeTruthy();
+    expect(screen.queryByText(EARLIER)).toBeNull();
+    expect(offersToAppeal()).toBe(false);
+  });
+
+  /** An upheld appeal ended its suspension, so whoever is suspended now is suspended again. */
+  it.each<AppealStatus>(['Approved', 'Withdrawn'])('one that is %s says nothing about this suspension', async (status) => {
+    held = [appeal(status)];
+    await openPage();
+
+    expect(await screen.findByRole('button', { name: APPEAL })).toBeTruthy();
+    expect(screen.queryByText('Suspension appeal')).toBeNull();
+  });
+
+  it('one about something else is not taken for it', async () => {
+    held = [appeal('Pending', { type: 'Content', targetId: 'a post' })];
+    await openPage();
+
+    expect(await screen.findByRole('button', { name: APPEAL })).toBeTruthy();
+    expect(screen.queryByText(EARLIER)).toBeNull();
+  });
+
+  /** A hold on points is appealed under the member's own id too, and the server takes one at a time about that. */
+  it('and one about something else that stops this one leaves what was written', async () => {
+    held = [appeal('Pending', { type: 'RewardHold' })];
+    await openForm();
+    write();
+    await press('Send appeal');
+
+    expect(await screen.findByText('You already have an appeal open')).toBeTruthy();
+    await waitFor(() => expect(mock.history.get.filter(({ url }) => url === '/trust/appeals')).toHaveLength(2));
+    expect(screen.getByLabelText('Why it is a mistake').props.value).toBe(REASON);
+  });
+
+  it('the form is not offered before the server has answered', async () => {
+    let arrive = () => {};
+    listArrives = new Promise((resolve) => (arrive = resolve));
+    held = [appeal('Pending')];
+    await openPage();
+
+    expect(screen.getByLabelText('Loading your appeals')).toBeTruthy();
+    expect(offersToAppeal()).toBe(false);
+
+    await act(async () => arrive());
+    expect(await screen.findByText('Suspension appeal')).toBeTruthy();
+    expect(offersToAppeal()).toBe(false);
+  });
+
+  it('not knowing is said, takes no way to appeal, and can be tried again', async () => {
+    refusesList = [503, {}];
+    held = [appeal('Pending')];
+    await openPage();
+
+    expect(await screen.findByText(UNKNOWN, {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText(/If you have, there is no need to send another\.$/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: APPEAL })).toBeEnabled();
+
+    refusesList = null;
+    await press('Try again');
+    expect(await screen.findByText('Suspension appeal')).toBeTruthy();
+    expect(screen.queryByText(UNKNOWN)).toBeNull();
+    expect(offersToAppeal()).toBe(false);
+  });
+
+  it('one that was just sent is shown, although the list cannot be read after it', async () => {
+    await openForm();
+    write();
+    refusesList = [503, {}];
+    await press('Send appeal');
+
+    expect(await screen.findByText('It is waiting for a reviewer.')).toBeTruthy();
+    expect(screen.getByText(REASON)).toBeTruthy();
+    // The read fails, and is tried once more.
+    await waitFor(() => expect(mock.history.get.filter(({ url }) => url === '/trust/appeals')).toHaveLength(3), {
+      timeout: 5000,
+    });
+    expect(screen.getByText(REASON)).toBeTruthy();
+    expect(screen.queryByText(UNKNOWN)).toBeNull();
+    expect(offersToAppeal()).toBe(false);
+  });
+
+  /** The server answers ten requests a minute of these, and this page asks about the checks as well. */
+  it('is asked only for somebody who is suspended', async () => {
+    signIn({ fullName: 'Ama Owusu', accountState: 'VerificationUnderReview' });
+    auth
+      .onPost('/auth/refresh')
+      .reply(() => [200, { data: buildAuthenticationResult({ userId: ME, accessState: 'VerificationUnderReview', permissions }) }]);
+    await openPage();
+
+    expect(await screen.findByText('Verification under review')).toBeTruthy();
+    await waitFor(() => expect(mock.history.get.map(({ url }) => url)).toContain('/trust/verifications'));
+    expect(mock.history.get.map(({ url }) => url)).not.toContain('/trust/appeals');
+  });
 });
