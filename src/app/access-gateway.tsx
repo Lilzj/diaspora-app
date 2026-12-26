@@ -12,6 +12,7 @@ import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
+import { AppealPhotos, useAppealPhotos } from '@/components/verification/AppealPhotos';
 import { ReviewerRequests, reviewerRequests } from '@/components/verification/ReviewerRequests';
 import { REVIEWER_ASKS } from '@/components/verification/WhatIsMissingNotice';
 import Svg, { Path, Circle } from 'react-native-svg';
@@ -47,6 +48,7 @@ export default function AccessGatewayScreen() {
   // Appeal flow state
   const [showAppealForm, setShowAppealForm] = useState(false);
   const [appealExplanation, setAppealExplanation] = useState('');
+  const photos = useAppealPhotos();
   const [suspensionAppealSent, setSuspensionAppealSent] = useState(false);
 
   // Whoever is no longer held goes on from here. Only while this screen is the one in view: a suspended
@@ -105,12 +107,13 @@ export default function AccessGatewayScreen() {
         type: 'Suspension',
         targetId: user.userId,
         reason: appealExplanation.trim(),
-        additionalDocuments: [],
+        additionalDocuments: photos.references,
         correctionRequest: false,
       });
       setSuspensionAppealSent(true);
       setShowAppealForm(false);
       setAppealExplanation('');
+      photos.clear();
       showAlert({
         type: 'success',
         title: 'Appeal sent',
@@ -120,6 +123,12 @@ export default function AccessGatewayScreen() {
       if (isAppealAlreadyOpenError(cause)) {
         setSuspensionAppealSent(true);
         setShowAppealForm(false);
+        // "Appeal sent" on this page is about the first one, so say that this one did not go.
+        showAlert({
+          type: 'info',
+          title: 'You already have an appeal open',
+          message: 'A person on the Diaspora team will review that one. What you added now was not sent.',
+        });
         return;
       }
       showToast({ type: 'error', title: 'Not sent', message: trustErrorMessage(cause) });
@@ -368,20 +377,24 @@ export default function AccessGatewayScreen() {
                     className="mb-4"
                   />
 
-                  <View className="flex-row gap-2">
+                  {photos.canAddWhileSuspended ? <AppealPhotos appeal={photos} areDocumentsGone={false} /> : null}
+
+                  {/* Half the row each, or a line each where a label needs more than its half. */}
+                  <View className="flex-row flex-wrap gap-2">
                     <Button
                       label="Cancel"
                       variant="neutral"
                       onPress={() => setShowAppealForm(false)}
-                      className="flex-1"
+                      className="grow min-w-[47%]"
                       fullWidth={false}
                     />
                     <Button
                       label="Send appeal"
+                      disabled={photos.isUploading}
                       isLoading={isSubmittingAppeal}
                       loadingLabel="Sending…"
                       onPress={() => void handleSuspensionAppealSubmit()}
-                      className="flex-1"
+                      className="grow min-w-[47%]"
                       fullWidth={false}
                     />
                   </View>

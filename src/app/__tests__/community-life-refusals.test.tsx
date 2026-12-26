@@ -104,7 +104,8 @@ describe('creating an event', () => {
   });
 
   it('gives its own words when the server gave none', async () => {
-    mock.onPost(EVENTS).networkError();
+    // What it says when no answer came is in `event-form-keeps-its-draft.test.tsx`.
+    mock.onPost(EVENTS).reply(403, {});
     await fillIn(<CreateEventScreen />, 'Event title');
 
     press('Save draft');

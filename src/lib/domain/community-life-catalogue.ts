@@ -58,12 +58,6 @@
 // that has not yet been converted still sends a key the server can resolve; a
 // screen being written now should read `GET /community-life/catalogue` and
 // render the keys it returns.
-//
-// NOTE ON DUPLICATION: `src/lib/community-programme-api.ts` carries its own copy
-// of the event-category table for the series surface. The two agree, and this
-// module is the canonical one; collapsing that copy onto this module is a
-// follow-up that was left alone here only because that file was being edited
-// concurrently.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { apiClient } from '../transport/apiClient';

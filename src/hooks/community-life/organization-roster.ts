@@ -8,6 +8,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as b12 from '@/lib/api/community-life-api';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
+import { CommunityCapabilities } from '@/lib/domain/community-access';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { useAuthStore } from '@/store/auth';
 import type {
@@ -15,6 +16,8 @@ import type {
   OrganizationMembershipStatus,
   OrganizationMembershipWire,
 } from '@/types/community-life';
+import { useAccountStanding } from './hub';
+import { useOrganizationCapabilities } from './organizations';
 import { LIVE_STALE_MS, decideNow, readOptions, readRolesAgain } from './shared';
 
 /**
@@ -42,12 +45,18 @@ export function useMyOrganizationMembership(organizationId: string | undefined, 
   };
 }
 
-/** What somebody can do about their own membership. */
+/** What somebody can do about their own membership. `withdraw` takes back a request to join. */
 export type OwnMembershipAct =
-  | { act: 'join' | 'leave' }
+  | { act: 'join' | 'withdraw' | 'leave' }
   | { act: 'accept' | 'decline'; membershipId: string };
 
-/** Joins, leaves, or answers an invitation. The server's answer becomes the caller's membership. */
+/**
+ * Joins, takes back a request, leaves, or answers an invitation. The server's answer becomes the
+ * caller's membership.
+ *
+ * Read again after a failure: the usual one is that an administrator was first, and then the button
+ * that was pressed has nothing left to do.
+ */
 export function useChangeMyOrganizationMembership(organizationId: string) {
   const queryClient = useQueryClient();
 
@@ -57,6 +66,9 @@ export function useChangeMyOrganizationMembership(organizationId: string) {
       switch (change.act) {
         case 'join':
           return b12.joinOrganization(organizationId);
+        case 'withdraw':
+          await b12.withdrawMembershipRequest(organizationId);
+          return null;
         case 'leave':
           await b12.leaveOrganization(organizationId);
           return null;
@@ -70,6 +82,11 @@ export function useChangeMyOrganizationMembership(organizationId: string) {
     },
     onSuccess: (membership) => {
       queryClient.setQueryData(communityLifeKeys.myOrganizationMembership(organizationId), membership);
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({
+        queryKey: communityLifeKeys.myOrganizationMembership(organizationId),
+      });
     },
   });
 }
@@ -155,6 +172,41 @@ export function useRemoveOrRestoreMember(organizationId: string | undefined) {
         queryKey: communityLifeKeys.organizationMemberships(organizationId ?? ''),
       }),
   });
+}
+
+/** Whether somebody may give an organisation's members another role, remove them, or bring them back. */
+export type MemberManagementStanding =
+  /** Not with an account like theirs. `refusal` says what is wrong, and what to do. */
+  | 'refused'
+  /** What their role includes has not been read yet. */
+  | 'checking'
+  /** It could not be read. That is not a no. */
+  | 'unchecked'
+  /** Their role does not include it. */
+  | 'notIncluded'
+  | 'allowed';
+
+/**
+ * Whether the server would let the reader manage an organisation's members, to know before that is
+ * offered.
+ *
+ * It asks for a verified account first, and for an administrator or an owner after that. Answering a
+ * request to join is not part of this: that takes the role alone.
+ */
+export function useMemberManagement(organizationId: string | undefined) {
+  const { refusal, isToldNothing } = useAccountStanding(CommunityCapabilities.ManageMembers);
+  const { capabilities, isLoading, isUnanswered, isAskedAgain, refetch } =
+    useOrganizationCapabilities(organizationId);
+
+  let standing: MemberManagementStanding;
+  if (isToldNothing) standing = 'refused';
+  else if (isUnanswered || isAskedAgain) standing = 'unchecked';
+  else if (isLoading) standing = 'checking';
+  // Before the account: verifying it would not get them any further.
+  else if (!capabilities.canManageMembers) standing = 'notIncluded';
+  else standing = refusal.allowed ? 'allowed' : 'refused';
+
+  return { standing, refusal, capabilities, isChecking: isLoading, checkAgain: refetch };
 }
 
 /**

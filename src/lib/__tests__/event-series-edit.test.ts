@@ -58,6 +58,7 @@ const seriesWire = (over: Partial<SeriesWire> = {}): SeriesWire => ({
     contactName: 'Ada',
   },
   capacity: 40,
+  isFree: true,
   status: 'Published',
   visibility: 'Public',
   nextOccurrence: null,
