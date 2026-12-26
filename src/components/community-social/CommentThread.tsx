@@ -44,13 +44,19 @@
 // nothing was virtualised: every comment of every page a member loaded stayed
 // mounted, each with its avatar and its reaction bar. A list inside a ScrollView
 // cannot be virtualised, so the screen's scroll view is a FlashList now. The
-// screen's content is its header, the top-level comments are its rows, and
+// screen's content is its header, the comments are its rows, and
 // `useCommentThreadList` hands the screen what the thread draws around them:
 // the compose box above the rows (`CommentThreadComposer`), what it says in
 // their place (loading, could not load, no comments, through `ListState`), and
-// "Load more comments" with the count below them. A row is a top-level comment
-// with its replies inside it, as before: a reply sits inside its parent's card,
-// which one row per reply could not draw.
+// "Load more comments" with the count below them.
+//
+// Every comment is a row of its own, and its replies are the rows under it
+// (24 Dec 2026). A reply was drawn inside its parent's card before, so each
+// level cost the padding of one more card on both sides, on top of the indent:
+// at 360 dp the sixth level had 70 dp left for its words and the eighth none.
+// Nobody saw it while the server sent two levels of a thread. It sends all of
+// them now, up to 200 replies under one comment, and a row that held them all
+// would draw them all at once.
 //
 // FlashList hands a row that scrolls away the next comment instead of mounting
 // another, so nothing a row shows may belong to the comment it drew before:
@@ -103,11 +109,14 @@ const NO_COMMENTS: CommentResponse[] = [];
 
 const commentKey = (comment: CommentResponse) => comment.commentId;
 
-/** The top-level comment whose row holds `commentId`: the comment itself, or the one its reply chain hangs from. */
-function rowHolding(comments: readonly CommentResponse[], commentId: string | null): string | null {
-  if (commentId === null) return null;
-  const holds = (node: CommentResponse): boolean => node.commentId === commentId || node.replies.some(holds);
-  return comments.find(holds)?.commentId ?? null;
+/** The thread as rows: each comment, then everything under it, unless the member collapsed it. */
+function rowsOf(
+  comments: readonly CommentResponse[],
+  collapsed: Readonly<Record<string, boolean>>
+): readonly CommentResponse[] {
+  return comments.flatMap((comment) =>
+    collapsed[comment.commentId] ? [comment] : [comment, ...rowsOf(comment.replies, collapsed)]
+  );
 }
 
 interface CommentThreadListOptions {
@@ -132,7 +141,7 @@ export type CommentListRef = FlashListRef<CommentResponse>;
 
 /** What a screen's list takes from its thread. */
 export interface CommentThreadList {
-  /** Spread onto the screen's FlashList: the top-level comments are its rows. */
+  /** Spread onto the screen's FlashList: the comments are its rows, each reply under the one it answers. */
   list: {
     data: readonly CommentResponse[];
     keyExtractor: (comment: CommentResponse) => string;
@@ -247,7 +256,7 @@ export function useCommentThreadList({
   }, []);
 
 
-  const shared = useMemo<CommentNodeShared>(
+  const shared = useMemo<CommentRowShared>(
     () => ({
       contentAuthorId,
       authorNameFor,
@@ -281,7 +290,7 @@ export function useCommentThreadList({
   const renderItem = useCallback(
     ({ item }: ListRenderItemInfo<CommentResponse>) => (
       <View style={{ paddingHorizontal: inset }}>
-        <CommentNode comment={item} indentFrom={0} shared={shared} />
+        <CommentRow comment={item} shared={shared} />
       </View>
     ),
     [inset, shared]
@@ -289,11 +298,12 @@ export function useCommentThreadList({
 
   // The row with the open reply box keeps its cell: no other comment has its
   // item type, so FlashList never recycles it into one.
-  const replyRow = useMemo(() => rowHolding(thread.comments, replyTo), [thread.comments, replyTo]);
   const getItemType = useCallback(
-    (comment: CommentResponse) => (comment.commentId === replyRow ? 'replying' : 'comment'),
-    [replyRow]
+    (comment: CommentResponse) => (comment.commentId === replyTo ? 'replying' : 'comment'),
+    [replyTo]
   );
+
+  const rows = useMemo(() => rowsOf(thread.comments, collapsed), [thread.comments, collapsed]);
 
   // Loading, the error and the empty thread are each drawn *instead of* the
   // rows, as they always were: a failed refetch or next page says so in their
@@ -301,7 +311,7 @@ export function useCommentThreadList({
   const drawsRows = !hidden && !thread.isLoading && !thread.error && !thread.isEmpty;
 
   return {
-    list: { data: drawsRows ? thread.comments : NO_COMMENTS, keyExtractor: commentKey, renderItem, getItemType },
+    list: { data: drawsRows ? rows : NO_COMMENTS, keyExtractor: commentKey, renderItem, getItemType },
     composer: { maxLength, isPending: composer.isPending, error: composer.error, onPost: postComment },
     states: {
       loading: !hidden && thread.isLoading,
@@ -439,9 +449,8 @@ function ThreadFooter({ thread }: { thread: UseCommentThreadResult }) {
         </Card>
       ) : null}
 
-      {/* `totalCount` counts **top-level** comments, not replies — a page of
-          twenty can carry a hundred rows. Saying which is what stops the
-          figure reading as a contradiction of what is on screen. */}
+      {/* `totalCount` counts every comment, the replies included, on this page
+          and on those not loaded yet. */}
       {thread.totalCount !== null ? (
         <Text className="text-[11px] font-bold text-content-muted mt-3 text-center">
           {thread.totalCount} {thread.totalCount === 1 ? 'comment' : 'comments'} on this thread
@@ -455,7 +464,7 @@ function ThreadFooter({ thread }: { thread: UseCommentThreadResult }) {
  * What every comment reads from its thread, as one object: `useCommentThreadList`
  * memoises it, and a change to any of it redraws the rows.
  */
-interface CommentNodeShared {
+interface CommentRowShared {
   contentAuthorId: string | null;
   authorNameFor?: (authorId: string) => string | null;
   collapsed: Readonly<Record<string, boolean>>;
@@ -472,32 +481,18 @@ interface CommentNodeShared {
   onChanged: () => void;
 }
 
-interface CommentNodeProps {
+interface CommentRowProps {
   comment: CommentResponse;
-  /**
-   * The `renderedDepth` of the node this one is drawn inside.
-   *
-   * The indent is the **difference**, not the absolute depth, because replies
-   * are nested inside their parent's view and an absolute margin would compound
-   * at every level. It also makes the server's cap do exactly what it is for:
-   * once `renderedDepth` has stopped at 6, the difference is 0 and the eleventh
-   * reply in a chain sits level with the seventh instead of off the screen.
-   */
-  indentFrom: number;
-  shared: CommentNodeShared;
+  shared: CommentRowShared;
 }
 
 /**
- * One comment, and everything under it.
+ * One comment. Its replies are the rows after it (`rowsOf`).
  *
- * Recursive because the wire is: `replies` is `CommentResponse[]` all the way
- * down and there is no flat list with parent pointers to rebuild.
- *
- * At the top of the tree this is a list row, which FlashList hands the next
- * comment when it scrolls away, so its own state is keyed to the comment it
- * belongs to. The replies inside it are keyed by comment and mount afresh.
+ * FlashList hands a row the next comment when it scrolls away, so its own state
+ * is keyed to the comment it belongs to.
  */
-function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
+function CommentRow({ comment, shared }: CommentRowProps) {
   const {
     contentAuthorId,
     authorNameFor,
@@ -570,11 +565,10 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
       // that a styling change can silently get wrong, and `depth` sitting right
       // next to `renderedDepth` on the same record is an easy swap to make.
       testID={`comment-${comment.commentId}`}
-      // Property 2. `renderedDepth`, which the server clamped at six, minus the
-      // depth already applied by the view this one sits inside. `depth` is the
-      // true depth and is what a "collapse" control counts, not what an indent
-      // multiplies.
-      style={{ marginLeft: Math.max(0, comment.renderedDepth - indentFrom) * INDENT_STEP }}
+      // Property 2. `renderedDepth`, which the server clamped at six, so the
+      // eleventh reply in a chain sits level with the seventh instead of off the
+      // screen. `depth` is the true depth, not what an indent multiplies.
+      style={{ marginLeft: comment.renderedDepth * INDENT_STEP }}
       className={`mb-3 rounded-2xl border p-3.5 ${
         comment.renderedDepth === 0
           ? 'bg-surface-background border-faint'
@@ -596,7 +590,8 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
               <Avatar uri={avatarUrl} name={name} size={20} />
             </View>
           ) : null}
-          <Text className="text-[11px] font-bold text-content-primary mr-1.5" numberOfLines={1}>
+          {/* Gives way to the role and the time where a deep reply is short of room. */}
+          <Text className="flex-shrink text-[11px] font-bold text-content-primary mr-1.5" numberOfLines={1}>
             {comment.isTombstoned ? 'Removed' : name}
           </Text>
           {/* A role, so a neutral pill (Wave 2i). It was white on amber, 2.32:1. */}
@@ -623,7 +618,8 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
           report, and offering them would be offering to act on nothing. */}
       {!comment.isTombstoned ? (
         <View className="flex-row items-center justify-between mt-2.5 border-t border-faint pt-2">
-          <View className="flex-row items-center flex-1 mr-2">
+          {/* A column, so the bar has this width and wraps in it, short of "Reply". */}
+          <View className="flex-1 mr-2">
             <ReactionBar
               content={comment}
               contentType="comment"
@@ -706,19 +702,6 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
             {isCollapsed ? `Show replies (${comment.replyCount})` : 'Collapse thread'}
           </Text>
         </TouchableOpacity>
-      ) : null}
-
-      {!isCollapsed && comment.replies.length > 0 ? (
-        <View className="mt-2.5">
-          {comment.replies.map((reply) => (
-            <CommentNode
-              key={reply.commentId}
-              comment={reply}
-              indentFrom={comment.renderedDepth}
-              shared={shared}
-            />
-          ))}
-        </View>
       ) : null}
     </View>
   );

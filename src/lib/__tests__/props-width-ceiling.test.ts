@@ -30,7 +30,7 @@ const path = require('path') as {
 };
 const ts = require('typescript') as typeof import('typescript');
 
-/** The widest `*Props` type once FSOLID-005 landed: `CommentNodeProps`. Lower it as types narrow. */
+/** The width of the widest `*Props` types, `InputProps` among them. Lower it as types narrow. */
 const CEILING = 13;
 
 /** `src/`, from `src/lib/__tests__`. */
@@ -95,7 +95,7 @@ it('finds the props types it holds to the ceiling', () => {
   // Canary: a scan that stopped finding types would pass any ceiling.
   expect(FOUND.length).toBeGreaterThanOrEqual(200);
   expect(FOUND.map((type) => type.name)).toEqual(
-    expect.arrayContaining(['DiasporaMapProps', 'MapSurfaceProps', 'CommunityScreenProps', 'CommentNodeProps'])
+    expect.arrayContaining(['DiasporaMapProps', 'MapSurfaceProps', 'CommunityScreenProps', 'CommentRowProps'])
   );
 });
 

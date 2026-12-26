@@ -40,7 +40,7 @@ const ALLOWED: Record<string, { boxes: number; why: string }> = {
   },
   'components/community-social/CommentThread.tsx': {
     boxes: 1,
-    why: 'A comment bubble that holds its replies; its fill marks how deep the reply is. A message, not a card.',
+    why: 'A comment bubble; its fill tells a reply from a top-level comment. A message, not a card.',
   },
   'components/conversation/TypingIndicator.tsx': {
     boxes: 1,

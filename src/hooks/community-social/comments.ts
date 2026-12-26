@@ -37,7 +37,7 @@ export interface UseCommentThreadResult {
    * parent; `commentBodyText` is what renders one.
    */
   comments: CommentResponse[];
-  /** Top-level comments the server says exist. Not the number of replies. */
+  /** Comments the server says exist, replies included. */
   totalCount: number | null;
   isLoading: boolean;
   isEmpty: boolean;
