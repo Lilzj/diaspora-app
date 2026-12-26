@@ -321,6 +321,11 @@ export async function fetchAccommodationTypes(): Promise<AccommodationType[]> {
     .sort((a, b) => a.order - b.order);
 }
 
+/** For whoever reads the list through a query. The form for a home reads it by itself. */
+export const housingCatalogueKeys = {
+  accommodationTypes: () => ['housing', 'accommodation-types'] as const,
+};
+
 /** A served choice: `key` is sent, `label` is shown. */
 export interface HousingChoice {
   key: string;

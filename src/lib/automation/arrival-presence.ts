@@ -38,17 +38,26 @@ export interface ArrivalPresencePorts {
 }
 
 /**
- * Switches presence on for an arrival automation: the phone's permission
- * first, then the setting. Never throws; the automation saves either way, and
- * the outcome says whether arrivals will be noticed.
+ * Switches presence on: the phone's permission first, then the setting. Throws
+ * what went wrong, for the button that does only this and has to say it.
+ */
+export async function askAndSwitchPresenceOn(
+  ports: ArrivalPresencePorts,
+): Promise<Exclude<ArrivalPresenceOutcome, 'failed'>> {
+  const permission = await ports.requestPermission();
+  if (permission !== 'granted') return 'denied';
+  if (await ports.isEnabled()) return 'already-on';
+  await ports.setEnabled(true);
+  return 'on';
+}
+
+/**
+ * The same with a save. Never throws; the automation saves either way, and the
+ * outcome says whether arrivals will be noticed.
  */
 export async function switchPresenceOn(ports: ArrivalPresencePorts): Promise<ArrivalPresenceOutcome> {
   try {
-    const permission = await ports.requestPermission();
-    if (permission !== 'granted') return 'denied';
-    if (await ports.isEnabled()) return 'already-on';
-    await ports.setEnabled(true);
-    return 'on';
+    return await askAndSwitchPresenceOn(ports);
   } catch {
     return 'failed';
   }

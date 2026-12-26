@@ -53,6 +53,7 @@ import {
   type AutomationSupportStatus,
 } from '@/types/automation';
 import { Icon, type IconTone } from '@/components/Icon';
+import { UseMyLocationButton } from './UseMyLocationButton';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GAP NOTICE — §55 · §77
@@ -349,8 +350,6 @@ export function AutomationErrorNotice({
 export interface DependencyListProps {
   dependencies: AutomationDependency[];
   onNavigate?: (route: string) => void;
-  /** Runs a dependency's in-place action, such as switching presence on. */
-  onAction?: (key: NonNullable<AutomationDependency['actionKey']>) => void;
   /** Hide the ones that are already fine, for a compact preview. */
   onlyProblems?: boolean;
 }
@@ -366,7 +365,6 @@ export interface DependencyListProps {
 export function DependencyList({
   dependencies,
   onNavigate,
-  onAction,
   onlyProblems = false,
 }: DependencyListProps) {
   const { tokens } = useTheme();
@@ -439,20 +437,8 @@ export function DependencyList({
                 </Pressable>
               ) : null}
 
-              {dependency.actionLabel && dependency.actionKey && onAction ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={dependency.actionLabel}
-                  onPress={() => onAction(dependency.actionKey!)}
-                  className="mt-1.5 self-start"
-                >
-                  <Text
-                    style={{ color: tokens.color.text.secondary }}
-                    className="text-[11px] font-bold"
-                  >
-                    {dependency.actionLabel}
-                  </Text>
-                </Pressable>
+              {dependency.actionLabel && dependency.actionKey === 'presence.switchOn' ? (
+                <UseMyLocationButton label={dependency.actionLabel} />
               ) : null}
             </View>
           </View>

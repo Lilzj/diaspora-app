@@ -114,6 +114,7 @@ import * as notifications from '@/lib/api/notifications-api';
 import * as providers from '@/lib/api/providers-api';
 import * as providerRegistration from '@/lib/api/provider-registration-api';
 import * as recommendations from '@/lib/api/recommendations-api';
+import { EVENT_DRAFT, ORGANIZATION_DRAFT, type DraftKind } from '@/lib/community/form-drafts';
 import { backendSourceRoot } from './support/backend-checkout';
 
 const readFileSync: (path: string, encoding: string) => string = require('fs').readFileSync;
@@ -1321,6 +1322,58 @@ const LEDGER: LedgerEntry[] = [
       communityLife.publishOrganization('9f1c1f6e-6c1a-4a3f-9a4a-2f2c9a1b0001', 'Private'),
   },
 
+  // The area went out as `neighborhoodName`, which the server does not have, and nothing said so
+  // (24 Dec 2026). Two forms start a series, each with all that it can send.
+  {
+    label: 'starting a repeating event',
+    invoke: () =>
+      communityProgramme.createEventSeries({
+        title: 'Tuesday drop-in',
+        description: 'Tea, and help with forms.',
+        category: 'support-session',
+        organizationId: '9f1c1f6e-6c1a-4a3f-9a4a-2f2c9a1b0001',
+        startDate: '2027-03-02',
+        time: '19:00',
+        endTime: '21:00',
+        timezone: 'Europe/London',
+        recurrence: { frequency: 'Weekly', interval: 1, byWeekday: [2], endKind: 'Never', exceptions: [] },
+        countryCode: 'GB',
+        cityName: 'Leeds',
+        areaName: 'Holbeck',
+        addressLine: '1 High Street',
+        landmark: 'By the bridge',
+        latitude: 53.8,
+        longitude: -1.55,
+        capacity: 40,
+        isFree: false,
+        publish: true,
+      }),
+  },
+  {
+    label: 'starting a repeating event from the form for a single one',
+    invoke: () =>
+      communityLife.createEventSeries({
+        title: 'Tuesday drop-in',
+        summary: 'Tea, and help with forms.',
+        description: 'Everybody is welcome.',
+        categoryKey: 'support-session',
+        startDate: '2027-03-02',
+        startTime: '19:00',
+        durationMinutes: 120,
+        timeZoneId: 'Europe/London',
+        recurrence: { frequency: 'Weekly', interval: 1, endKind: 'Never' },
+        countryCode: 'GB',
+        regionName: 'Holbeck',
+        cityName: 'Leeds',
+        venue: { addressLine1: '1 High Street', landmark: 'By the bridge', latitude: 53.8, longitude: -1.55 },
+        contact: { email: 'host@example.org' },
+        isFree: false,
+        isFamilyFriendly: false,
+        isChildFriendly: false,
+        isStudentFocused: false,
+        publish: false,
+      }),
+  },
   {
     // Everything the form that edits a repeating event can send (22 Dec 2026).
     label: 'changing a repeating event',
@@ -1341,7 +1394,61 @@ const LEDGER: LedgerEntry[] = [
         contact: { phone: null, whatsApp: null, email: 'host@example.org', website: null, contactName: null },
       }),
   },
+
+  // What the forms that register an organisation and create an event send from the second press on
+  // (25 Dec 2026). The server ignores a field it does not know and answers 200, so the form would
+  // say "Draft saved" of something that was not.
+  {
+    label: 'changing the draft of an organisation',
+    invoke: () =>
+      changeDraft(ORGANIZATION_DRAFT, {
+        name: 'Mauritians of Leeds',
+        summary: 'For everybody from home.',
+        description: 'We meet every month.',
+        mission: 'Nobody eats alone.',
+        organizationTypeKey: 'cultural-association',
+        countryCode: 'GB',
+        regionName: 'Holbeck',
+        cityName: 'Leeds',
+        latitude: 53.8,
+        longitude: -1.55,
+        contact: { phone: '+447700900000', email: 'host@example.org' },
+        socialLinks: { facebook: 'https://example.org/leeds' },
+        services: ['Welcome lunches'],
+        membershipPolicy: 'ApprovalRequired',
+        membershipRequirements: 'Come to one lunch first.',
+        media: [{ mediaId: '77777777-7777-7777-7777-777777777777', role: 'Cover' }],
+      }),
+  },
+  {
+    label: 'changing the draft of an event',
+    invoke: () =>
+      changeDraft(EVENT_DRAFT, {
+        title: 'Independence Day lunch',
+        summary: 'Lunch for everybody from home.',
+        description: 'Bring a dish.',
+        categoryKey: 'networking',
+        hostName: 'Mauritians of Leeds',
+        isFree: true,
+        contact: { phone: '+447700900000', email: 'host@example.org' },
+        startsAt: '2027-03-12T12:00:00.000Z',
+        endsAt: '2027-03-12T15:00:00.000Z',
+        timeZoneId: 'Europe/London',
+        countryCode: 'GB',
+        regionName: 'Holbeck',
+        cityName: 'Leeds',
+        venue: { addressLine1: '1 High Street', latitude: 53.8, longitude: -1.55 },
+        media: [{ mediaId: '77777777-7777-7777-7777-777777777777', role: 'Cover' }],
+      }),
+  },
 ];
+
+/** Sends every request that can change a draft, each with everything it can carry, and looks for it. */
+async function changeDraft<Form>({ parts, find }: DraftKind<Form>, form: Form) {
+  const saved = { media: [{ mediaId: '66666666-6666-6666-6666-666666666666', role: 'Logo' }] };
+  for (const { send } of parts) await send('88888888-8888-8888-8888-888888888888', form, saved as Form);
+  await find(form);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Driving the ledger
