@@ -71,7 +71,7 @@ export function useSetPresence() {
 /**
  * `expo-location`, required on first use rather than at import.
  *
- * The automation hooks import this file for `usePresence`, and a static import
+ * The automation hooks import this file for `useArrivalPresence`, and a static import
  * would load the native module into every screen and test that touches them.
  * Null where the module cannot load, which reads as "no permission" — so no
  * ping is ever sent from a build or harness without it.
