@@ -65,15 +65,6 @@ import * as integrationsApi from '@/lib/integrations/certified-client';
 import { fetchSavedPaymentMethods, forgetSavedPaymentMethod } from '@/lib/api/financial-api';
 import { useAuthStore } from '@/store/auth';
 import { useConnectivityStore } from '@/lib/platform/connectivity';
-import {
-  fetchNotificationPreferences,
-  notificationKeys,
-  updateNotificationPreferences,
-} from '@/lib/api/notifications-api';
-import type {
-  NotificationPreferences,
-  UpdateNotificationPreferences,
-} from '@/types/notification-preferences';
 import { integrationCatalog, descriptorFor } from '@/lib/integrations/catalog';
 import { integrationKeys } from '@/lib/integrations/query-keys';
 import { mapConnection } from '@/lib/integrations/maps';
@@ -124,7 +115,7 @@ function useMemberId(): string | null {
  * would fail identically for ever, and a spinner that runs three times before
  * showing "not available yet" is three seconds of the member's time for nothing.
  */
-function shouldRetryIntegration(failureCount: number, cause: unknown): boolean {
+export function shouldRetryIntegration(failureCount: number, cause: unknown): boolean {
   if (failureCount >= 2) return false;
   if (!isIntegrationError(cause)) return true;
   if (cause.needsMemberAction || cause.isTerminal) return false;
@@ -799,41 +790,6 @@ export function usePushNotifications() {
     enable,
     disable,
     openSettings: openPushSettings,
-  };
-}
-
-/**
- * B13's notification preferences.
- *
- * The **real** contract, unchanged. §14 forbids duplicating B13's preferences
- * and this hook is the whole of this phase's involvement with them: it reads and
- * writes `/notifications/preferences` through the client that already existed,
- * under B13's own query key, so the settings screen and the integration centre
- * share one cache entry rather than two that can disagree.
- */
-export function useNotificationPreferences() {
-  const queryClient = useQueryClient();
-
-  const query = useQuery({
-    queryKey: notificationKeys.preferences(),
-    queryFn: () => fetchNotificationPreferences(),
-    retry: shouldRetryIntegration,
-    staleTime: 60_000,
-  });
-
-  const update = useMutation({
-    mutationFn: (patch: UpdateNotificationPreferences) => updateNotificationPreferences(patch),
-    onSuccess: (preferences: NotificationPreferences) => {
-      queryClient.setQueryData(notificationKeys.preferences(), preferences);
-    },
-  });
-
-  return {
-    preferences: query.data ?? null,
-    isLoading: query.isLoading,
-    error: query.error ? toIntegrationError(query.error) : null,
-    update: update.mutate,
-    isUpdating: update.isPending,
   };
 }
 

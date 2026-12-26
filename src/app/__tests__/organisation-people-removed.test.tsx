@@ -12,6 +12,7 @@ import { apiClient } from '@/lib/transport/apiClient';
 import type { OrganizationMembershipWire } from '@/types/community-life';
 import OrganizationPeopleScreen from '../community-life/org/members/[id]';
 import {
+  CAPABILITIES,
   ME,
   MEMBERS,
   ORG_ID,
@@ -20,6 +21,7 @@ import {
   refusal,
   renderScreen,
   resetSession,
+  role,
   serveMembers,
   signIn,
 } from './support/community-life';
@@ -40,6 +42,7 @@ const everybody = () => [
 
 beforeEach(() => {
   mock = new MockAdapter(apiClient);
+  mock.onGet(CAPABILITIES).reply(200, role('Owner'));
   jest.mocked(useLocalSearchParams).mockReturnValue({ id: ORG_ID });
   signIn();
 });
@@ -151,6 +154,29 @@ it('gives the server’s reason when it refuses, and keeps the person', async ()
   expect(screen.getByText('Ada Admin')).toBeTruthy();
 });
 
+it('says what is wrong when the reader’s account was restricted meanwhile, not that nobody answered', async () => {
+  serveMembers(mock, everybody());
+  mock
+    .onDelete(PERSON)
+    .reply(
+      403,
+      refusal('Platform.Auth.Forbidden', 'Missing required permission: community-life:membership:manage.')
+    );
+  await openMembers();
+  await screen.findByText('Ada Admin');
+
+  press('Remove Ada Admin');
+  await screen.findByText('Remove Ada Admin?');
+  press('Remove');
+
+  expect(
+    await screen.findByText(
+      'This takes a verified account without a restriction. The Trust Centre shows how yours stands.'
+    )
+  ).toBeTruthy();
+  expect(screen.queryByText(/try again/)).toBeNull();
+});
+
 it('does not claim to know what happened when nobody answered', async () => {
   serveMembers(mock, everybody());
   mock.onDelete(PERSON).networkError();
@@ -198,6 +224,7 @@ it('names nobody it cannot name', async () => {
 
 it('tells somebody who does not run it which list they may not see', async () => {
   // Where members may see each other, the server answers them with the members and no refusal.
+  mock.onGet(CAPABILITIES).reply(200, role('Member'));
   mock
     .onGet(MEMBERS)
     .reply(({ params }) => [200, listOf(params.status === 'Requested' ? [] : everybody())]);

@@ -24,6 +24,11 @@ export function organizationRoleWords(role: OrganizationMembershipRole | null): 
   return role === null ? 'No role' : ROLE_WORDS[role] ?? role;
 }
 
+/** Whether the first role is above the second, in the server's order. */
+export function isBiggerRole(role: OrganizationMembershipRole, than: OrganizationMembershipRole): boolean {
+  return ORGANIZATION_ROLES.indexOf(role) > ORGANIZATION_ROLES.indexOf(than);
+}
+
 /** "an organiser", for the middle of a sentence. */
 export function asOrganizationRole(role: OrganizationMembershipRole): string {
   const words = organizationRoleWords(role).toLowerCase();

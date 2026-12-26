@@ -10,7 +10,13 @@ import * as b12 from '@/lib/api/community-life-api';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
 import { areCommunityGapsEnabled } from '@/config/community-gaps';
 import { type FinancialError } from '@/lib/transport/financial-errors';
-import { resolveCommunityAccess, type CommunityAccess } from '@/lib/domain/community-access';
+import {
+  checkCommunityAccess,
+  resolveCommunityAccess,
+  type CommunityAccess,
+  type CommunityCapability,
+} from '@/lib/domain/community-access';
+import { AccessTier, type AccessRefusal } from '@/lib/domain/financial-access';
 import { useAuthStore } from '@/store/auth';
 import type {
   AnalyticsPeriod,
@@ -68,6 +74,33 @@ export function useCommunityAccess(): CommunityAccess {
     () => resolveCommunityAccess(accountState, isAuthenticated),
     [accountState, isAuthenticated]
   );
+}
+
+/**
+ * Whether the server takes something from somebody's account, before it asks what their role in an
+ * organisation includes.
+ */
+export function useAccountStanding(capability: CommunityCapability) {
+  const access = useCommunityAccess();
+  const accountState = useAuthStore((state) => state.user?.accountState);
+  // Whoever starts the app with no connection can be signed in with no account read. That is not an
+  // account that is not verified: their role decides then, and the server after it.
+  const isAccountUnread = access.isAuthenticated && !accountState;
+  const refusal: AccessRefusal = isAccountUnread
+    ? { allowed: true }
+    : checkCommunityAccess(capability, accountState, access.isAuthenticated);
+
+  return {
+    access,
+    /** Whether their account lets them do it at all, and if it does not, why and what to do. */
+    refusal,
+    /**
+     * It does not, and the server tells a restricted account, and one that is not set up yet, nothing
+     * about their roles either. Read as an answer that did not come, that would be put down to the
+     * connection.
+     */
+    isToldNothing: !refusal.allowed && (access.isRestricted || access.tier < AccessTier.Limited),
+  };
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

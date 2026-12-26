@@ -308,7 +308,7 @@ const EMAIL_DESCRIPTOR: IntegrationDescriptor = {
     stores: ['Your address and whether it has been confirmed', 'Which kinds of email you want'],
     doesNotStore: ['Your mailbox', 'Anything you send or receive elsewhere'],
     disconnectSummary:
-      'Turn off any kind of email here. Security and payment emails cannot be turned off — they are how you find out if something happens to your account.',
+      'Turn email off here, or stop one kind of email with the link inside it. Emails about the safety of your account, and decisions about something you posted, always come.',
     privacyNote:
       'Marketing email is off unless you switch it on. It is a separate setting from receipts and alerts.',
   },

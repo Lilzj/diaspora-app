@@ -110,64 +110,49 @@ describe('isReadOnly', () => {
 
 describe('canChangeRole — owner protection', () => {
   it('refuses when the caller cannot manage members', () => {
-    const verdict = canChangeRole(asMember('Moderator'), { capabilities: organizer, ownerCount: 2 });
+    const verdict = canChangeRole(asMember('Moderator'), { capabilities: organizer, selfUserId: 'me' });
     expect(verdict.allowed).toBe(false);
   });
 
-  it('refuses to demote the only owner', () => {
-    const verdict = canChangeRole(asMember('Owner'), { capabilities: owner, ownerCount: 1 });
-    expect(verdict.allowed).toBe(false);
-    if (!verdict.allowed) expect(verdict.reason).toMatch(/only owner/i);
+  // The last owner is always the one who asks: whoever sees another one here is an owner too.
+  it('refuses an owner their own role, which keeps the last one an owner', () => {
+    const verdict = canChangeRole(asMember('Owner', 'me'), { capabilities: owner, selfUserId: 'me' });
+    expect(verdict).toEqual({ allowed: false, reason: expect.stringMatching(/hand the organisation over/) });
   });
 
-  it('refuses when no owner is loaded at all, rather than assuming there is another', () => {
-    // A paged roster that has not yet loaded an owner reports zero. Zero is not
-    // evidence of a second owner, so it must refuse for the same reason one does.
-    const verdict = canChangeRole(asMember('Owner'), { capabilities: owner, ownerCount: 0 });
-    expect(verdict.allowed).toBe(false);
+  it('allows an owner another owner, and counts nobody for it', () => {
+    expect(canChangeRole(asMember('Owner'), { capabilities: owner, selfUserId: 'me' })).toEqual({ allowed: true });
   });
 
-  it('allows demoting an owner when a second one exists', () => {
-    const verdict = canChangeRole(asMember('Owner'), { capabilities: owner, ownerCount: 2 });
-    expect(verdict.allowed).toBe(true);
-  });
-
-  it('refuses an owner changing their own owner role even with a second owner', () => {
-    const verdict = canChangeRole(asMember('Owner', 'me'), {
-      capabilities: owner,
-      ownerCount: 3,
-      selfUserId: 'me',
-    });
-    expect(verdict.allowed).toBe(false);
-    if (!verdict.allowed) expect(verdict.reason).toMatch(/transfer ownership/i);
+  it('leaves an administrator’s own role to somebody else, and says whom', () => {
+    const verdict = canChangeRole(asMember('Administrator', 'me'), { capabilities: administrator, selfUserId: 'me' });
+    expect(verdict).toEqual({ allowed: false, reason: expect.stringMatching(/an owner or another administrator/i) });
   });
 
   it('allows an owner to change a non-owner', () => {
-    expect(canChangeRole(asMember('Member'), { capabilities: owner, ownerCount: 1 }).allowed).toBe(
-      true,
-    );
+    expect(canChangeRole(asMember('Member'), { capabilities: owner, selfUserId: 'me' })).toEqual({ allowed: true });
   });
 
-  it('refuses an administrator an owner, however many there are, and says who can', () => {
-    const verdict = canChangeRole(asMember('Owner'), { capabilities: administrator, ownerCount: 5 });
+  it('refuses an administrator an owner, and says who can', () => {
+    const verdict = canChangeRole(asMember('Owner'), { capabilities: administrator, selfUserId: 'me' });
     expect(verdict).toEqual({ allowed: false, reason: expect.stringMatching(/higher than yours.*An owner can/) });
   });
 });
 
 describe('canChangeRole — nothing to go by', () => {
   it('refuses for somebody who does not belong to the organisation: they have no role to change', () => {
-    const verdict = canChangeRole(asMember(null), { capabilities: owner, ownerCount: 2 });
+    const verdict = canChangeRole(asMember(null), { capabilities: owner, selfUserId: 'me' });
     expect(verdict).toEqual({ allowed: false, reason: expect.stringMatching(/do not belong.*join it first/) });
   });
 
   it('refuses where it does not know their role, and does not take it for the lowest', () => {
-    const verdict = canChangeRole(asMember(STEWARD), { capabilities: owner, ownerCount: 2 });
+    const verdict = canChangeRole(asMember(STEWARD), { capabilities: owner, selfUserId: 'me' });
     expect(verdict).toEqual({ allowed: false, reason: expect.stringMatching(/does not know their role/) });
   });
 
   it('refuses where it does not know the caller’s, though the server says they manage members', () => {
     const steward = caps({ role: STEWARD, canManageMembers: true });
-    const verdict = canChangeRole(asMember('Member'), { capabilities: steward, ownerCount: 2 });
+    const verdict = canChangeRole(asMember('Member'), { capabilities: steward, selfUserId: 'me' });
     expect(verdict).toEqual({ allowed: false, reason: expect.stringMatching(/does not know your role/) });
     expect(assignableRoles(steward)).toEqual([]);
   });
@@ -177,37 +162,38 @@ describe('the roles offered', () => {
   const rank = (role: OrganizationMembershipRole) => ORGANIZATION_ROLES.indexOf(role);
 
   /**
-   * Whether the server makes a change, as its `ChangeMemberRoleCommandHandler` has it: only an
-   * administrator or an owner, to no role above their own and from none, never to an owner, and
-   * never from the last one. `organization-forms-drift` checks that it still says so.
+   * Whether the server makes a change to somebody else, as its `ChangeMemberRoleCommandHandler` has
+   * it: only an administrator or an owner, to no role above their own and from none, and never to an
+   * owner. `organization-forms-drift` checks that it still says so.
+   *
+   * It refuses the last owner another role as well. An owner is changed by an owner only, so somebody
+   * else who is one is never the last.
    */
   const serverTakes = (
     caller: OrganizationMembershipRole,
     from: OrganizationMembershipRole,
-    to: OrganizationMembershipRole,
-    owners: number
+    to: OrganizationMembershipRole
   ) =>
     rank(caller) >= rank('Administrator') &&
     rank(to) <= rank(caller) &&
     rank(from) <= rank(caller) &&
-    to !== 'Owner' &&
-    (from !== 'Owner' || owners > 1);
+    to !== 'Owner';
 
-  it.each([1, 2])('are those the server takes, whoever asks, about whomever, with %i owners', (owners) => {
+  it('are those the server takes, whoever asks, about whomever else', () => {
     for (const caller of ORGANIZATION_ROLES) {
       const flags = Object.fromEntries((describeRole(caller)?.capabilities ?? []).map((flag) => [flag, true]));
       const capabilities = caps({ ...flags, role: caller });
 
       for (const from of ORGANIZATION_ROLES) {
         const others = ORGANIZATION_ROLES.filter((role) => role !== from);
-        const offered = canChangeRole(asMember(from), { capabilities, ownerCount: owners }).allowed
+        const offered = canChangeRole(asMember(from), { capabilities, selfUserId: 'me' }).allowed
           ? others.filter((role) => assignableRoles(capabilities).includes(role))
           : [];
 
         expect({ caller, from, offered }).toEqual({
           caller,
           from,
-          offered: others.filter((to) => serverTakes(caller, from, to, owners)),
+          offered: others.filter((to) => serverTakes(caller, from, to)),
         });
       }
     }
@@ -215,26 +201,23 @@ describe('the roles offered', () => {
 });
 
 describe('canRemoveMember', () => {
-  it('never allows removing an owner, however many there are', () => {
-    expect(canRemoveMember(asMember('Owner'), { capabilities: owner, ownerCount: 5 }).allowed).toBe(
-      false,
-    );
+  it('never allows removing an owner', () => {
+    expect(canRemoveMember(asMember('Owner'), { capabilities: owner, selfUserId: 'me' }).allowed).toBe(false);
   });
 
   it('refuses when the caller cannot manage members', () => {
     expect(
-      canRemoveMember(asMember('Member'), { capabilities: member, ownerCount: 2 }).allowed,
+      canRemoveMember(asMember('Member'), { capabilities: member, selfUserId: 'me' }).allowed,
     ).toBe(false);
   });
 
   it('refuses for somebody who does not belong: there is nobody to remove', () => {
-    expect(canRemoveMember(asMember(null), { capabilities: owner, ownerCount: 2 }).allowed).toBe(false);
+    expect(canRemoveMember(asMember(null), { capabilities: owner, selfUserId: 'me' }).allowed).toBe(false);
   });
 
   it('refuses self-removal, which is a membership action rather than a roster one', () => {
     const verdict = canRemoveMember(asMember('Moderator', 'me'), {
       capabilities: owner,
-      ownerCount: 2,
       selfUserId: 'me',
     });
     expect(verdict.allowed).toBe(false);
@@ -242,7 +225,7 @@ describe('canRemoveMember', () => {
 
   it('allows an owner to remove an ordinary member', () => {
     expect(
-      canRemoveMember(asMember('Member'), { capabilities: owner, ownerCount: 1, selfUserId: 'me' })
+      canRemoveMember(asMember('Member'), { capabilities: owner, selfUserId: 'me' })
         .allowed,
     ).toBe(true);
   });

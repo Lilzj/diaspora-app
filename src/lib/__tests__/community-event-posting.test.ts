@@ -93,21 +93,22 @@ describe('the 403 when the community is refused', () => {
 });
 
 describe('the create screen sends the choice', () => {
-  const source = fs.readFileSync(
-    path.join(process.cwd(), 'src', 'app', 'community-life', 'event', 'create.tsx'),
-    'utf8'
-  );
+  const read = (...segments: string[]) => fs.readFileSync(path.join(process.cwd(), 'src', ...segments), 'utf8');
+  const source = read('app', 'community-life', 'event', 'create.tsx');
 
   it('puts communityId on the create body, only for an offered community and never for a series', () => {
     expect(source).toContain('communityId: communityIdToSend,');
     expect(source).toMatch(
       /communityIdToSend = formData\.isRecurring \? undefined : \(postCommunity\?\.id \?\? undefined\)/
     );
-    expect(source).toContain('postableCommunities(');
+    expect(source).toContain('const postCommunity = posting.community;');
+    expect(read('components', 'community-directory', 'EventCommunityCard.tsx')).toContain('postableCommunities(');
   });
 
   it('shows the refusal on both create paths', () => {
-    expect(source.match(/isEventCommunityForbidden\(err\)/g)).toHaveLength(2);
+    // One place says it, and "Save draft" and "Publish" both come there.
+    expect(source.match(/isEventCommunityForbidden\(err\)/g)).toHaveLength(1);
+    expect(source.match(/sayWhyNot\(err, \{/g)).toHaveLength(2);
   });
 });
 

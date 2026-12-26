@@ -16,6 +16,7 @@ import {
   Card,
   CommunityScreen,
   EMPTY_RECURRENCE,
+  EntryCostField,
   OrganizationOrMe,
   PrimaryButton,
   RecurrenceEditor,
@@ -35,7 +36,6 @@ import type { RecurrenceRule } from '@/types/community-advanced';
 import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { deviceTimeZone } from '@/lib/platform/event-timezone';
-import { useMemberCurrency } from '@/lib/domain/member-currency';
 import { Gutter } from '@/components/layout/gutter';
 
 // Kinds of event are the server's since 13 Oct 2026 (`useCommunityLifeCatalogue`);
@@ -76,9 +76,7 @@ export default function CreateSeriesScreen() {
   const [endTime, setEndTime] = useState('20:00');
   const [areaName, setAreaName] = useState('');
   const [addressLine, setAddressLine] = useState('');
-  const [priceAmount, setPriceAmount] = useState('');
-  // In the member's own currency (13 Oct 2026); it was GBP for everyone.
-  const memberCurrency = useMemberCurrency();
+  const [isFree, setIsFree] = useState(true);
   const [capacity, setCapacity] = useState('');
   const [recurrence, setRecurrence] = useState<RecurrenceRule>(EMPTY_RECURRENCE);
   const [showValidation, setShowValidation] = useState(false);
@@ -102,7 +100,7 @@ export default function CreateSeriesScreen() {
       frequency: recurrence.frequency,
       organizationId: organizationId || undefined,
       category,
-      isFree: !priceAmount.trim(),
+      isFree,
     });
 
     create.mutate(
@@ -126,8 +124,7 @@ export default function CreateSeriesScreen() {
         areaName: areaName.trim(),
         addressLine: addressLine.trim(),
         organizationId: organizationId || undefined,
-        priceAmount: priceAmount.trim() ? Number(priceAmount) : undefined,
-        priceCurrency: priceAmount.trim() ? memberCurrency.code : undefined,
+        isFree,
         capacity: capacity.trim() ? Number(capacity) : undefined,
         publish,
       },
@@ -282,11 +279,13 @@ export default function CreateSeriesScreen() {
 
       <Section title="Cost and places">
         <Gutter>
-          {field(`Price per date, in ${memberCurrency.code}`, priceAmount, setPriceAmount, {
-            id: 'price',
-            hint: 'Leave empty if it is free',
-            keyboard: 'number-pad',
-          })}
+          <View className="mb-4">
+            <EntryCostField
+              isFree={isFree}
+              onChange={setIsFree}
+              labelClassName="text-xs font-bold text-content-primary mb-1"
+            />
+          </View>
           {field('Places per date', capacity, setCapacity, {
             id: 'capacity',
             hint: 'Leave empty for no limit',

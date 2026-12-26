@@ -22,10 +22,6 @@
 // rest of what the server refuses, and the reason is shown rather than the
 // control silently missing.
 //
-// The owner count comes from the loaded roster, so this tab deliberately does
-// not filter by role — a filtered page could show one owner while hiding
-// another, and "one owner loaded" would then read as "one owner".
-//
 // ── One list, in the sheet (FARCH-004, 27 Nov 2026) ──────────────────────────
 //
 // The roster pages, so its rows are the sheet's list: `useMembersTab` hands the
@@ -35,7 +31,7 @@
 // arrives open on somebody nobody opened.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 
@@ -56,6 +52,7 @@ import {
   describeRole,
 } from '@/lib/domain/organization-permissions';
 import { asOrganizationRole, organizationRoleWords } from '@/lib/domain/organization-roles';
+import { useAuthStore } from '@/store/auth';
 import type { OrganizationCapabilities, OrganizationMember } from '@/types/community-advanced';
 import type { OrganizationMembershipRole } from '@/types/community-life';
 
@@ -118,11 +115,6 @@ export function useMembersTab({
   } = useOrganizationMembers(active ? organizationId : undefined, term ? { query: term } : {});
 
   const { mutate: assignRole, isPending: isAssigning } = useAssignOrganizationRole(organizationId);
-
-  const ownerCount = useMemo(
-    () => members.filter((member) => member.role === 'Owner').length,
-    [members],
-  );
 
   const changeRole = useCallback(
     (member: OrganizationMember, role: OrganizationMembershipRole) => {
@@ -192,14 +184,13 @@ export function useMembersTab({
         <MemberCard
           member={item}
           capabilities={capabilities}
-          ownerCount={ownerCount}
           isExpanded={expandedId === item.membershipId}
           onExpand={setExpandedId}
           onChangeRole={changeRole}
           isAssigning={isAssigning}
         />
       ) : null,
-    [capabilities, ownerCount, expandedId, changeRole, isAssigning]
+    [capabilities, expandedId, changeRole, isAssigning]
   );
 
   return {
@@ -285,7 +276,6 @@ export function useMembersTab({
 interface MemberCardProps {
   member: OrganizationMember;
   capabilities: OrganizationCapabilities;
-  ownerCount: number;
   isExpanded: boolean;
   /** Opens this row's role options, or closes them with null. */
   onExpand: (membershipId: string | null) => void;
@@ -298,7 +288,6 @@ interface MemberCardProps {
 function MemberCard({
   member,
   capabilities,
-  ownerCount,
   isExpanded,
   onExpand,
   onChangeRole,
@@ -309,8 +298,9 @@ function MemberCard({
   const roleWords = organizationRoleWords(member.role);
   const assignable = assignableRoles(capabilities);
 
-  const roleVerdict = canChangeRole(member, { capabilities, ownerCount });
-  const removeVerdict = canRemoveMember(member, { capabilities, ownerCount });
+  const selfUserId = useAuthStore((state) => state.user?.userId ?? null);
+  const roleVerdict = canChangeRole(member, { capabilities, selfUserId });
+  const removeVerdict = canRemoveMember(member, { capabilities, selfUserId });
 
   return (
     <Card style={{ marginBottom: 8 }}>
