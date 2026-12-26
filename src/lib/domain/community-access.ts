@@ -68,6 +68,11 @@ export const CommunityCapabilities = {
   VotePoll: 'community.poll.vote',
   /** Create a poll. The organization's role decides for which one. */
   CreatePoll: 'community.poll.create',
+  /**
+   * Give somebody another role in an organization, remove them, or bring them back. The
+   * organization's role decides for which one. Answering a request to join takes no such account.
+   */
+  ManageMembers: 'community.organization.members',
   /** Open an organization dashboard at all. Organization role decides the rest. */
   ViewOrganizationDashboard: 'community.organization.dashboard',
 } as const;
@@ -158,7 +163,7 @@ const RULES: Record<CommunityCapability, CapabilityRule> = {
     grantedWhenRestricted: false,
     mirrors: FinancialPermissions.PaymentsManage,
   },
-  // The four below are held to the server's own permissions by `organization-forms-drift`.
+  // The five below are held to the server's own permissions by `organization-forms-drift`.
   [CommunityCapabilities.CreateCampaign]: {
     // A campaign asks strangers for money. It sits at the same bar as spending.
     minimumTier: AccessTier.Verified,
@@ -178,6 +183,11 @@ const RULES: Record<CommunityCapability, CapabilityRule> = {
   [CommunityCapabilities.CreatePoll]: {
     minimumTier: AccessTier.Verified,
     can: 'create a poll',
+    grantedWhenRestricted: false,
+  },
+  [CommunityCapabilities.ManageMembers]: {
+    minimumTier: AccessTier.Verified,
+    can: 'manage an organisation’s members',
     grantedWhenRestricted: false,
   },
 };

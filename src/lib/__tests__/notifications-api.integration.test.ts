@@ -324,6 +324,20 @@ describe('preferences', () => {
     expect(mandatory.every((subscription) => subscription.emailEnabled)).toBe(true);
     expect(mandatory.every((subscription) => subscription.unsubscribedAt === null)).toBe(true);
   });
+
+  it('keeps an unsubscribe until that kind of email is asked for again', async () => {
+    const jobs = async () =>
+      (await fetchNotificationSubscriptions()).find((subscription) => subscription.categoryKey === 'jobs');
+
+    await updateNotificationPreferences({ categoryChannels: [{ categoryKey: 'jobs', email: false }] });
+    await updateNotificationPreferences({ email: false });
+    await updateNotificationPreferences({ email: true });
+    expect(await jobs()).toMatchObject({ emailEnabled: false, unsubscribeSource: 'app' });
+    expect((await jobs())?.unsubscribedAt).not.toBeNull();
+
+    await updateNotificationPreferences({ categoryChannels: [{ categoryKey: 'jobs', email: true }] });
+    expect(await jobs()).toMatchObject({ emailEnabled: true, unsubscribedAt: null, unsubscribeSource: null });
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

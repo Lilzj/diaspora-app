@@ -393,6 +393,7 @@ describe('event series and occurrences', () => {
       cityName: 'London',
       areaName: 'Peckham',
       addressLine: '88 Queens Road',
+      isFree: true,
       publish: true,
     });
 

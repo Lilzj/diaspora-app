@@ -105,7 +105,8 @@ describe('a refusal says what was wrong with it', () => {
   it('gives the platform’s reason rather than a fixed sentence', () => {
     // This asked for `response?.data?.detail`, which `createOrganization` never throws, so it held
     // the reason out of reach (22 Dec 2026). `community-life-refusals.test.tsx` presses Publish.
-    expect(SOURCE).toContain('refusalReason(err)');
+    // `draftNotSaved` reads it since 25 Dec 2026, for both buttons.
+    expect(SOURCE).toContain('draft.whyNotSaved(err,');
     expect(SOURCE).not.toMatch(/response\?\.data\?\.detail/);
     expect(SOURCE).not.toContain('Failed to register community hub');
     expect(SOURCE).not.toContain('Failed to save draft.');
