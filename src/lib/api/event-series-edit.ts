@@ -15,6 +15,7 @@
 //     refused.
 //
 // The time is a clock time, a length and a time zone, and the server works out each date's instants.
+// A one-off event's come from `lib/community/event-times.ts`, the only place that works them out.
 // Nothing here converts one, which is what the one-off event's form is kept from doing.
 //
 // One date of a series is edited with the same fields: `event-date-edit.ts` puts it in this shape.

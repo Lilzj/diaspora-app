@@ -82,8 +82,11 @@ describe('the forms that send a town’s coordinates', () => {
   });
 
   it('event create sends the town’s coordinates as the venue’s', () => {
+    // The form that moves an event has the same fields (26 Dec 2026).
+    const fields = source('components', 'community', 'EventWhereFields.tsx');
+    expect(fields).toContain('cityName: town.cityName, ...coordinatesOf(town)');
     const event = source('app', 'community-life', 'event', 'create.tsx');
-    expect(event).toContain('cityName: town.cityName, ...coordinatesOf(town)');
+    expect(event).toContain('<EventTownFields place={formData} onChange={updateFields}');
     // Both the single event and the repeating one.
     expect(event.match(/\.\.\.venueCoordinates\(\)/g)).toHaveLength(2);
   });

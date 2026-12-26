@@ -68,9 +68,13 @@ const COLLECTS = /<TextInput|<Input[\s>]/;
  * and the screen awaits `save(…)`. The automation builder does, and was seen only
  * by its "Test" button: when that moved into a component, the builder was gone
  * from the sweep. Two more screens came with the spelling. Both are listed below.
+ *
+ * **The sixth is that verb on the button (26 Dec 2026).** The form that edits an
+ * event takes `save` from its hook and gives it to the button as it is. Nine more
+ * screens came with the spelling, and are listed below.
  */
 const SENDS =
-  /useMutation|mutateAsync|apiClient\.(?:post|put|patch)|\bawait\s+(?:create|submit|save|send|publish|register|search)(?:\(|[A-Z]\w*\()/;
+  /useMutation|mutateAsync|apiClient\.(?:post|put|patch)|\bawait\s+(?:create|submit|save|send|publish|register|search)(?:\(|[A-Z]\w*\()|onPress=\{(?:create|submit|save|send|publish|register|search)\}/;
 
 /**
  * Every screen under `src/app` that collects typed input and sends it, and is
@@ -241,6 +245,37 @@ const FORMS: {
     tells: /Still needed: \{stillNeeded\.join/,
   },
   {
+    name: 'edit an event',
+    file: ['community-life', 'event', 'edit', '[id].tsx'],
+    gate: /stillNeeded\.length > 0/,
+    tells: /Still needed: \{stillNeeded\.join/,
+  },
+  {
+    name: 'edit a job',
+    file: ['job', 'edit', '[id].tsx'],
+    gate: /stillNeeded\.length > 0/,
+    tells: /Still needed: \{stillNeeded\.join/,
+  },
+  {
+    name: 'start a community',
+    file: ['community', 'create.tsx'],
+    // One sentence at a time: the first thing that is still to be done.
+    gate: /Boolean\(missing\)/,
+    tells: /^\s*\{missing\}$/m,
+  },
+  {
+    name: 'apply for a grant',
+    file: ['creator', 'grants', '[id].tsx'],
+    gate: /!canSubmit/,
+    tells: /Still to answer: \{missing\.join/,
+  },
+  {
+    name: 'say what an area is like',
+    file: ['map', 'area.tsx'],
+    gate: /!canSend/,
+    tells: /Write what you want to share to send it\./,
+  },
+  {
     name: 'appeal a campaign decision',
     file: ['monetization', 'campaigns', '[id].tsx'],
     gate: /appealNote\.trim\(\)\.length === 0/,
@@ -330,14 +365,9 @@ const PENDING: { name: string; file: string[]; note: string }[] = [
     note: 'Collects and submits; never seen by this sweep because it goes through the trust module.',
   },
   {
-    name: 'edit an event',
-    file: ['community-life', 'event', 'edit', '[id].tsx'],
-    note: 'The create form is gated and examined; its edit twin has never been.',
-  },
-  {
     name: 'edit an organisation',
     file: ['community-life', 'org', 'edit', '[id].tsx'],
-    note: 'As above, and the same pair: register is examined, edit is not.',
+    note: 'The form that registers one is gated and examined; its edit twin has never been.',
   },
   {
     name: 'edit a guide',
@@ -353,6 +383,31 @@ const PENDING: { name: string; file: string[]; note: string }[] = [
     name: 'verify a country',
     file: ['verification', 'country.tsx'],
     note: 'Submits an identity claim through the trust module. Unexamined, and the most consequential of the seven.',
+  },
+  {
+    name: 'ask to close a community',
+    file: ['community', '[slug]', 'close.tsx'],
+    note: 'The button is not held back. A reason that is too short is refused on a press, beside the field.',
+  },
+  {
+    name: 'offer a community to somebody',
+    file: ['community', '[slug]', 'ownership.tsx'],
+    note: 'The button is only there once somebody is chosen. Its note is optional, and says so.',
+  },
+  {
+    name: 'open a membership programme',
+    file: ['community-life', 'membership', 'setup.tsx'],
+    note: 'Says what is still needed after a first press, and is not held back by it.',
+  },
+  {
+    name: 'change a creator profile',
+    file: ['creator', 'profile.tsx'],
+    note: 'The button is not held back by any field. Whether the server needs one is unexamined.',
+  },
+  {
+    name: 'apply for creator verification',
+    file: ['creator', 'verification.tsx'],
+    note: 'Held back until every requirement is met. Whether the page says which are left is unexamined.',
   },
 ];
 

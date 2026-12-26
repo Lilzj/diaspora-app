@@ -1,20 +1,18 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Edit an event
 //
-// **Added 14 Oct 2026.** An organiser could remove their event (13 Oct) but not
-// correct it: `updateEvent` existed, had been fixed from PUT to PATCH, and had no
-// caller. This screen reads the event untranslated (`fetchEventForEdit` — the
-// detail screen's `toEvent` folds the summary into the description and the
-// category key into a name, the two things an edit has to send back) and saves
-// through `saveEventEdits`, which sends only the fields that changed, then the
-// photos. See the OWNER EDITS section of `lib/community-life-api.ts`.
+// An event that is held once has all of it here: its words, its date and times with their timezone,
+// its place, its category, how many can come, whether it is free, how to reach whoever runs it, and
+// its photos. The date and the place are asked for by the same fields as on the form that creates
+// one, and become instants in the same way (`lib/community/event-times.ts`): this app once stored
+// events three hours out, so there is one way from a clock time to an instant.
 //
-// **Not editable here: the date, time and time zone.** `POST /events/{id}/schedule`
-// exists, but the create screen builds its instants through `convertToInstant`
-// and a zone picker, and this app has already stored events three hours out once.
-// A second, simpler path to the same instants is how that comes back, so
-// rescheduling waits until it can reuse the create screen's own timing step.
-// Neither is the place or the venue (`/location`, a different request shape).
+// Only its country stays as it is. `useEventEdits` reads the event again before it saves, sends what
+// was changed, each part to its own route, and asks first where people who are going will be told.
+//
+// **One date of a repeating event is an event too, and can be opened here.** It has a form of its
+// own, and so has its series. This one offers what neither does for a single date: its category, its
+// price and its photos.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
@@ -26,8 +24,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { usePhotoSource, type PhotoSource } from '@/hooks/photo-source';
 
@@ -40,32 +38,24 @@ import { PagePhoto } from '@/components/PagePhoto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Gutter } from '@/components/layout/gutter';
-import { useEventOrganiser } from '@/hooks/community-life';
+import { EventTimezoneCard, EventWhenFields } from '@/components/community/EventWhenFields';
+import { EventAddressFields, EventTownFields } from '@/components/community/EventWhereFields';
+import { useEventEdits, useEventOrganiser } from '@/hooks/community-life';
 import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import { toLocalFile } from '@/hooks/media';
-import {
-  editErrorMessage,
-  eventEditFormFrom,
-  eventEditMissing,
-  eventEditProblem,
-  fetchEventForEdit,
-  saveEventEdits,
-  type EventEditForm,
-} from '@/lib/api/community-life-api';
+import { communityLifeKeys, editErrorMessage, fetchEventForEdit } from '@/lib/api/community-life-api';
+import { seriesOf, type AddedPhoto, type EventEditForm } from '@/lib/api/event-edit';
 import type { EventWire } from '@/lib/api/event-wire';
 import { uploadDirect } from '@/lib/api/media-api';
+import { EVENT_IS_GONE, LOCKED_STATUSES } from '@/lib/community/event-edit-words';
+import { countryByCode } from '@/lib/platform/calling-code';
 import { backOr } from '@/lib/platform/navigation';
 import { useNotification } from '@/providers/notification-provider';
-import { communityLifeKeys } from '@/lib/api/community-life-api';
 import { fixedColours, palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 
-/** States in which the server refuses every edit (`EnsureEditable`). */
-const LOCKED_STATUSES: Record<string, string> = {
-  Cancelled: 'A cancelled event cannot be changed.',
-  Completed: 'This event has already happened, so it cannot be changed.',
-  Archived: 'A removed event cannot be changed.',
-};
+/** The labels `Input` draws, for the fields that draw their own. */
+const LABEL = 'mb-2 text-sm font-medium text-content-muted';
 
 export default function EditEventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -93,7 +83,8 @@ export default function EditEventScreen() {
 
   const wire = query.data;
 
-  if (query.isError || !wire) {
+  // Read once, it stays: a reading in the background that fails must not take the form away.
+  if (!wire) {
     const notFound = (query.error as { httpStatus?: number } | null)?.httpStatus === 404;
     return (
       <Frame>
@@ -102,7 +93,7 @@ export default function EditEventScreen() {
           alert={!notFound}
           icon={notFound ? 'search' : 'cloud-offline-outline'}
           title={notFound ? 'Event not found' : 'Could not open this event'}
-          message={notFound ? 'This event is not there any more.' : editErrorMessage(query.error)}
+          message={notFound ? EVENT_IS_GONE : editErrorMessage(query.error)}
           actions={notFound ? undefined : [{ label: 'Try again', onPress: () => void query.refetch() }]}
         />
       </Frame>
@@ -149,8 +140,7 @@ export default function EditEventScreen() {
   }
 
   const eventId = wire.eventId ?? wire.id ?? id;
-  // Keyed by revision, so a re-read underneath restarts the form from it.
-  return <EditEventForm key={`${eventId}:${String(wire.revision ?? '')}`} eventId={eventId} wire={wire} />;
+  return <EditEventForm key={eventId} eventId={eventId} opened={wire} />;
 }
 
 function Frame({ children }: { children: React.ReactNode }) {
@@ -162,35 +152,26 @@ function Frame({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** A photo added in this session: uploaded already, attached on save. */
-interface AddedPhoto {
-  mediaId: string;
-  /** The device's copy. The platform's rendition may still be processing. */
-  localUri: string;
-}
-
-function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) {
+function EditEventForm({ eventId, opened }: { eventId: string; opened: EventWire }) {
   const bottomInset = useBottomInset();
-  const client = useQueryClient();
-  const { showAlert, showToast } = useNotification();
+  const { showAlert } = useNotification();
   // Camera or gallery, asked (Android UAT, 3 Nov 2026).
   const photoSource = usePhotoSource();
   const { eventCategories, isUnavailable: catalogueUnavailable } = useCommunityLifeCatalogue();
 
-  const initial = useMemo(() => eventEditFormFrom(wire), [wire]);
-  const [form, setForm] = useState<EventEditForm>(initial);
-  const [removed, setRemoved] = useState<string[]>([]);
-  const [added, setAdded] = useState<AddedPhoto[]>([]);
+  const { event, form, change, changeWhen, changePlace, photos, setPhotos, ...edits } = useEventEdits(eventId, opened);
+  const { isChanged, stillNeeded, problem, isSaving, save } = edits;
   const [isUploading, setIsUploading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
 
-  const update = <K extends keyof EventEditForm>(key: K, value: EventEditForm[K]) =>
-    setForm((current) => ({ ...current, [key]: value }));
+  const seriesId = seriesOf(event);
+  const country = event.location?.countryCode;
+  const changeContact = (part: Partial<EventEditForm['contact']>) =>
+    change({ contact: { ...form.contact, ...part } });
 
   // One tile per asset: the cover is often in the gallery too.
   const existing = useMemo(() => {
     const seen = new Set<string>();
-    return (wire.media ?? [])
+    return (event.media ?? [])
       .slice()
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       .filter((ref): ref is { mediaId: string; role?: string } => {
@@ -198,12 +179,7 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
         seen.add(ref.mediaId);
         return true;
       });
-  }, [wire.media]);
-
-  const isChanged =
-    JSON.stringify(form) !== JSON.stringify(initial) || removed.length > 0 || added.length > 0;
-  const stillNeeded = eventEditMissing(form);
-  const valueProblem = stillNeeded.length > 0 ? null : eventEditProblem(form);
+  }, [event.media]);
 
   const addPhotoFrom = async (source: PhotoSource) => {
     const assets = await photoSource.launch(source, { allowsEditing: true, aspect: [16, 9], quality: 0.8 });
@@ -215,7 +191,8 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
       // Uploaded now, attached on save — so a member who leaves without saving
       // has changed nothing on the event.
       const asset = await uploadDirect(toLocalFile(picked));
-      setAdded((current) => [...current, { mediaId: asset.mediaId, localUri: picked.uri }]);
+      const photo = { mediaId: asset.mediaId, localUri: picked.uri };
+      setPhotos((current) => ({ ...current, added: [...current.added, photo] }));
     } catch (cause) {
       showAlert({ type: 'error', title: 'Photo not added', message: editErrorMessage(cause) });
     } finally {
@@ -225,25 +202,6 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
 
   const addPhoto = () => photoSource.ask('Add a photo', (source) => void addPhotoFrom(source));
 
-  const save = async () => {
-    setIsSaving(true);
-    try {
-      await saveEventEdits(eventId, wire, form, {
-        removed,
-        added: added.map((photo) => photo.mediaId),
-      });
-      // The event page, Discover, the calendar and Creator Studio all show it.
-      void client.invalidateQueries();
-      showToast({ type: 'success', title: 'Event updated', message: 'Your changes are saved.' });
-      backOr(`/community-life/event/${eventId}`);
-    } catch (cause) {
-      // The form stays as typed. Every step of the save is safe to repeat.
-      showAlert({ type: 'error', title: 'Not saved', message: editErrorMessage(cause) });
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit event" showBack onBack={() => backOr(`/community-life/event/${eventId}`)} />
@@ -251,25 +209,63 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView className="flex-1 pt-2" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <Gutter className="pb-8">
-            <Input label="Title" value={form.title} onChangeText={(value) => update('title', value)} maxLength={200} className="mb-4" />
-            <Input
-              label="Summary"
-              placeholder="The one line shown on event cards"
-              value={form.summary}
-              onChangeText={(value) => update('summary', value)}
-              maxLength={400}
-              multiline
-              className="mb-4"
-              rows={2}
-            />
-            <Input
-              label="Description (optional)"
-              value={form.description}
-              onChangeText={(value) => update('description', value)}
-              multiline
-              className="mb-4"
-              rows={5}
-            />
+            {seriesId ? (
+              <DateOfASeries eventId={eventId} seriesId={seriesId} />
+            ) : (
+              <>
+                <Input label="Title" value={form.title} onChangeText={(title) => change({ title })} maxLength={200} className="mb-4" />
+                <Input
+                  label="Summary"
+                  placeholder="The one line shown on event cards"
+                  value={form.summary}
+                  onChangeText={(summary) => change({ summary })}
+                  maxLength={400}
+                  multiline
+                  className="mb-4"
+                  rows={2}
+                />
+                <Input
+                  label="Description (optional)"
+                  value={form.description}
+                  onChangeText={(description) => change({ description })}
+                  multiline
+                  className="mb-6"
+                  rows={5}
+                />
+
+                <SectionLabel>When</SectionLabel>
+                {form.when ? (
+                  <View className="mb-6">
+                    <EventWhenFields when={form.when} onChange={changeWhen} labelClassName={LABEL} />
+                    <EventTimezoneCard
+                      timezone={form.when.timezone}
+                      onChange={(timezone) => changeWhen({ timezone })}
+                      itsOwn={event.schedule?.timeZoneId}
+                      countryCode={country ?? ''}
+                      cityName={form.place?.cityName ?? ''}
+                    />
+                  </View>
+                ) : (
+                  <Hint>
+                    This device does not know the timezone of this event, {event.schedule?.timeZoneId}, so its date and
+                    time cannot be changed here.
+                  </Hint>
+                )}
+
+                <SectionLabel>Where</SectionLabel>
+                {form.place ? (
+                  <View className="gap-4 mb-6">
+                    <Text className="text-xs text-content-muted leading-relaxed">
+                      This event is in {countryByCode(country)?.name ?? country}. Its country cannot be changed here.
+                    </Text>
+                    <EventTownFields place={form.place} onChange={changePlace} labelClassName={LABEL} countryCode={country} />
+                    <EventAddressFields place={form.place} onChange={changePlace} labelClassName={LABEL} />
+                  </View>
+                ) : (
+                  <Hint>This event is online, so it has no address.</Hint>
+                )}
+              </>
+            )}
 
             <SectionLabel>Category</SectionLabel>
             {catalogueUnavailable ? (
@@ -281,64 +277,76 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
               <SearchableSelect
                 options={eventCategories.map((category) => ({ key: category.key, label: category.name }))}
                 value={form.categoryKey || null}
-                onChange={(value) => update('categoryKey', value)}
+                onChange={(categoryKey) => change({ categoryKey })}
                 isLoading={eventCategories.length === 0}
                 searchPlaceholder="Search"
                 testID="event-edit-category"
               />
             )}
 
-            <View className="mt-6">
-              <Input
-                label="Places (optional)"
-                placeholder="No limit"
-                value={form.capacity}
-                onChangeText={(value) => update('capacity', value)}
-                keyboardType="number-pad"
-                className="mb-4"
-              />
-              <Text className="text-xs text-content-muted -mt-2 mb-2 leading-relaxed">
-                Leave it empty for no limit.
-              </Text>
-            </View>
+            {seriesId ? null : (
+              <View className="mt-6">
+                <Input
+                  label="Places (optional)"
+                  placeholder="No limit"
+                  value={form.capacity}
+                  onChangeText={(capacity) => change({ capacity })}
+                  keyboardType="number-pad"
+                  className="mb-4"
+                />
+                <Text className="text-xs text-content-muted -mt-2 mb-2 leading-relaxed">
+                  Leave it empty for no limit.
+                </Text>
+              </View>
+            )}
 
             <Toggle
               label="Free to attend"
               hint="Untick it if people pay to come, and say how in the description."
               checked={form.isFree}
-              onToggle={() => update('isFree', !form.isFree)}
+              onToggle={() => change({ isFree: !form.isFree })}
             />
 
-            <SectionLabel className="mt-6">How to reach you</SectionLabel>
-            <Input label="Phone (optional)" value={form.phone} onChangeText={(value) => update('phone', value)} keyboardType="phone-pad" className="mb-4" />
-            <Input label="WhatsApp (optional)" value={form.whatsApp} onChangeText={(value) => update('whatsApp', value)} keyboardType="phone-pad" className="mb-4" />
-            <Input
-              label="Email (optional)"
-              value={form.email}
-              onChangeText={(value) => update('email', value)}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              className="mb-4"
-            />
-            <Input
-              label="Website (optional)"
-              placeholder="https://"
-              value={form.website}
-              onChangeText={(value) => update('website', value)}
-              keyboardType="url"
-              autoCapitalize="none"
-              className="mb-4"
-            />
+            {seriesId ? null : (
+              <>
+                <SectionLabel className="mt-6">How to reach you</SectionLabel>
+                <Input label="Phone (optional)" value={form.contact.phone} onChangeText={(phone) => changeContact({ phone })} keyboardType="phone-pad" className="mb-4" />
+                <Input label="WhatsApp (optional)" value={form.contact.whatsApp} onChangeText={(whatsApp) => changeContact({ whatsApp })} keyboardType="phone-pad" className="mb-4" />
+                <Input
+                  label="Email (optional)"
+                  value={form.contact.email}
+                  onChangeText={(email) => changeContact({ email })}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  className="mb-4"
+                />
+                <Input
+                  label="Website (optional)"
+                  placeholder="https://"
+                  value={form.contact.website}
+                  onChangeText={(website) => changeContact({ website })}
+                  keyboardType="url"
+                  autoCapitalize="none"
+                />
+              </>
+            )}
 
-            <SectionLabel className="mt-2">Photos</SectionLabel>
+            <SectionLabel className="mt-6">Photos</SectionLabel>
             <PhotoGrid
               existing={existing}
-              removed={removed}
-              added={added}
+              removed={photos.removed}
+              // One that an earlier save has put on is among the others by now.
+              added={photos.added.filter(({ mediaId }) => !existing.some((photo) => photo.mediaId === mediaId))}
               isUploading={isUploading}
-              onRemoveExisting={(mediaId) => setRemoved((current) => [...current, mediaId])}
-              onRestoreExisting={(mediaId) => setRemoved((current) => current.filter((item) => item !== mediaId))}
-              onRemoveAdded={(mediaId) => setAdded((current) => current.filter((photo) => photo.mediaId !== mediaId))}
+              onRemoveExisting={(mediaId) =>
+                setPhotos((current) => ({ ...current, removed: [...current.removed, mediaId] }))
+              }
+              onRestoreExisting={(mediaId) =>
+                setPhotos((current) => ({ ...current, removed: current.removed.filter((item) => item !== mediaId) }))
+              }
+              onRemoveAdded={(mediaId) =>
+                setPhotos((current) => ({ ...current, added: current.added.filter((photo) => photo.mediaId !== mediaId) }))
+              }
               onAdd={() => void addPhoto()}
             />
           </Gutter>
@@ -347,18 +355,45 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
         <Gutter className="py-4 border-t border-faint bg-surface-card" style={{ paddingBottom: Math.max(16, bottomInset) }}>
           {stillNeeded.length > 0 ? (
             <Text className="text-xs font-semibold text-content-muted mb-3">Still needed: {stillNeeded.join(', ')}</Text>
-          ) : valueProblem ? (
-            <Text className="text-xs font-semibold text-content-muted mb-3">{valueProblem}</Text>
+          ) : problem ? (
+            <Text className="text-xs font-semibold text-content-muted mb-3">{problem}</Text>
           ) : null}
           <Button
             label="Save changes"
             isLoading={isSaving}
-            disabled={!isChanged || stillNeeded.length > 0 || valueProblem !== null || isSaving || isUploading}
+            disabled={!isChanged || stillNeeded.length > 0 || problem !== null || isSaving || isUploading}
             onPress={save}
           />
         </Gutter>
       </KeyboardAvoidingView>
     </View>
+  );
+}
+
+/** What this form cannot change of one date is changed for that date, or for the whole series. */
+function DateOfASeries({ eventId, seriesId }: { eventId: string; seriesId: string }) {
+  return (
+    <Card variant="inset" className="mb-6">
+      <Text className="text-sm text-content-secondary leading-relaxed">
+        This is one date of a repeating event. Its category, price and photos are changed here.
+      </Text>
+      <View className="flex-row flex-wrap gap-2 mt-3">
+        <Button
+          label="Open this date"
+          variant="outline"
+          size="sm"
+          fullWidth={false}
+          onPress={() => router.push(`/community-life/occurrence/${eventId}`)}
+        />
+        <Button
+          label="Open the series"
+          variant="outline"
+          size="sm"
+          fullWidth={false}
+          onPress={() => router.push(`/community-life/series/${seriesId}`)}
+        />
+      </View>
+    </Card>
   );
 }
 
@@ -373,8 +408,8 @@ function PhotoGrid({
   onAdd,
 }: {
   existing: { mediaId: string; role?: string }[];
-  removed: string[];
-  added: AddedPhoto[];
+  removed: readonly string[];
+  added: readonly AddedPhoto[];
   isUploading: boolean;
   onRemoveExisting: (mediaId: string) => void;
   onRestoreExisting: (mediaId: string) => void;
@@ -451,6 +486,10 @@ function SectionLabel({ children, className = '' }: { children: React.ReactNode;
       {children}
     </Text>
   );
+}
+
+function Hint({ children }: { children: React.ReactNode }) {
+  return <Text className="text-xs text-content-muted mb-6 leading-relaxed">{children}</Text>;
 }
 
 function Toggle({

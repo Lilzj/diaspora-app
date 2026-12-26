@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as b12 from '@/lib/api/community-life-api';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
+import { toEvent } from '@/lib/api/event-wire';
 // Frontend Phase 13, §43. The community scope becomes part of the cache key for
 // the community-sensitive B12 reads. Imported from the repository layer rather
 // than resolved here, so there is one place a scope is computed.
@@ -125,7 +126,7 @@ export function useSetEventCapacity() {
       /** Null is uncapped, and it is not zero. */
       capacity: number | null;
       baseRevision?: number;
-    }) => b12.setEventCapacity(eventId, capacity, baseRevision),
+    }) => b12.setEventCapacity(eventId, capacity, baseRevision).then(toEvent),
     onSuccess: (event) => {
       void queryClient.invalidateQueries({ queryKey: communityLifeKeys.event(event.id) });
       void queryClient.invalidateQueries({ queryKey: communityLifeKeys.eventsAll() });

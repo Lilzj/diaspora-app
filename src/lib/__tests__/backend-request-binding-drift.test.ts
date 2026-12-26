@@ -114,6 +114,7 @@ import * as notifications from '@/lib/api/notifications-api';
 import * as providers from '@/lib/api/providers-api';
 import * as providerRegistration from '@/lib/api/provider-registration-api';
 import * as recommendations from '@/lib/api/recommendations-api';
+import { changesTo, eventEditFormFrom } from '@/lib/api/event-edit';
 import { EVENT_DRAFT, ORGANIZATION_DRAFT, type DraftKind } from '@/lib/community/form-drafts';
 import { backendSourceRoot } from './support/backend-checkout';
 
@@ -1442,7 +1443,46 @@ const LEDGER: LedgerEntry[] = [
         media: [{ mediaId: '77777777-7777-7777-7777-777777777777', role: 'Cover' }],
       }),
   },
+  // What the form that edits an event sends, with everything changed (26 Dec 2026). The server takes a
+  // revision that it does not know the name of for none, and overwrites what somebody else has changed.
+  { label: 'moving an event, and changing the rest of it', invoke: changeEvent },
 ];
+
+async function changeEvent() {
+  const event = {
+    title: 'Independence Day lunch',
+    summary: 'Lunch for everybody from home.',
+    categoryKey: 'networking',
+    capacity: { maximum: 80 },
+    schedule: {
+      startsAt: '2027-03-12T08:00:00+00:00',
+      endsAt: '2027-03-12T11:00:00+00:00',
+      timeZoneId: 'Indian/Mauritius',
+      registrationDeadline: '2027-03-11T08:00:00+00:00',
+      checkInOpensAt: '2027-03-12T07:30:00+00:00',
+    },
+    location: { countryCode: 'MU', cityName: 'Port Louis', neighborhoodName: 'Champ de Mars' },
+    venue: { name: 'Town hall', addressLine1: '1 High Street' },
+  };
+  const form = eventEditFormFrom(event);
+  const changes = changesTo(
+    event,
+    '88888888-8888-8888-8888-888888888888',
+    {
+      when: form.when && { ...form.when, date: '2027-03-19' },
+      place: form.place && { ...form.place, addressLine: '12 Royal Road' },
+      title: 'Lunch for Independence Day',
+      summary: 'Come and eat.',
+      description: 'Bring a dish.',
+      isFree: false,
+      contact: { phone: '+23055550000', whatsApp: '', email: 'host@example.org', website: '' },
+      categoryKey: 'food',
+      capacity: '120',
+    },
+    { removed: [], added: [{ mediaId: '77777777-7777-7777-7777-777777777777', localUri: 'file://photo' }] }
+  );
+  for (const { send } of changes) await send(7);
+}
 
 /** Sends every request that can change a draft, each with everything it can carry, and looks for it. */
 async function changeDraft<Form>({ parts, find }: DraftKind<Form>, form: Form) {

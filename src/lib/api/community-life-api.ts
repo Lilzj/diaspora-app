@@ -654,12 +654,15 @@ export interface CreateEventRequest {
 
 /** `EventVenueRequest.cs`. */
 export interface EventVenueRequest {
-  name?: string;
-  addressLine1?: string;
-  addressLine2?: string;
-  latitude?: number;
-  longitude?: number;
-  landmark?: string;
+  name?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  landmark?: string | null;
+  postalCode?: string | null;
+  /** Where to join it, for one that is online or both. */
+  onlineUrl?: string | null;
 }
 
 /** `ContactDetailsRequest.cs`. Note the capital A in `whatsApp`. */
@@ -741,8 +744,8 @@ export async function updateEvent(
   // be widened with `Partial<CreateEventRequest>` as well, for a create-shaped
   // body that no caller sends.
   request: UpdateEventFields
-): Promise<Event> {
-  return toEvent(await write<EventWire>('patch', `/events/${eventId}`, request));
+): Promise<EventWire> {
+  return write<EventWire>('patch', `/events/${eventId}`, request);
 }
 
 /**
@@ -848,10 +851,8 @@ export async function setEventCapacity(
   eventId: string,
   capacity: number | null,
   baseRevision?: number
-): Promise<Event> {
-  return toEvent(
-    await write<EventWire>('put', `/events/${eventId}/capacity`, { capacity, baseRevision })
-  );
+): Promise<EventWire> {
+  return write<EventWire>('put', `/events/${eventId}/capacity`, { capacity, baseRevision });
 }
 
 
@@ -1639,14 +1640,10 @@ export function toCalendarEvent(entry: CalendarEntryWire): CalendarEvent | null 
 //      else removes the email. When any channel changes, every channel is sent —
 //      including `contactName`, which the form does not show.
 //
-//   3. **No `baseRevision` is sent.** Each step of one PATCH (content, then
-//      capacity, then category) checks the same `baseRevision` and each bumps
-//      the revision as it goes, so a save that changed the title *and* the
-//      capacity would be refused by itself as a conflict on its second step.
-//      Last writer wins until the server checks the revision once per request.
+//   3. **An organisation is changed without a `baseRevision`.** The last one who
+//      writes wins. An event is changed against the revision that was read.
 //
-// The edit screens change neither an event's time nor its place: see the header of the event's. The
-// form that creates one does, until it is closed, and has `rescheduleEvent` and `relocateEvent`.
+// What is sent for an event, and in which order, is in `event-edit.ts`.
 // ═════════════════════════════════════════════════════════════════════════════
 
 /** `UpdateEventRequest`'s descriptive members, in the wire's spelling. */
@@ -1656,10 +1653,10 @@ export interface UpdateEventFields {
   description?: string;
   categoryKey?: string;
   hostName?: string;
-  /** A positive whole number. Null (uncapped) cannot travel here — see `saveEventEdits`. */
-  capacity?: number;
   isFree?: boolean;
   contact?: ContactDetailsWire | ContactDetailsRequest;
+  /** The revision it was written against. Each thing that is changed raises it, within one PATCH too. */
+  baseRevision?: number;
 }
 
 /** `ContactDetailsRequest`. Replaced whole on the server — see fact 2 above. */
@@ -1745,19 +1742,30 @@ export function updateOrganization(
   return write<OrganizationWire>('patch', `/organizations/${organizationId}`, request);
 }
 
+/** `RescheduleEventRequest`. The schedule is made anew of it, so a deadline that is left out is gone. */
+export interface RescheduleEventRequest extends Pick<CreateEventRequest, 'startsAt' | 'endsAt' | 'timeZoneId'> {
+  registrationDeadline?: string;
+  checkInOpensAt?: string;
+  baseRevision?: number;
+}
+
 /** `POST /community-life/events/{id}/schedule`: another day, time or timezone. */
-export function rescheduleEvent(
-  eventId: string,
-  request: Pick<CreateEventRequest, 'startsAt' | 'endsAt' | 'timeZoneId'>
-): Promise<EventWire> {
+export function rescheduleEvent(eventId: string, request: RescheduleEventRequest): Promise<EventWire> {
   return write<EventWire>('post', `/events/${eventId}/schedule`, request);
 }
 
-/** `POST /community-life/events/{id}/location`: another place. Both it and the venue are replaced whole. */
-export function relocateEvent(
-  eventId: string,
-  request: Pick<CreateEventRequest, 'countryCode' | 'regionName' | 'cityName' | 'venue'>
-): Promise<EventWire> {
+/** `RelocateEventRequest`. Both the place and the venue are replaced whole. */
+export interface RelocateEventRequest {
+  countryCode: string;
+  regionName?: string | null;
+  cityName?: string | null;
+  neighborhoodAreaId?: string | null;
+  venue?: EventVenueRequest;
+  baseRevision?: number;
+}
+
+/** `POST /community-life/events/{id}/location`: another place. */
+export function relocateEvent(eventId: string, request: RelocateEventRequest): Promise<EventWire> {
   return write<EventWire>('post', `/events/${eventId}/location`, request);
 }
 
@@ -1797,20 +1805,6 @@ export function detachOrganizationMedia(
 
 // ── Forms ────────────────────────────────────────────────────────────────────
 
-export interface EventEditForm {
-  title: string;
-  summary: string;
-  description: string;
-  categoryKey: string;
-  /** Typed text. Empty is "no limit". */
-  capacity: string;
-  isFree: boolean;
-  phone: string;
-  whatsApp: string;
-  email: string;
-  website: string;
-}
-
 export interface OrganizationEditForm {
   name: string;
   summary: string;
@@ -1843,29 +1837,6 @@ export function readContact(contact: unknown) {
     email: textOf(c?.email),
     website: textOf(c?.website),
     contactName: textOf(c?.contactName),
-  };
-}
-
-/** `EventCapacityResponse.Maximum`; null is uncapped. */
-function readCapacity(capacity: unknown): number | null {
-  const maximum = (capacity as Loose)?.maximum;
-  return typeof maximum === 'number' ? maximum : null;
-}
-
-export function eventEditFormFrom(wire: EventWire): EventEditForm {
-  const contact = readContact(wire.contact);
-  const maximum = readCapacity(wire.capacity);
-  return {
-    title: textOf(wire.title),
-    summary: textOf(wire.summary),
-    description: textOf(wire.description),
-    categoryKey: textOf(wire.categoryKey),
-    capacity: maximum === null ? '' : String(maximum),
-    isFree: wire.isFree ?? true,
-    phone: contact.phone,
-    whatsApp: contact.whatsApp,
-    email: contact.email,
-    website: contact.website,
   };
 }
 
@@ -1909,27 +1880,6 @@ export const MAX_SUMMARY = 400;
 export const HTTP_URL = /^https?:\/\/\S+$/i;
 
 /** The required fields still empty, named as the form labels them. */
-export function eventEditMissing(form: EventEditForm): string[] {
-  const missing: string[] = [];
-  if (!form.title.trim()) missing.push('Title');
-  if (!form.summary.trim()) missing.push('Summary');
-  if (!form.categoryKey) missing.push('Category');
-  return missing;
-}
-
-/** A value the server would refuse, said before the member taps Save. */
-export function eventEditProblem(form: EventEditForm): string | null {
-  if (form.title.trim().length < MIN_TITLE) return `The title needs at least ${MIN_TITLE} characters.`;
-  if (form.summary.trim().length > MAX_SUMMARY) return `The summary can be at most ${MAX_SUMMARY} characters.`;
-  if (form.capacity.trim() && parseCapacityText(form.capacity) === null) {
-    return 'Places must be a whole number above zero, or empty for no limit.';
-  }
-  if (form.website.trim() && !HTTP_URL.test(form.website.trim())) {
-    return 'The website must start with https://';
-  }
-  return null;
-}
-
 export function organizationEditMissing(form: OrganizationEditForm): string[] {
   const missing: string[] = [];
   if (!form.name.trim()) missing.push('Name');
@@ -1976,7 +1926,7 @@ function changed(before: string, after: string): boolean {
 }
 
 export function contactFrom(
-  form: Pick<EventEditForm, 'phone' | 'whatsApp' | 'email' | 'website'>,
+  form: Record<(typeof CONTACT_KEYS)[number], string>,
   contactName: string
 ): ContactDetailsWire {
   return {
@@ -1991,34 +1941,6 @@ export function contactFrom(
 
 export const CONTACT_KEYS = ['phone', 'whatsApp', 'email', 'website'] as const;
 const SOCIAL_KEYS = Object.keys(SOCIAL_LABELS) as (keyof SocialLinksWire)[];
-
-/**
- * The PATCH body: only what changed. `capacity` is left out when it was cleared,
- * because the PATCH cannot express "no limit"; `saveEventEdits` sends that to
- * the capacity route.
- */
-export function toEventPatch(wire: EventWire, form: EventEditForm): UpdateEventFields {
-  const initial = eventEditFormFrom(wire);
-  const patch: UpdateEventFields = {};
-
-  if (changed(initial.title, form.title)) patch.title = form.title.trim();
-  if (changed(initial.summary, form.summary)) patch.summary = form.summary.trim();
-  // An emptied description is sent as "", which the server stores as no body.
-  if (changed(initial.description, form.description)) patch.description = form.description.trim();
-  if (initial.categoryKey !== form.categoryKey) patch.categoryKey = form.categoryKey;
-  if (initial.isFree !== form.isFree) patch.isFree = form.isFree;
-
-  if (changed(initial.capacity, form.capacity)) {
-    const next = parseCapacityText(form.capacity);
-    if (next !== null) patch.capacity = next;
-  }
-
-  if (CONTACT_KEYS.some((key) => changed(initial[key], form[key]))) {
-    patch.contact = contactFrom(form, readContact(wire.contact).contactName);
-  }
-
-  return patch;
-}
 
 export function toOrganizationPatch(
   wire: OrganizationWire,
@@ -2104,26 +2026,6 @@ export function planPhotoChanges(
  * succeed), so a save that failed half-way can simply be tried again from the
  * same form.
  */
-export async function saveEventEdits(
-  eventId: string,
-  wire: EventWire,
-  form: EventEditForm,
-  photos: { removed: readonly string[]; added: readonly string[] }
-): Promise<void> {
-  const patch = toEventPatch(wire, form);
-  if (Object.keys(patch).length > 0) await updateEvent(eventId, patch);
-
-  // "No limit" only travels on the capacity route: `UpdateEventRequest.Capacity`
-  // is an `int?` where null means "not sent". Null is uncapped, never zero.
-  if (form.capacity.trim() === '' && readCapacity(wire.capacity) !== null) {
-    await setEventCapacity(eventId, null);
-  }
-
-  const plan = planPhotoChanges(wire.media, photos.removed, photos.added);
-  for (const mediaId of plan.detach) await detachEventMedia(eventId, mediaId);
-  for (const { mediaId, role } of plan.attach) await attachEventMedia(eventId, mediaId, role);
-}
-
 export async function saveOrganizationEdits(
   organizationId: string,
   wire: OrganizationWire,
