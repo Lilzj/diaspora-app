@@ -7,9 +7,10 @@
  * "Tell me" that is the whole product of an automation.
  */
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
 import type { NotificationResponse } from '@/types/notification';
@@ -133,6 +134,41 @@ describe('the inbox', () => {
     expect(mockMarkRead).toHaveBeenCalledWith('n1');
     expect(mockRecordClick).toHaveBeenCalledWith({ id: 'n1' });
     expect(mockFollowRoute).toHaveBeenCalledWith('/community/diaspora-qa-walkthrough');
+  });
+
+  it('shows the rest of a long message without opening its page or marking it read', async () => {
+    const finger = userEvent.setup();
+    const body = 'Diaspora QA Walkthrough reached 10 members. '.repeat(8).trim();
+    inbox({ notifications: [notification({ body })] });
+    renderScreen();
+
+    await finger.press(screen.getByText('Show more'));
+
+    expect(screen.getByText(body).props.numberOfLines).toBeUndefined();
+    expect(mockMarkRead).not.toHaveBeenCalled();
+    expect(mockRecordClick).not.toHaveBeenCalled();
+    expect(mockFollowRoute).not.toHaveBeenCalled();
+
+    // The message itself is still the way to its page.
+    await finger.press(screen.getByText(body));
+
+    expect(mockMarkRead).toHaveBeenCalledWith('n1');
+    expect(mockFollowRoute).toHaveBeenCalledWith('/community/diaspora-qa-walkthrough');
+  });
+
+  it('deletes the one swiped away', () => {
+    inbox({ notifications: [notification(), notification({ id: 'n2', title: 'Someone replied' })] });
+    renderScreen();
+
+    // Nothing reaches "Delete" until a swipe uncovers it, and a swipe needs a row that has been
+    // measured, which no row here is. So the action is drawn by itself, as the swipe would show it.
+    const second = screen.UNSAFE_getAllByType(ReanimatedSwipeable)[1];
+    render(second.props.renderRightActions({ value: 1 }, { value: -80 }));
+    fireEvent.press(screen.getByText('Delete'));
+
+    expect(mockDelete).toHaveBeenCalledTimes(1);
+    expect(mockDelete).toHaveBeenCalledWith('n2');
+    expect(mockFollowRoute).not.toHaveBeenCalled();
   });
 
   it('does not mark an already-read one read again', () => {
