@@ -15,7 +15,8 @@
 //     refused.
 //
 // The time is a clock time, a length and a time zone, and the server works out each date's instants.
-// Nothing here converts one. A one-off event's form has to: see `lib/community/event-times.ts`.
+// A one-off event's come from `lib/community/event-times.ts`, the only place that works them out.
+// Nothing here converts one, which is what the one-off event's form is kept from doing.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { coordinatesOf } from '../platform/place-coordinates';
