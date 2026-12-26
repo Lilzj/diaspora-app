@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, ActivityIndicator, View } from 'react-native';
+import { Pressable, Text, ActivityIndicator, StyleSheet, View } from 'react-native';
 import { tv, type VariantProps } from 'tailwind-variants';
 import { fixedColours, useSchemeColours } from '@/design-system';
 import { Icon, type IconName } from './Icon';
@@ -116,6 +116,10 @@ interface ButtonProps
   /**
    * Let a label that is too long go on to another line, and the button grow with
    * it, instead of ending it in "…". For an answer that has to be read in full.
+   *
+   * While it loads, the spinner then takes the label's place and keeps its room.
+   * A row that wraps goes by this button's size, so it would otherwise rearrange
+   * itself at the press.
    */
   wrapLabel?: boolean;
 }
@@ -159,6 +163,7 @@ export function Button({
 }: ButtonProps) {
   const colours = useSchemeColours();
   const isDisabled = Boolean(disabled || isLoading);
+  const spins = Boolean(isLoading && !loadingLabel);
   const foreground = foregroundOf(colours, variant ?? 'primary', isDisabled);
   const iconNode = icon ? <Icon name={icon} size={size === 'sm' ? 'xs' : 'sm'} color={foreground} /> : null;
 
@@ -178,10 +183,10 @@ export function Button({
       ]}
       {...props}
     >
-      {isLoading && !loadingLabel ? (
+      {spins && !wrapLabel ? (
         <ActivityIndicator color={foreground} />
       ) : (
-        <View className="flex-row items-center justify-center" style={{ gap: 6 }}>
+        <View className="flex-row items-center justify-center" style={[{ gap: 6 }, spins && { opacity: 0 }]}>
           {iconPosition === 'leading' ? iconNode : null}
           <Text
             className={text({ variant, size, wrapLabel, disabled: isDisabled })}
@@ -193,6 +198,7 @@ export function Button({
           {iconPosition === 'trailing' ? iconNode : null}
         </View>
       )}
+      {spins && wrapLabel ? <ActivityIndicator color={foreground} style={StyleSheet.absoluteFill} /> : null}
     </Pressable>
   );
 }
