@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, Animated } from 'react-native';
+import { View, Text, TouchableOpacity, Animated, useWindowDimensions } from 'react-native';
+import { useRecyclingState } from '@shopify/flash-list';
 /**
  * `ReanimatedSwipeable`, not `Swipeable`.
  *
@@ -77,6 +78,34 @@ const categoryIcons: Record<string, IconName> = {
 };
 
 /**
+ * The lines of a message a row shows. The owner chose two (26 Dec 2026) over showing nearly every
+ * message whole: the list stays short, and "Show more" opens the rest. Until then nothing did.
+ */
+const LINES = 2;
+
+/** What stands beside the words in a row: the icon's disc, the unread dot and the gaps between them. */
+const BESIDE_THE_WORDS = 80;
+
+/** How wide a character of a message is on average, at the ordinary text size. */
+const CHARACTER_WIDTH = 6.3;
+
+/**
+ * Whether a row cuts this message, and so has a "Show more".
+ *
+ * Counted, because a phone does not say: of a text it has cut, it reports only the lines it shows.
+ * A message one line longer than the cut is shown whole, since the button is taller than that line.
+ * That spare line also covers a count that is a little off: measured in Android's font over every
+ * message the platform sends, 320 to 720 dp wide and with text up to 3 times, each button had more
+ * to show.
+ */
+function isLong(body: string, lineLength: number): boolean {
+  const lines = body
+    .split('\n')
+    .reduce((sum, paragraph) => sum + Math.max(1, Math.ceil(paragraph.length / lineLength)), 0);
+  return lines > LINES + 1;
+}
+
+/**
  * The right-hand action, as a component rather than inline JSX.
  *
  * `renderRightActions` is a render *callback*, run by the swipeable only when
@@ -134,6 +163,12 @@ export function NotificationItem({
   const swipeableRef = useRef<SwipeableMethods>(null);
   // The row spans the inbox; its content sits on the screen gutter.
   const gutter = useScreenGutter();
+  const { width, fontScale } = useWindowDimensions();
+  const lineLength = Math.floor((width - 2 * gutter - BESIDE_THE_WORDS) / (CHARACTER_WIDTH * fontScale));
+  const hasMore = isLong(body, lineLength);
+  // The message's, not the row's: the next notification the row is handed starts closed.
+  const [isOpen, setOpen] = useRecyclingState(false, [id]);
+  const when = relativeTime(createdAt);
 
   // ── A recycled row arrives closed ───────────────────────────────────────
   //
@@ -193,48 +228,73 @@ export function NotificationItem({
       {/* The line under each row is `subtle`, as ListRow's are. It was `faint`, which is
           `surface-muted`'s own value in both schemes, so unread rows had no line between
           them (12 Dec 2026). */}
-      <TouchableOpacity
-        onPress={onPress}
-        activeOpacity={0.7}
-        className={`flex-row py-4 border-b border-subtle items-start ${
-          !isRead ? 'bg-surface-muted' : 'bg-surface-card'
-        }`}
-        style={{ paddingHorizontal: gutter }}
-      >
-        {/* `subtle`, not `surface-muted`: an unread row is filled muted, so a muted
-            disc vanished on it and left a bare glyph (12 Dec 2026). `subtle` stands
-            off both row fills in both schemes, as EmptyState's disc does. */}
-        <View className="w-10 h-10 rounded-full bg-subtle items-center justify-center mr-3 mt-0.5">
-          {/* A toned icon follows the scheme; the check-mark glyph it replaces took
-              the default black and vanished on the dark disc (visual audit VI-092). */}
-          <Icon name={categoryIcons[category] ?? 'notifications-outline'} size="sm" tone="primary" />
-        </View>
-        
-        <View className="flex-1 mr-1">
-          <Text className={`text-sm ${!isRead ? 'font-bold text-content-primary' : 'font-semibold text-content-secondary'}`}>
-            {title}
-          </Text>
-          <Text className="text-xs text-content-muted mt-1 leading-relaxed" numberOfLines={2}>
-            {body}
-          </Text>
-          <Text className="text-[11px] text-content-muted mt-1.5 font-bold uppercase tracking-wider">
-            {relativeTime(createdAt)}
-          </Text>
-        </View>
+      <View className={`border-b border-subtle ${!isRead ? 'bg-surface-muted' : 'bg-surface-card'}`}>
+        {/* The label is the whole message, open or not, so a screen reader reads it all, and once. */}
+        <TouchableOpacity
+          onPress={onPress}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={`${isRead ? '' : 'Unread. '}${title}. ${body} ${when}`}
+          className={`flex-row items-start pt-4 ${hasMore ? '' : 'pb-4'}`}
+          style={{ paddingHorizontal: gutter }}
+        >
+          {/* `subtle`, not `surface-muted`: an unread row is filled muted, so a muted
+              disc vanished on it and left a bare glyph (12 Dec 2026). `subtle` stands
+              off both row fills in both schemes, as EmptyState's disc does. */}
+          <View className="w-10 h-10 rounded-full bg-subtle items-center justify-center mr-3 mt-0.5">
+            {/* A toned icon follows the scheme; the check-mark glyph it replaces took
+                the default black and vanished on the dark disc (visual audit VI-092). */}
+            <Icon name={categoryIcons[category] ?? 'notifications-outline'} size="sm" tone="primary" />
+          </View>
 
-        <View className="flex-row items-center ml-2 self-center h-full">
-          {/* Unread is the app's badge colour, as on the bell and the Messages tab. The dot
-              was amber, a warm mark on every unread row with the bell beside it (VI-067). */}
-          {!isRead && (
-            <View style={{ backgroundColor: tokens.color.navigation.badge }} className="w-2 h-2 rounded-full mr-2" />
-          )}
-          {onDelete && showSwipeHint && (
-            <Text className="text-content-muted text-xs font-bold mr-1" style={{ fontSize: 11 }}>
-              ⇠ Swipe
+          <View className="flex-1 mr-1">
+            <Text className={`text-sm ${!isRead ? 'font-bold text-content-primary' : 'font-semibold text-content-secondary'}`}>
+              {title}
             </Text>
-          )}
-        </View>
-      </TouchableOpacity>
+            <Text
+              className="text-xs text-content-muted mt-1 leading-relaxed"
+              numberOfLines={hasMore && !isOpen ? LINES : undefined}
+            >
+              {body}
+            </Text>
+            <Text className="text-[11px] text-content-muted mt-1.5 font-bold uppercase tracking-wider">
+              {when}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center ml-2 self-center h-full">
+            {/* Unread is the app's badge colour, as on the bell and the Messages tab. The dot
+                was amber, a warm mark on every unread row with the bell beside it (VI-067). */}
+            {!isRead && (
+              <View style={{ backgroundColor: tokens.color.navigation.badge }} className="w-2 h-2 rounded-full mr-2" />
+            )}
+            {onDelete && showSwipeHint && (
+              <Text className="text-content-muted text-xs font-bold mr-1" style={{ fontSize: 11 }}>
+                ⇠ Swipe
+              </Text>
+            )}
+          </View>
+        </TouchableOpacity>
+
+        {/* Beside the row's own press and not inside it, because VoiceOver takes a pressable for one
+            thing and never reaches a button in it. The whole strip answers, as high as a finger: a
+            press that just missed would open the notification's page. */}
+        {hasMore && (
+          <TouchableOpacity
+            onPress={() => setOpen((open) => !open)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: isOpen }}
+            className="min-h-11 justify-center pb-1"
+            style={{ paddingHorizontal: gutter }}
+          >
+            {/* Under the words: past the disc and its margin. */}
+            <Text className="ml-[52px] text-xs font-bold text-content-secondary">
+              {isOpen ? 'Show less' : 'Show more'}
+            </Text>
+          </TouchableOpacity>
+        )}
+      </View>
     </Animated.View>
   );
 

@@ -4,9 +4,10 @@
  * FlashList does not mount a new row for each item. It hands a row that has
  * scrolled away the item scrolling in, and whatever the row was holding goes
  * with it. These are the rows that held something: a photograph that failed, a
- * voice note playing, a notification swiped open. Each test re-renders one row
- * with a different item, which is what recycling does to it, and checks that
- * nothing of the first item reaches the second.
+ * voice note playing, a notification swiped open, or opened to the end of its
+ * message. Each test re-renders one row with a different item, which is what
+ * recycling does to it, and checks that nothing of the first item reaches the
+ * second.
  */
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -97,12 +98,12 @@ describe('a voice note', () => {
 });
 
 describe('a notification', () => {
-  const row = (id: string, title: string) => (
+  const row = (id: string, title: string, body = 'Body') => (
     <ThemeProvider>
       <NotificationItem
         id={id}
         title={title}
-        body="Body"
+        body={body}
         category="system"
         isRead
         createdAt="2026-11-27T10:00:00Z"
@@ -128,5 +129,23 @@ describe('a notification', () => {
 
     rerender(row('n1', 'First, edited'));
     expect(mockReset.mock.calls.length).toBe(before);
+  });
+
+  it('shows the start of the next message when the last one was opened to its end', () => {
+    const { rerender } = render(row('n1', 'First', 'first '.repeat(60)));
+    fireEvent.press(screen.getByText('Show more'));
+    expect(screen.getByText('Show less')).toBeTruthy();
+
+    rerender(row('n2', 'Second', 'second '.repeat(60)));
+    expect(screen.getByText('Show more')).toBeTruthy();
+    expect(screen.getByText(/^second /).props.numberOfLines).toBe(2);
+  });
+
+  it('keeps a message open when the same notification redraws', () => {
+    const { rerender } = render(row('n1', 'First', 'first '.repeat(60)));
+    fireEvent.press(screen.getByText('Show more'));
+
+    rerender(row('n1', 'First, edited', 'first '.repeat(60)));
+    expect(screen.getByText('Show less')).toBeTruthy();
   });
 });

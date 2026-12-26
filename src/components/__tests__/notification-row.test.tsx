@@ -15,13 +15,23 @@
  * nothing.
  */
 import React from 'react';
-import { View } from 'react-native';
-import { render, screen } from '@testing-library/react-native';
+import { useWindowDimensions, View } from 'react-native';
+import { fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ThemeProvider } from '@/design-system';
 import { darkTokens, lightTokens, schemeColours, type SchemeColourRole } from '@/design-system/tokens';
 import { NotificationItem } from '../NotificationItem';
+
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
+const mockWindow = (width: number, fontScale = 1) =>
+  jest.mocked(useWindowDimensions).mockReturnValue({ width, height: 800, scale: 2, fontScale });
+
+beforeEach(() => mockWindow(360));
 
 /**
  * The least the disc or the line may stand off a row. `subtle` on an unread dark
@@ -43,7 +53,7 @@ function contrast(a: string, b: string): number {
 }
 
 /** The scheme role a class prefix names on an element: `bg-surface-muted` with `bg` is `surface-muted`. */
-function role(node: Instance | null, prefix: 'bg' | 'border'): SchemeColourRole | undefined {
+function role(node: Instance | null, prefix: 'bg' | 'border' | 'text'): SchemeColourRole | undefined {
   return String(node?.props.className ?? '')
     .split(/\s+/)
     .map((cls) => new RegExp(`^${prefix}-(.+)$`).exec(cls)?.[1])
@@ -153,5 +163,154 @@ describe('an inbox row', () => {
       .UNSAFE_getAllByType(View)
       .find((v) => /\bw-2\b/.test(String(v.props.className)) && /\brounded-full\b/.test(String(v.props.className)));
     expect(dot).toBeUndefined();
+  });
+});
+
+/**
+ * A long message can be read to its end (26 Dec 2026).
+ *
+ * A row showed two lines of its message and nothing opened the rest, because a press on it opens
+ * another page. On a 360 dp phone that cut 84 of the 150 messages the platform sends, some of them
+ * right before what the member could do. The owner kept the two lines and added "Show more".
+ */
+describe('a long message', () => {
+  const LONG =
+    'A payout of 250.00 GBP was requested from your Diaspora wallet. If that was you, nothing more ' +
+    'is needed. If it was not, cancel it from Wallet now and change your password.';
+  /** Three lines on a 360 dp phone at the ordinary text size: one more than a cut message shows. */
+  const THREE_LINES = 'Your application has been sent. You will hear here as soon as the employer has read it and replied.';
+
+  const onPress = jest.fn();
+  beforeEach(() => onPress.mockClear());
+
+  const draw = (body: string, isRead = false) =>
+    render(
+      <ThemeProvider>
+        <NotificationItem
+          id="n-3"
+          title="250.00 GBP was requested from your wallet"
+          body={body}
+          category="Wallet"
+          isRead={isRead}
+          createdAt="2026-12-12T10:00:00Z"
+          onPress={onPress}
+        />
+      </ThemeProvider>
+    );
+  const linesShown = (body: string) => screen.getByText(body).props.numberOfLines;
+
+  it('shows two lines of it, with a button for the rest', () => {
+    draw(LONG);
+    expect(linesShown(LONG)).toBe(2);
+    expect(screen.getByRole('button', { name: 'Show more', expanded: false })).toBeTruthy();
+  });
+
+  it('shows all of it on "Show more", and two lines again on "Show less"', () => {
+    draw(LONG);
+    fireEvent.press(screen.getByText('Show more'));
+    expect(linesShown(LONG)).toBeUndefined();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Show less', expanded: true }));
+    expect(linesShown(LONG)).toBe(2);
+  });
+
+  it('takes no more room when it is as long as the platform allows', () => {
+    const longest = 'word '.repeat(400).trim();
+    draw(longest);
+    expect(linesShown(longest)).toBe(2);
+    expect(screen.getByText('Show more')).toBeTruthy();
+  });
+
+  it('counts its line breaks', () => {
+    const paragraphs = 'First.\n\nSecond.\n\nThird.';
+    draw(paragraphs);
+    expect(linesShown(paragraphs)).toBe(2);
+    expect(screen.getByText('Show more')).toBeTruthy();
+  });
+
+  it('is shown whole when the rest is one line, which is less than the button takes', () => {
+    draw(THREE_LINES);
+    expect(linesShown(THREE_LINES)).toBeUndefined();
+    expect(screen.queryByText('Show more')).toBeNull();
+  });
+
+  it('has its button once large text makes it long', () => {
+    mockWindow(360, 2);
+    draw(THREE_LINES);
+    expect(linesShown(THREE_LINES)).toBe(2);
+    expect(screen.getByText('Show more')).toBeTruthy();
+  });
+
+  it.each([
+    [320, 1],
+    [360, 1],
+    [412, 1],
+    [800, 1],
+    [360, 1.3],
+    [360, 2],
+    [320, 3],
+  ])('is never cut without a button (%d dp wide, text at %d)', (width, fontScale) => {
+    mockWindow(width, fontScale);
+    const cut = [5, 40, 80, 110, 140, 200, 300, 2000].filter((length) => {
+      const body = 'word '.repeat(length / 5).trim();
+      const { unmount } = draw(body);
+      const isCut = linesShown(body) !== undefined;
+      expect({ length, hasButton: screen.queryByText('Show more') !== null }).toEqual({ length, hasButton: isCut });
+      unmount();
+      return isCut;
+    });
+    // Both kinds were there to be checked.
+    expect(cut).toContain(2000);
+    expect(cut).not.toContain(5);
+  });
+
+  it('opens its page on a press on the row, open or not, and never on "Show more"', async () => {
+    // Not `fireEvent.press`: that climbs to the `onPress` this component was handed, and passes on a
+    // row whose own press is wired to nothing. This touches the views, as a finger does.
+    const finger = userEvent.setup();
+    draw(LONG);
+    await finger.press(screen.getByText('Show more'));
+    await finger.press(screen.getByText('Show less'));
+    expect(onPress).not.toHaveBeenCalled();
+
+    await finger.press(screen.getByText(LONG));
+    expect(onPress).toHaveBeenCalledTimes(1);
+
+    await finger.press(screen.getByText('Show more'));
+    await finger.press(screen.getByText(LONG));
+    expect(onPress).toHaveBeenCalledTimes(2);
+  });
+
+  it('is read out whole and once, open or not', () => {
+    const wholeMessage = new RegExp(`^Unread\\. 250\\.00 GBP was requested from your wallet\\. ${LONG.replace(/\./g, '\\.')} `);
+    draw(LONG);
+    for (const button of ['Show more', 'Show less']) {
+      const said = screen.getAllByLabelText(wholeMessage);
+      expect(said).toHaveLength(1);
+      expect(said[0]).toHaveProp('accessibilityRole', 'button');
+      // VoiceOver takes a pressable for one thing, and would never reach a button inside it.
+      expect(within(said[0]).queryByText(button)).toBeNull();
+      fireEvent.press(screen.getByText(button));
+    }
+  });
+
+  it('says "unread" only of an unread one', () => {
+    draw(LONG, true);
+    expect(screen.getByLabelText(/^250\.00 GBP was requested from your wallet\. /)).toBeTruthy();
+    expect(screen.queryByLabelText(/Unread/)).toBeNull();
+  });
+
+  it.each([
+    ['an unread', 'light', false],
+    ['an unread', 'dark', false],
+    ['a read', 'light', true],
+    ['a read', 'dark', true],
+  ] as const)('has a button that can be read on %s row in %s', (_label, scheme, isRead) => {
+    draw(LONG, isRead);
+    const words = screen.getByText('Show more') as unknown as Instance;
+    let row = words.parent;
+    while (row && !role(row, 'bg')) row = row.parent;
+    const colours = schemeColours[scheme] as Record<string, string>;
+    expect(contrast(colours[role(words, 'text')!], colours[role(row, 'bg')!])).toBeGreaterThanOrEqual(4.5);
   });
 });
