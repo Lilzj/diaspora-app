@@ -45,6 +45,7 @@ import { useApplyToJob } from '@/hooks/jobs-hiring';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { itemAnalyticsRoute } from '@/lib/analytics/item-pages';
+import { failureWords } from '@/lib/domain/back-on-offer';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import {
   JOB_TYPE_LABELS,
@@ -276,12 +277,11 @@ export default function JobDetailScreen() {
   const runManagement = async (work: () => Promise<void>, success: { title: string; message: string }) => {
     try {
       await work();
+      showAlert({ type: 'success', ...success });
     } catch (cause) {
-      // Nothing changed on the server, so nothing is said to have changed.
-      showAlert({ type: 'error', title: 'Nothing was changed', message: manage.errorMessage(cause) });
-      return;
+      // A refusal changed nothing. A request that nobody answered may have gone through.
+      showAlert({ type: 'error', ...failureWords(cause, { title: 'Nothing was changed', message: manage.errorMessage(cause) }) });
     }
-    showAlert({ type: 'success', ...success });
   };
 
   const confirmFillPlace = () => {

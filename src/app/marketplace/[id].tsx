@@ -7,7 +7,7 @@ import {
   describeSwapTopUp,
   isPurchasable,
 } from '@/lib/api/marketplace-wire';
-import { fetchMarketplaceListingDetail } from '@/lib/api/marketplace-listings-api';
+import { deleteMarketplaceListing, fetchMarketplaceListingDetail } from '@/lib/api/marketplace-listings-api';
 import { marketplaceMediaIds, type MarketplaceListing, type SellerRating } from '@/types/marketplace';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -57,7 +57,6 @@ import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { StatusPill } from '@/components/StatusPill';
-import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter } from '@/components/layout/gutter';
@@ -889,7 +888,7 @@ export default function ListingDetailScreen() {
         {canManage ? (
           <OwnerRemoveButton
             noun="listing"
-            onRemove={() => performWorkspaceAction('delete', 'Marketplace', listing.id)}
+            onRemove={() => deleteMarketplaceListing(listing.id)}
           />
         ) : (
           <TouchableOpacity

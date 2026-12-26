@@ -746,19 +746,6 @@ export async function updateEvent(
 }
 
 /**
- * Deletes an event.
- *
- * **Does not go through `write()`.** B12's delete answers `{ success: true }`
- * at the top level rather than inside the `{ data }` envelope every other route
- * uses, so unwrapping it yields `undefined` and a caller checking `.success`
- * silently reads a missing property as falsy — a deletion that succeeded
- * reported as a deletion that failed.
- *
- * The inconsistency is B12's and is not smoothed over silently: it is recorded
- * in the contract matrix as a documented divergence, and this wrapper is the
- * one place that knows about it.
- */
-/**
  * `DELETE /community-life/organizations/{id}` — the creator, an administrator
  * or staff. A soft delete on the server. Added for the owner's Remove control
  * (13 Oct 2026); nothing called it before.
@@ -767,13 +754,13 @@ export async function deleteOrganization(organizationId: string): Promise<void> 
   await apiClient.delete(`${ROOT}/organizations/${organizationId}`);
 }
 
-export function deleteEvent(eventId: string): Promise<{ success: boolean }> {
-  return apiClient
-    .delete<{ success?: boolean }>(`${ROOT}/events/${eventId}`)
-    .then((response) => ({ success: response.data?.success === true }))
-    .catch((cause) => {
-      throw toFinancialError(cause, 'mutating');
-    });
+/**
+ * `DELETE /community-life/events/{id}`, by whoever may change it. A soft delete on the server, refused while people are
+ * coming. It answers as every route does, with nothing in the envelope. This looked for `success: true` instead, which
+ * the server has never sent, so an organiser read that the event they had just removed could not be (24 Dec 2026).
+ */
+export async function deleteEvent(eventId: string): Promise<void> {
+  await write<null>('delete', `/events/${eventId}`);
 }
 
 /**

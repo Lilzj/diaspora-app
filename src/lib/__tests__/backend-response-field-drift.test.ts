@@ -658,7 +658,7 @@ describeAgainstContract('the client this sweeps', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Reads the checker could not type when this landed. See 'has not gained a read it cannot type'. */
-const OPAQUE_READS = 65;
+const OPAQUE_READS = 64;
 
 /** Request paths that could not be resolved when this landed. */
 const UNRESOLVED_PATHS = 20;

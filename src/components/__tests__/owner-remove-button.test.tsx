@@ -1,5 +1,6 @@
 // The owner's "Remove this listing" (13 Oct 2026): asks first, then removes,
-// says so and leaves; on failure it says nothing changed and stays.
+// says so and leaves. When the server refuses it says why, and when nobody
+// answers it says that; it stays either way (24 Dec 2026).
 
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -7,6 +8,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
+import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
+import { FinancialError } from '@/lib/transport/financial-errors';
 
 const mockInvalidate = jest.fn();
 function withClient(element: React.ReactElement) {
@@ -32,6 +35,7 @@ function pressInAlert(text: string) {
 }
 
 beforeEach(() => {
+  mockInvalidate.mockReset();
   mockShowAlert.mockReset();
   mockShowToast.mockReset();
   mockBackOr.mockReset();
@@ -65,18 +69,63 @@ describe('OwnerRemoveButton', () => {
     expect(mockInvalidate).toHaveBeenCalled();
   });
 
-  it('stays, and says nothing changed, when the server refuses', async () => {
-    const onRemove = jest.fn().mockRejectedValue(new Error('403'));
-    render(withClient(<OwnerRemoveButton noun="guide" onRemove={onRemove} />));
-
+  /** Presses it, and answers yes, on a page whose call to the server ends in `cause`. */
+  async function failWith(cause: unknown) {
+    render(withClient(<OwnerRemoveButton noun="guide" onRemove={() => Promise.reject(cause)} />));
     fireEvent.press(screen.getByText('Remove this guide'));
     pressInAlert('Remove');
+    // The question, and what became of it.
+    await waitFor(() => expect(mockShowAlert).toHaveBeenCalledTimes(2));
 
-    await waitFor(() =>
-      expect(mockShowAlert).toHaveBeenLastCalledWith(
-        expect.objectContaining({ title: 'Could not remove this guide' }),
-      ),
-    );
+    // It is still there, so nothing says or does otherwise.
+    expect(mockShowToast).not.toHaveBeenCalled();
+    expect(mockInvalidate).not.toHaveBeenCalled();
     expect(mockBackOr).not.toHaveBeenCalled();
+    return mockShowAlert.mock.calls[1]?.[0] as { title: string; message: string };
+  }
+
+  const WHY = 'People are still coming to that event. Cancel it instead, so they are told.';
+  const passedOn = (httpStatus: number | undefined, message: string) =>
+    new FinancialError({
+      kind: httpStatus ? 'conflict' : 'network',
+      httpStatus,
+      message,
+      isRetryable: false,
+      isTerminal: false,
+      isIndeterminate: !httpStatus,
+    });
+
+  // Two kinds of error reach it: the API client's own, and what Community Life makes of one.
+  it.each([
+    ['the API client', { response: { status: 409, data: { detail: WHY } } }],
+    ['Community Life', passedOn(409, WHY)],
+  ])('stays, and gives the reason, when the server refuses: %s', async (_from, cause) => {
+    expect(await failWith(cause)).toMatchObject({ title: 'Could not remove this guide', message: WHY });
+  });
+
+  it('says that nothing was changed when the server refuses without a reason', async () => {
+    expect(await failWith({ response: { status: 403, data: '' } })).toMatchObject({
+      title: 'Could not remove this guide',
+      message: 'Nothing was changed. Please try again in a moment.',
+    });
+  });
+
+  it.each([
+    ['nobody answers', new Error('Network Error')],
+    ['nobody answers Community Life', passedOn(undefined, 'No connection.')],
+    ['the server breaks off', { response: { status: 503, data: { detail: 'Service unavailable' } } }],
+  ])('stays, and says that it may have gone through, when %s', async (_when, cause) => {
+    expect(await failWith(cause)).toMatchObject({
+      title: 'We could not reach Diaspora',
+      message: 'It may not have gone through. Try again in a moment.',
+    });
+  });
+
+  it('takes no call that answers "refused" instead of throwing', () => {
+    const answers = () => performWorkspaceAction('delete', 'Guide', '01a13a4e-b829-79a1-9800-8fe91eed58d1');
+
+    // The type check is the test: this line fails it as soon as the button takes such a call again.
+    // @ts-expect-error
+    expect(<OwnerRemoveButton noun="guide" onRemove={answers} />).toBeTruthy();
   });
 });

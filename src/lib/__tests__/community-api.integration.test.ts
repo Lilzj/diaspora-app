@@ -1107,8 +1107,8 @@ describe('B12 event and organization writes (certified)', () => {
       venue: { addressLine1: '1 Road' },
     });
 
-    const result = await b12.deleteEvent(created.id);
-    expect(result.success).toBe(true);
+    await b12.deleteEvent(created.id);
+    await expect(b12.fetchEvent(created.id)).rejects.toBeInstanceOf(FinancialError);
   });
 
   it('creates an organization through the real route', async () => {

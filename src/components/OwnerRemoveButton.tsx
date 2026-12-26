@@ -7,6 +7,11 @@
 //
 // Asks before acting, says what happened, and goes back — the item is gone, so
 // the screen showing it has nothing left to show.
+//
+// It goes back only when the server has removed it. Three pages handed over a
+// call that answers "refused" instead of throwing, so their owner read "Removed"
+// of an item that everybody could still see (24 Dec 2026). `onRemove` answers
+// nothing now, and the type check refuses a call whose answer would be missed.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
@@ -14,17 +19,25 @@ import { ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { useNotification } from '@/providers/notification-provider';
+import { statusOf } from '@/lib/analytics/owner-holdings';
+import { problemDetail } from '@/lib/api/marketplace-listings-api';
+import { NO_ANSWER, gotNoAnswer } from '@/lib/domain/back-on-offer';
 import { backOr } from '@/lib/platform/navigation';
+import { FinancialError } from '@/lib/transport/financial-errors';
 import { statusColours } from '@/design-system/tokens';
 
 interface OwnerRemoveButtonProps {
   /** What the member calls it: "listing", "event", "update", "guide". */
   noun: string;
-  /** The server call. Throws on failure. */
-  onRemove: () => Promise<unknown>;
+  /** The server call. Throws unless the server has removed it. */
+  onRemove: () => Promise<void>;
   /** Where to go afterwards when there is no screen to go back to. */
   fallback?: string;
 }
+
+/** The server's reason for a no, or null when it gave none. Community Life's calls carry it as their message. */
+const reasonOf = (cause: unknown): string | null =>
+  cause instanceof FinancialError ? cause.message : problemDetail(cause);
 
 export function OwnerRemoveButton({ noun, onRemove, fallback = '/(tabs)' }: OwnerRemoveButtonProps) {
   const { showAlert, showToast } = useNotification();
@@ -41,12 +54,15 @@ export function OwnerRemoveButton({ noun, onRemove, fallback = '/(tabs)' }: Owne
       void queryClient.invalidateQueries();
       showToast({ type: 'success', title: 'Removed', message: `Your ${noun} has been removed from Diaspora.` });
       backOr(fallback);
-    } catch {
-      showAlert({
-        type: 'error',
-        title: `Could not remove this ${noun}`,
-        message: 'Nothing was changed. Please try again in a moment.',
-      });
+    } catch (cause) {
+      // `NO_ANSWER` says to pull down, which not every one of these pages can do.
+      const words = gotNoAnswer(statusOf(cause) ?? 0)
+        ? { title: NO_ANSWER.title, message: 'It may not have gone through. Try again in a moment.' }
+        : {
+            title: `Could not remove this ${noun}`,
+            message: reasonOf(cause) ?? 'Nothing was changed. Please try again in a moment.',
+          };
+      showAlert({ type: 'error', ...words });
     } finally {
       setIsRemoving(false);
     }
