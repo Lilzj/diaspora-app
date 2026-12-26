@@ -225,7 +225,8 @@ export interface NotificationSubscription {
   categoryKey: string;
   displayName: string;
   /**
-   * Whether the platform may send email for this category at all.
+   * Whether the platform may send email for this category at all, once the
+   * general email switch is on.
    *
    * **A mandatory category always reports `true`, whatever is stored against
    * it.** The platform will send it, and reporting false beside a switch that
@@ -234,10 +235,10 @@ export interface NotificationSubscription {
    */
   emailEnabled: boolean;
   isMandatory: boolean;
-  /** When they asked to stop. Null while email is on. */
+  /** When they asked to stop. Null while they have not, also for a category they switched off as a whole. */
   unsubscribedAt: string | null;
   /**
-   * How they asked. Null while email is on.
+   * How they asked. Null with `unsubscribedAt`.
    *
    * The three values oblige the platform differently, which is why one boolean
    * is not enough. `app` is reversible where the member found it. `emailLink`

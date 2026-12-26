@@ -24,6 +24,7 @@ export interface CategoryPreference {
   enabled: boolean;
   inApp: boolean;
   push: boolean;
+  /** Whether this kind is emailed once the general switch is on: not if it is off, or unsubscribed from. */
   email: boolean;
   /** Collect rather than send. Applies to Normal and Low messages only. */
   useDigest: boolean;
