@@ -17,7 +17,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { render, screen, within } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { ThemeProvider } from '@/design-system';
 import {
@@ -35,6 +36,7 @@ import {
 } from '@/components/automation';
 import { AUTOMATION_GAPS } from '@/config/automation-gaps';
 import { TRIGGER_CATALOG } from '@/lib/automation/triggers';
+import { NotificationProvider } from '@/providers/notification-provider';
 import {
   AUTOMATION_RUN_PRESENTATION,
   AUTOMATION_STATUS_PRESENTATION,
@@ -303,6 +305,33 @@ describe('§55 · §62 · the dependency list distinguishes its three states in 
     expect(screen.queryByText(/→/)).toBeNull();
     // A gap gets no button, because there is nothing the member can do. §77.
     expect(screen.queryByRole('button', { name: /Tell the community/ })).toBeNull();
+  });
+
+  // iOS does not look inside an element that is one itself. The row was one, with its button in it.
+  it.each<[string, Partial<AutomationDependency>]>([
+    ['opens a page', { actionRoute: '/settings/integrations/calendar' }],
+    ['opens the phone’s settings', { actionKey: 'phone.locationSwitch' }],
+    ['acts in place', { actionKey: 'presence.switchOn' }],
+  ])('reads the words as one, and leaves a button that %s outside them', (_what, action) => {
+    const row = { ...dependencies[1], actionRoute: null, actionLabel: 'Do it', ...action };
+    renderWithTheme(
+      <QueryClientProvider client={new QueryClient()}>
+        <NotificationProvider>
+          <DependencyList dependencies={[row]} onNavigate={() => {}} />
+        </NotificationProvider>
+      </QueryClientProvider>
+    );
+
+    const words = screen.getByLabelText(`Needs your attention. Calendar. ${row.detail}`);
+    expect(words).toHaveProp('accessible', true);
+    expect(within(words).getByText('Calendar')).toBeTruthy();
+    expect(within(words).getByText(row.detail)).toBeTruthy();
+
+    const around: unknown[] = [];
+    for (let at = screen.getByRole('button', { name: 'Do it' }).parent; at; at = at.parent) {
+      if (typeof at.type === 'string') around.push(at.props.accessible);
+    }
+    expect(around).not.toContain(true);
   });
 
   it('keeps a gap id off the screen', () => {

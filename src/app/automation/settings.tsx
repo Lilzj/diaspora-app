@@ -40,12 +40,23 @@ import {
   useAutomationSupport,
   usePersonalScope,
 } from '@/hooks/automation';
-import { usePresence } from '@/hooks/presence';
+import { useArrivalPresence } from '@/hooks/presence';
+import type { ArrivalPresence } from '@/lib/automation/arrival-presence';
 import { isGapPreviewBuild } from '@/config/gap-preview';
 import { areAutomationGapsEnabled } from '@/config/automation-gaps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { Card } from '@/components/Card';
+
+/** "Location while the app is open" in a few words. What to do about it is on the automation's own page. */
+const LOCATION_NOW: Record<ArrivalPresence, string> = {
+  noticed: 'On',
+  off: 'Off',
+  notAllowed: 'Not allowed by your phone',
+  approximate: 'Only approximate, which is usually too rough',
+  switchedOff: 'Switched off on your phone',
+  unknown: 'Could not be checked',
+};
 
 export default function AutomationSettingsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -53,7 +64,7 @@ export default function AutomationSettingsScreen() {
   const gutter = useScreenGutter();
 
   const { tokens } = useTheme();
-  const { presence } = usePresence();
+  const arrivals = useArrivalPresence();
   const scope = usePersonalScope();
   const { access } = useAutomationAccess(scope);
   const { support, isLoading } = useAutomationSupport();
@@ -153,7 +164,7 @@ export default function AutomationSettingsScreen() {
                 3 Nov 2026, item 5, which removed its settings screen). */}
             <Card accessible className="mb-6">
               <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
-                Location while the app is open: {presence ? (presence.enabled ? 'On' : 'Off') : '…'}
+                Location while the app is open: {arrivals ? LOCATION_NOW[arrivals] : '…'}
               </Text>
               <Text
                 style={{ color: tokens.color.text.secondary }}

@@ -22,6 +22,18 @@ export const ARRIVAL_TRIGGER_KEY = 'location.enteredArea';
 export const ARRIVAL_PRIVACY_NOTE =
   'Saving this asks to use your location while Diaspora is open. It is rounded to an area, no history is kept, and it switches off when you delete your last arrival automation.';
 
+/** What the phone lets Diaspora have. `switchedOff` is location for the whole phone. */
+export type PhoneLocation = 'precise' | 'approximate' | 'notAllowed' | 'switchedOff';
+
+/**
+ * Whether an arrival is noticed while the app is open. `noticed` takes two answers, the setting on
+ * the server and the phone's own, because either one stops it. Anything else names what is in the
+ * way, and `unknown` is an answer that could not be had. Every page that speaks of it asks
+ * `useArrivalPresence`: three of them read the setting alone, and said "On" to a member whose phone
+ * had taken the permission back (25 Dec 2026).
+ */
+export type ArrivalPresence = 'noticed' | 'off' | 'unknown' | Exclude<PhoneLocation, 'precise'>;
+
 /** Whether this list still has an automation that watches for an arrival. */
 export function watchesArrivals(
   automations: readonly { trigger?: { key?: string | null } | null }[],

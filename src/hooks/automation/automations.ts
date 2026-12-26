@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as automationApi from '@/lib/automation/certified-client';
 import { useConnectivityStore } from '@/lib/platform/connectivity';
-import { presencePorts, usePresence } from '@/hooks/presence';
+import { presencePorts, useArrivalPresence } from '@/hooks/presence';
 import { releasePresenceIfUnused } from '@/lib/automation/arrival-presence';
 import { acquireIdempotencyKey, releaseIdempotencyKey } from '@/lib/domain/idempotency';
 import { automationKeys, scopeTokenFor } from '@/lib/automation/query-keys';
@@ -297,10 +297,8 @@ export function useDependencyContext(scope: AutomationScope): DependencyContext 
   // telling a member that a working action "cannot be done automatically yet".
   const { lookup: servedSupport } = useAutomationCatalog();
 
-  // "Location while the app is open", for `location.enteredArea`. Undefined
-  // until the server answers.
-  const { presence } = usePresence();
-  const presenceEnabled = presence ? presence.enabled : undefined;
+  // "Location while the app is open", for `location.enteredArea`.
+  const arrivals = useArrivalPresence();
 
   return useMemo(
     () => ({
@@ -316,10 +314,10 @@ export function useDependencyContext(scope: AutomationScope): DependencyContext 
       now: new Date(),
       servedSupport,
       hasScheduler: support?.hasScheduler ?? false,
-      presenceEnabled,
+      arrivals,
       settingsRead: support?.hasNotificationPreferences ?? false,
     }),
-    [access, support, isOffline, servedSupport, presenceEnabled]
+    [access, support, isOffline, servedSupport, arrivals]
   );
 }
 

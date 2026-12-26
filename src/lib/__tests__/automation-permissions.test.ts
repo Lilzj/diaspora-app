@@ -342,7 +342,7 @@ describe('§15 · location authority is separately granted, and not held', () =>
     }
   });
 
-  it('an area trigger names the presence setting, and how to turn it on, when it is off', () => {
+  it('an area trigger names the presence setting, and says that saving asks for it, when it is off', () => {
     const draft: AutomationDraft = {
       id: null,
       name: 'Near me',
@@ -367,28 +367,21 @@ describe('§15 · location authority is separately granted, and not held', () =>
       now: new Date('2026-08-05T10:00:00.000Z'),
     };
 
-    // Until 21 Oct 2026 this was "Background location", a `gap` with no action:
-    // there was nothing the member could grant. There is now — the opt-in,
-    // foreground-only presence setting — so it is `missing` with the way to it.
-    const off = checkDependencies(draft, { ...context, presenceEnabled: false });
+    // Until 21 Oct 2026 this was "Background location", a `gap`: there was nothing
+    // the member could grant. There is now, the opt-in, foreground-only presence
+    // setting, and saving asks for it. So a draft leaves nothing to do before that.
+    const off = checkDependencies(draft, { ...context, arrivals: 'off' });
     expect(off.find((entry) => entry.label === 'Background location')).toBeUndefined();
     const presence = off.find((entry) => entry.label === 'Location while the app is open');
-    expect(presence).toBeDefined();
-    expect(presence!.state).toBe('missing');
-    // Switched on in place since 4 Nov 2026: the setting has no screen.
-    expect(presence!.actionRoute).toBeNull();
-    expect(presence!.actionKey).toBe('presence.switchOn');
-    // The rule still saves: it is ready the moment the setting is on.
-    expect(presence!.blocksActivation).toBe(false);
+    expect(presence).toMatchObject({ state: 'met', actionLabel: null, actionRoute: null, blocksActivation: false });
+    expect(presence!.detail).toMatch(/^Saving this asks to use your location/);
 
-    const on = checkDependencies(draft, { ...context, presenceEnabled: true });
-    expect(on.find((entry) => entry.label === 'Location while the app is open')!.state).toBe('met');
+    const on = checkDependencies(draft, { ...context, arrivals: 'noticed' });
+    expect(on.find((entry) => entry.label === 'Location while the app is open')!.detail).toMatch(/^On\./);
 
-    // Not known yet is not "off" — still prompted, but never claimed off.
-    const unknown = checkDependencies(draft, context);
-    const pending = unknown.find((entry) => entry.label === 'Location while the app is open')!;
-    expect(pending.state).toBe('missing');
-    expect(pending.detail).not.toMatch(/it is off/);
+    // Not known yet is neither on nor off, so nothing is said of it.
+    const notYet = checkDependencies(draft, { ...context, arrivals: null });
+    expect(notYet.find((entry) => entry.label === 'Location while the app is open')).toBeUndefined();
   });
 });
 

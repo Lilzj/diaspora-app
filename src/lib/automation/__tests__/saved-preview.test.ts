@@ -175,10 +175,11 @@ describe('one that is off', () => {
 
   it('says what a member’s own needs of their phone', () => {
     const arrival = automation('user', 'PAUSED', { trigger: { key: 'location.enteredArea', parameters: {} } });
-    const location = card(arrival, NOT_ANSWERED, { presenceEnabled: false });
+    const location = card(arrival, NOT_ANSWERED, { arrivals: 'off' });
     expect(location.dependencies).toContainEqual(
       expect.objectContaining({ label: PRESENCE, state: 'missing', actionKey: 'presence.switchOn' })
     );
+    expect(labels(card(arrival, NOT_ANSWERED, { arrivals: null }))).not.toContain(PRESENCE);
 
     const actions = [{ id: 'a1', key: 'notify.push', parameters: {} }];
     const push = card(automation('user', 'PAUSED', { actions }), NOT_ANSWERED, { settingsRead: true });
@@ -197,7 +198,7 @@ describe('a finished one', () => {
   it('asks nothing of the member’s phone', () => {
     const arrival = automation('user', 'EXPIRED', { trigger: { key: 'location.enteredArea', parameters: {} } });
 
-    expect(card(arrival, NOT_ANSWERED, { presenceEnabled: false }).dependencies).toEqual([]);
+    expect(card(arrival, NOT_ANSWERED, { arrivals: 'off' }).dependencies).toEqual([]);
   });
 });
 
