@@ -11,6 +11,7 @@ import MockAdapter from 'axios-mock-adapter';
 import React from 'react';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { dateWords } from '@/lib/domain/date-words';
 import { apiClient } from '@/lib/transport/apiClient';
 import { useCommunityContextStore } from '@/store/community-context';
 import { defaultScheduleDate } from '@/utils/calendar-date';
@@ -122,7 +123,7 @@ async function fillIn({ repeats = false } = {}) {
 /** The 15th of the month after the one the form starts on. */
 function chooseAnotherDay(): string {
   const [year, month] = defaultScheduleDate().split('-').map(Number);
-  fireEvent.press(screen.getByText(defaultScheduleDate()));
+  fireEvent.press(screen.getByText(dateWords(defaultScheduleDate())));
   press('Next month');
   fireEvent.press(screen.getByText('15'));
   return month === 12 ? `${year + 1}-01-15` : `${year}-${String(month + 1).padStart(2, '0')}-15`;

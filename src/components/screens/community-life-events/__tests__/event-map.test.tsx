@@ -10,6 +10,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '@/design-system';
+import { TIME_ZONES, setPhoneTimeZone } from '@/lib/__tests__/support/time-zones';
 import { boundsContain, viewportToBounds } from '@/lib/maps/geo';
 import type { Event } from '@/types/community-life';
 import type { MapMarker } from '@/types/maps';
@@ -88,6 +89,15 @@ describe('the events map’s pins', () => {
     const [one] = eventMarkers(PLACED);
     expect(placeOf(eventsViewport([one])!.center)).toEqual(placeOf(one.coordinate));
     expect(eventsViewport([])).toBeNull();
+  });
+
+  // Read as midnight UTC, the day was the one before on every phone west of Greenwich (24 Dec 2026).
+  it.each(TIME_ZONES)('name the day of their event on a phone in %s', (zone) => {
+    setPhoneTimeZone(zone);
+    const [pin] = eventMarkers([{ ...PLACED[0], date: '2025-01-01' }]);
+    expect(pin.badge).toBe('1 Jan 2025');
+    expect(pin.subtitle).toBe('1 Jan 2025 · Caudan');
+    expect(pin.accessibilityLabel).toContain('on 1 Jan 2025');
   });
 });
 

@@ -123,6 +123,18 @@ describe('photos', () => {
   });
 });
 
+describe('date fields', () => {
+  /** Each `<DatePickerInput …/>` in a file, whole. */
+  const fields = (text: string) => text.match(/<DatePickerInput\s[\s\S]*?\/>/g) ?? [];
+
+  it('are all named, for a screen reader and at the head of the calendar', () => {
+    // Three had `label=""` under a heading of the page's own: a screen reader said the day and not of what, and the
+    // calendar opened without its heading and the close button beside it. `hideLabel` is for such a page.
+    expect(FILES.flatMap((file) => fields(file.text)).length).toBeGreaterThan(10);
+    expect(caught((text) => fields(text).some((field) => !/\blabel=(?:"[^"]|\{)/.test(field)))).toEqual([]);
+  });
+});
+
 describe('step wizards', () => {
   const WIZARDS = [
     'app/post.tsx',
