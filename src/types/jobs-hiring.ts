@@ -988,6 +988,8 @@ export interface JobCardResponse {
   isSaved?: boolean | null;
   /** The viewer belongs to the employer (since 16 Oct 2026). Null when anonymous. */
   canManage?: boolean | null;
+  /** Our team has hidden it. Said only to those who manage it, and by servers since 24 Dec 2026. */
+  isHeldByStaff?: boolean;
   /** Why this was recommended, on a recommendations surface. Null elsewhere. */
   recommendationReason?: string | null;
 }
@@ -1171,6 +1173,13 @@ export interface JobResponse {
   closingAt?: string | null;
   /** Why the employer closed it. Applicants are owed an explanation. */
   closureReason?: string | null;
+  /**
+   * When its last place was taken, also after the job was removed. For the employer's team and staff, and sent by
+   * servers since 24 Dec 2026.
+   */
+  filledAt?: string | null;
+  /** Our team has hidden it, so it cannot be published. Sent by servers since 24 Dec 2026. */
+  isHeldByStaff?: boolean;
   media: JobMediaReferenceResponse[];
   providers: JobProviderReferenceResponse[];
   guides: JobGuideReferenceResponse[];

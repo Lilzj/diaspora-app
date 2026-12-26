@@ -73,6 +73,7 @@ import {
 } from '@/lib/api/job-detail-api';
 import { fetchJobCategories } from '@/lib/api/job-postings-api';
 import { jobsHiringErrorMessage } from '@/lib/api/jobs-hiring-api';
+import { closingWords, removalWords } from '@/lib/domain/job-offer';
 import { useNotification } from '@/providers/notification-provider';
 import { useSavedStore } from '@/store/saved';
 import type { JobDetailLineResponse, JobResponse } from '@/types/jobs-hiring';
@@ -331,8 +332,7 @@ export default function JobDetailScreen() {
     showAlert({
       type: 'question',
       title: 'Close this job?',
-      message:
-        'It stops taking applications and leaves search. Anyone who opens it will see it is closed. You can put it back on offer from this page, unless someone was hired.',
+      message: closingWords(job),
       buttons,
     });
   };
@@ -341,7 +341,7 @@ export default function JobDetailScreen() {
     showAlert({
       type: 'warning',
       title: 'Remove this job from Diaspora?',
-      message: `It comes off every public part of Diaspora. Your team can still open this page${job.status === 'Filled' ? '' : ' and put it back on offer'}.`,
+      message: removalWords(job),
       buttons: [
         { text: 'Keep it', style: 'cancel' },
         {
@@ -511,7 +511,7 @@ export default function JobDetailScreen() {
           </Card>
         ) : null}
 
-        {onTeam && PROMOTABLE.has(job.status) ? (
+        {onTeam && PROMOTABLE.has(job.status) && !job.isHeldByStaff ? (
           <View className="mt-3"><PromoteEntry target="job" subjectId={job.jobId} title={job.title} isOwner /></View>
         ) : null}
 

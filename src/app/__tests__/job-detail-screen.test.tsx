@@ -58,7 +58,11 @@ jest.mock('@/lib/analytics/content-events', () => ({ trackContentViewed: jest.fn
 jest.mock('@/store/saved', () => ({
   useSavedStore: () => ({ save: jest.fn(), unsave: jest.fn(), isSaved: () => false }),
 }));
-jest.mock('@/components/monetization', () => ({ PromoteEntry: () => null }));
+jest.mock('@/components/monetization', () => {
+  const { createElement } = jest.requireActual('react');
+  const { Text } = jest.requireActual('react-native');
+  return { PromoteEntry: () => createElement(Text, null, 'Boost this job') };
+});
 jest.mock('@/components/ReportModal', () => ({ ReportModal: () => null }));
 jest.mock('@/hooks/usePullToRefresh', () => ({ useRefreshControl: () => undefined }));
 jest.mock('@/components/layout/bottom-inset', () => ({ useBottomInset: () => 0 }));
@@ -324,6 +328,21 @@ describe('the employer’s team reading their own job', () => {
     expect(screen.getByText('Remove from Diaspora')).toBeTruthy();
   });
 
+  it('says that a job is hidden, and offers neither to publish nor to boost what nobody can find', () => {
+    givenJob(walkthroughJob({ canManage: true }));
+    const { unmount } = renderPage();
+    expect(screen.getByText('Boost this job')).toBeTruthy();
+    unmount();
+
+    givenJob(walkthroughJob({ canManage: true, canApply: false, isHeldByStaff: true }));
+    renderPage();
+
+    expect(screen.getAllByText('Hidden by Diaspora').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Boost this job')).toBeNull();
+    expect(screen.queryByText('Put back on offer')).toBeNull();
+    expect(screen.getByText('See applicants')).toBeTruthy();
+  });
+
   // 6 Nov 2026: Zoe, on her own job, was told how quickly "this employer"
   // replies and offered to save it.
   it('shows the team neither a seeker’s look at its own employer nor a way to save its own job', () => {
@@ -475,6 +494,18 @@ describe('putting a job on offer from its page', () => {
 
     givenJob(closed({ status: 'Filled' }));
     renderPage();
+    fireEvent.press(screen.getByText('Remove from Diaspora'));
+    expect(lastAlert().message).toMatch(/Your team can still open this page\.$/);
+  });
+
+  it('promises no way back for one that our team has hidden', () => {
+    givenJob(walkthroughJob({ canManage: true, canApply: false, isHeldByStaff: true }));
+    renderPage();
+
+    fireEvent.press(screen.getByText('Close to applications'));
+    expect(lastAlert().message).toBe(
+      'Our team has hidden this job, so nobody can apply now. If you close it, it stays closed when it is shown again.'
+    );
     fireEvent.press(screen.getByText('Remove from Diaspora'));
     expect(lastAlert().message).toMatch(/Your team can still open this page\.$/);
   });

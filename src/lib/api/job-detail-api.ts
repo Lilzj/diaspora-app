@@ -678,11 +678,29 @@ export interface JobStanding {
 export function jobStanding(
   job: Pick<
     JobResponse,
-    'status' | 'canApply' | 'canManage' | 'isOnEmployerTeam' | 'closingAt' | 'remainingVacancies' | 'closureReason'
+    | 'status'
+    | 'canApply'
+    | 'canManage'
+    | 'isOnEmployerTeam'
+    | 'closingAt'
+    | 'remainingVacancies'
+    | 'closureReason'
+    | 'filledAt'
+    | 'isHeldByStaff'
   >,
   now: Date = new Date()
 ): JobStanding {
   const reason = job.closureReason?.trim() || null;
+
+  if (job.isHeldByStaff) {
+    return {
+      label: 'Hidden by Diaspora',
+      tone: 'private',
+      explanation: isOnEmployerTeam(job)
+        ? 'Only your team can open this page, and nobody can apply for now.'
+        : 'Only its employer and our staff can open this page.',
+    };
+  }
 
   switch (job.status) {
     case 'Draft':
@@ -695,9 +713,13 @@ export function jobStanding(
       return {
         label: 'Removed',
         tone: 'private',
-        explanation: isOnEmployerTeam(job)
-          ? 'This job has been removed from Diaspora. Only your team can open this page.'
-          : 'This job has been removed from Diaspora.',
+        explanation: [
+          'This job has been removed from Diaspora.',
+          isOnEmployerTeam(job) && 'Only your team can open this page.',
+          isOnEmployerTeam(job) && job.filledAt && 'Someone was hired for it, so it cannot be put back on offer.',
+        ]
+          .filter(Boolean)
+          .join(' '),
       };
     case 'Filled':
       return { label: 'Position filled', tone: 'closed', explanation: reason ?? 'Someone has been hired for this job.' };
@@ -817,36 +839,36 @@ export interface OwnerActions {
  *
  * Since 24 Dec 2026 a job that ran out, was closed or was removed can be put
  * back on offer, as can one past its closing date that the server has not closed
- * yet. A filled one cannot, nor one with no place left: another opening is
- * another job.
+ * yet. A filled one cannot, also once it was removed, nor one with no place
+ * left: another opening is another job. One our team has hidden waits for them.
  */
 export function ownerActionsFor(
-  job: Pick<JobResponse, 'status' | 'canManage' | 'closingAt' | 'remainingVacancies'>,
+  job: Pick<JobResponse, 'status' | 'canManage' | 'closingAt' | 'remainingVacancies' | 'filledAt' | 'isHeldByStaff'>,
   now: Date = new Date()
 ): OwnerActions {
   if (!job.canManage) return { canPublish: false, closeOutcomes: [], canArchive: false };
 
-  const hasPlaces = job.remainingVacancies > 0;
+  const mayBeOffered = job.remainingVacancies > 0 && !job.filledAt && !job.isHeldByStaff;
 
   switch (job.status) {
     case 'Draft':
     case 'Expired':
-      return { canPublish: hasPlaces, closeOutcomes: [], canArchive: true };
+      return { canPublish: mayBeOffered, closeOutcomes: [], canArchive: true };
     case 'Published':
-      return { canPublish: hasPlaces, closeOutcomes: ['withdrawn'], canArchive: true };
+      return { canPublish: mayBeOffered, closeOutcomes: ['withdrawn'], canArchive: true };
     case 'Open':
     case 'ReceivingApplications':
     case 'Interviewing':
     case 'OfferMade':
       return {
-        canPublish: hasPlaces && hasClosingDatePassed(job.closingAt, now),
+        canPublish: mayBeOffered && hasClosingDatePassed(job.closingAt, now),
         closeOutcomes: ['filled', 'withdrawn'],
         canArchive: true,
       };
     case 'Filled':
       return { canPublish: false, closeOutcomes: [], canArchive: true };
     case 'Archived':
-      return { canPublish: hasPlaces, closeOutcomes: [], canArchive: false };
+      return { canPublish: mayBeOffered, closeOutcomes: [], canArchive: false };
     default:
       return { canPublish: false, closeOutcomes: [], canArchive: false };
   }

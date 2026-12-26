@@ -434,6 +434,29 @@ describe('what the owner may do', () => {
     expect(actionsAt('Archived')).toEqual({ canPublish: true, closeOutcomes: [], canArchive: false });
   });
 
+  it('says to the team and to staff that our team has hidden it', () => {
+    const hidden = walkthroughJob({ canManage: true, isOnEmployerTeam: true, isHeldByStaff: true });
+
+    expect(jobStanding(hidden)).toEqual({
+      label: 'Hidden by Diaspora',
+      tone: 'private',
+      explanation: 'Only your team can open this page, and nobody can apply for now.',
+    });
+    expect(jobStanding({ ...hidden, isOnEmployerTeam: false }).explanation).toBe(
+      'Only its employer and our staff can open this page.'
+    );
+  });
+
+  it('tells the team why a removed job stays off when somebody was hired for it', () => {
+    const removed = walkthroughJob({ canManage: true, isOnEmployerTeam: true, status: 'Archived', canApply: false });
+    const words = 'This job has been removed from Diaspora. Only your team can open this page.';
+
+    expect(jobStanding(removed).explanation).toBe(words);
+    expect(jobStanding({ ...removed, filledAt: '2026-12-01T09:00:00Z' }).explanation).toBe(
+      `${words} Someone was hired for it, so it cannot be put back on offer.`
+    );
+  });
+
   it('offers nothing to anyone outside the team', () => {
     for (const status of ['Open', 'Expired', 'Archived'] as const) {
       expect(ownerActionsFor({ status, canManage: false, closingAt: null, remainingVacancies: 1 })).toEqual({

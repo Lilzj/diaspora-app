@@ -91,9 +91,22 @@ export function jobOfferWords(
   };
 }
 
+/** What closing it means. One that our team has hidden takes nobody's application already, and waits for them. */
+export function closingWords(job: Pick<JobResponse, 'isHeldByStaff'>): string {
+  return job.isHeldByStaff
+    ? 'Our team has hidden this job, so nobody can apply now. If you close it, it stays closed when it is shown again.'
+    : 'It stops taking applications and leaves search. Anyone who opens it will see it is closed. You can put it back on offer from this page, unless someone was hired.';
+}
+
+/** What removing it means. A way back is promised only where there is one. */
+export function removalWords(job: Pick<JobResponse, 'status' | 'isHeldByStaff'>): string {
+  const canComeBack = job.status !== 'Filled' && !job.isHeldByStaff;
+  return `It comes off every public part of Diaspora. Your team can still open this page${canComeBack ? ' and put it back on offer' : ''}.`;
+}
+
 /** Where one of an employer's own jobs stands, in a line: "Taking applications · Closes 7 Nov", "Closed 3 Dec". */
 export function ownJobLine(
-  job: Pick<JobCardResponse, 'status' | 'closingAt' | 'remainingVacancies'>,
+  job: Pick<JobCardResponse, 'status' | 'closingAt' | 'remainingVacancies' | 'isHeldByStaff'>,
   now: Date = new Date()
 ): string {
   // A card carries neither the server's `canApply` nor why a job was closed.
@@ -107,6 +120,7 @@ export function ownJobLine(
       canApply: remainingVacancies > 0 && !hasPassed,
       canManage: true,
       closureReason: null,
+      isHeldByStaff: job.isHeldByStaff,
     },
     now
   );
