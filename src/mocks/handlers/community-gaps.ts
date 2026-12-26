@@ -233,6 +233,7 @@ export function setupCommunityGapMocks(mock: MockAdapter): () => void {
         occurrenceId: `${s.seriesId}-occ-${made}`,
         seriesId: s.seriesId,
         title: s.title,
+        startsAt: `${date}T18:30:00Z`,
         date,
         time: '18:30',
         endTime: '20:00',
@@ -811,6 +812,7 @@ export function setupCommunityGapMocks(mock: MockAdapter): () => void {
 
       const current = list[index];
       const isMove = Boolean(request.date) && request.date !== current.date;
+      const { date = current.date, time = current.time } = request;
 
       const updated: EventOccurrence = {
         ...current,
@@ -820,8 +822,9 @@ export function setupCommunityGapMocks(mock: MockAdapter): () => void {
             : isMove
               ? 'Rescheduled'
               : (request.status as EventOccurrence['status']) ?? current.status,
-        date: request.date ?? current.date,
-        time: request.time ?? current.time,
+        startsAt: `${date}T${time}:00Z`,
+        date,
+        time,
         endTime: request.endTime ?? current.endTime,
         originalDate: isMove ? current.originalDate ?? current.date : current.originalDate,
         cancellationReason: request.status === 'Cancelled' ? (request.reason ?? null) : null,

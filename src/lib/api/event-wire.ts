@@ -122,6 +122,14 @@ export interface EventWire {
   isFree?: boolean;
   status?: string;
   visibility?: string | null;
+  /** The series it is one date of. Null on an event that happens once. */
+  seriesId?: string | null;
+  /** What has become of such a date: `Scheduled`, `Rescheduled`, `Completed` or `Cancelled`. */
+  occurrenceStatus?: string | null;
+  /** When a date that was moved was going to start. */
+  originalStartsAt?: string | null;
+  /** Goes up with every change, which is how a save can tell that somebody else made one. */
+  revision?: number;
   viewerRsvpStatus?: string | null;
   viewCount?: number;
   createdAt?: string;

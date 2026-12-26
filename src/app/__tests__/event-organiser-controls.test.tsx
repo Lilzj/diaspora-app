@@ -117,7 +117,7 @@ const series = (organiser: Organiser, status = 'Published') => ({
   },
 });
 
-/** One date. It names its series, and nobody who organises it. */
+/** One date, still to come whenever this runs. It names its series, and nobody who organises it. */
 const DATE = {
   data: {
     occurrenceId: ID,
@@ -125,10 +125,10 @@ const DATE = {
     sequence: 1,
     title: TITLE,
     slug: 'tuesday-drop-in-1',
-    startsAt: '2027-03-02T18:00:00+00:00',
-    endsAt: '2027-03-02T20:00:00+00:00',
+    startsAt: '2035-03-06T18:00:00+00:00',
+    endsAt: '2035-03-06T20:00:00+00:00',
     timeZoneId: 'Europe/London',
-    localDate: '2027-03-02',
+    localDate: '2035-03-06',
     status: 'Scheduled',
     eventStatus: 'Published',
     location: LOCATION,
@@ -190,7 +190,7 @@ const SCREENS = [
       mock.onGet(`${EVENTS}/occurrences/${ID}`).reply(200, DATE);
       mock.onGet(`${EVENTS}/series/${SERIES_ID}`).reply(200, series(organiser));
     },
-    controls: ['Manage attendees', 'Cancel just this date'],
+    controls: ['Edit this date', 'Manage attendees', 'Cancel just this date'],
   },
   {
     name: 'a one-off event',

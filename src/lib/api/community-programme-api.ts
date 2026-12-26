@@ -291,6 +291,8 @@ export const communityProgrammeKeys = {
   occurrences: (seriesId: string, from?: string, to?: string) =>
     ['community-programme', 'series', seriesId, 'occurrences', from ?? 'any', to ?? 'any'] as const,
   occurrence: (id: string) => ['community-programme', 'occurrences', id] as const,
+  /** One date and its series untranslated, for the form that edits it. Never the entry its page reads. */
+  editOccurrence: (id: string) => ['community-programme', 'occurrences', id, 'edit'] as const,
 
   // ── Campaigns and giving. B15.1, mapped at B18's prefix. ──────────────────
   campaigns: (fingerprint: string) =>
@@ -2365,21 +2367,27 @@ function toOccurrence(wire: OccurrenceWire) {
   const zone = wire.timeZoneId ?? 'UTC';
   const start = partsInZone(wire.startsAt, zone) ?? splitInstant(wire.startsAt);
   const end = partsInZone(wire.endsAt, zone) ?? splitInstant(wire.endsAt);
+  // "Moved from …" — the same zone question, and a date this time, so a 23:00
+  // occurrence read in UTC would name the wrong day outright.
+  const original = wire.originalStartsAt
+    ? (partsInZone(wire.originalStartsAt, zone) ?? splitInstant(wire.originalStartsAt))
+    : null;
+  const isSameDay = original?.date === wire.localDate;
   return {
     occurrenceId: wire.occurrenceId,
     seriesId: wire.seriesId,
     title: wire.title,
+    startsAt: wire.startsAt,
     date: wire.localDate,
     time: start.time,
     endTime: end.time,
     timezone: wire.timeZoneId,
     location: toEventLocation(wire.location),
     status: oneOf(wire.status, OCCURRENCE_STATUSES, 'Scheduled'),
-    // "Moved from …" — the same zone question, and a date this time, so a 23:00
-    // occurrence read in UTC would name the wrong day outright.
-    originalDate: wire.originalStartsAt
-      ? (partsInZone(wire.originalStartsAt, zone) ?? splitInstant(wire.originalStartsAt)).date
-      : null,
+    originalDate: original && !isSameDay ? original.date : null,
+    // With a new time its day is the same, and "moved from" that day would say nothing. Neither is
+    // set for one that only ends at another time.
+    originalTime: original && isSameDay && original.time !== start.time ? original.time : null,
     cancellationReason: wire.cancellationReason ?? null,
     capacity: wire.capacity.maximum ?? null,
     registeredCount: wire.capacity.goingCount,

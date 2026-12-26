@@ -5,6 +5,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { communityGapKeys } from '@/lib/api/community-gap-api';
 import * as b18 from '@/lib/api/community-programme-api';
 import { communityProgrammeKeys } from '@/lib/api/community-programme-api';
+import { updateDate } from '@/lib/api/event-date-edit';
 import { isUnanswered } from '@/lib/community/capability-check';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
 import {
@@ -190,6 +191,18 @@ export function useUpdateSeries() {
       // hub and in somebody's calendar.
       void queryClient.invalidateQueries();
     },
+  });
+}
+
+/** Changes one date of a series, alone or with every later one. */
+export function useUpdateDate() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    ...decideNow,
+    mutationFn: updateDate,
+    // As in `useUpdateSeries`: what changed is also on the pages of the event and in the lists.
+    onSuccess: () => void queryClient.invalidateQueries(),
   });
 }
 

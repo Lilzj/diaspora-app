@@ -55,7 +55,13 @@ const OVER_BUDGET: Record<string, number> = {
 };
 
 /** The routes that compose their screen from `src/components/screens`. */
-const COMPOSED = ['(tabs)/discover.tsx', 'community-life/events.tsx', 'housing/create.tsx'];
+const COMPOSED = [
+  '(tabs)/discover.tsx',
+  'community-life/events.tsx',
+  'community-life/occurrence/edit/[id].tsx',
+  'community-life/series/edit/[id].tsx',
+  'housing/create.tsx',
+];
 
 /** How long a composed route may be: composition, and the comments that say what it composes. */
 const COMPOSED_CEILING = 250;

@@ -114,6 +114,7 @@ export default function OccurrenceScreen() {
 
   const isCancelled = occurrence?.status === 'Cancelled';
   const isPast = occurrence?.status === 'Completed';
+  const isStillToCome = occurrence !== null && new Date(occurrence.startsAt) > new Date();
   const showRegister = !isCancelled && !isPast && canRegister(registrationStatus);
   const showCancelRegistration = !isCancelled && canCancelRegistration(registrationStatus);
 
@@ -193,9 +194,13 @@ export default function OccurrenceScreen() {
             <CommunityStatusPanel
               state={occurrenceState}
               extra={
-                occurrence.originalDate
-                  ? `This was originally ${readableDate(occurrence.originalDate)}.`
-                  : (occurrence.cancellationReason ?? undefined)
+                isCancelled
+                  ? (occurrence.cancellationReason ?? undefined)
+                  : occurrence.originalDate
+                    ? `This was originally ${readableDate(occurrence.originalDate)}.`
+                    : occurrence.originalTime
+                      ? `This was originally at ${timeWords(occurrence.originalTime)}.`
+                      : undefined
               }
             />
 
@@ -287,6 +292,17 @@ export default function OccurrenceScreen() {
             ) : null}
             {organiser.canManage ? (
               <View className="mt-6">
+                {isStillToCome && !isCancelled ? (
+                  <View className="mb-3">
+                    <SecondaryButton
+                      label="Edit this date"
+                      icon="create-outline"
+                      onPress={() =>
+                        router.push(`/community-life/occurrence/edit/${occurrence.occurrenceId}` as never)
+                      }
+                    />
+                  </View>
+                ) : null}
                 <SecondaryButton
                   label="Manage attendees"
                   icon="people-outline"

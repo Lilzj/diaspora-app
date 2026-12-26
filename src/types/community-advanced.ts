@@ -408,14 +408,18 @@ export interface EventOccurrence {
   occurrenceId: string;
   seriesId: string;
   title: string;
+  /** The moment it starts, for telling whether it is still to come. */
+  startsAt: string;
   date: string;
   time: string;
   endTime: string;
   timezone: string;
   location: EventLocation;
   status: OccurrenceStatus;
-  /** Set when `status` is `Rescheduled` — what the date used to be. */
+  /** What the date used to be. Null when it is still on that day. */
   originalDate?: string | null;
+  /** What the start used to be, on a date that has a new one on the same day. */
+  originalTime?: string | null;
   cancellationReason?: string | null;
   /** Null where the series does not cap attendance. */
   capacity?: number | null;
