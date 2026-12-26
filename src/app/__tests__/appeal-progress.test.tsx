@@ -269,11 +269,11 @@ const sayAccessChanged = () =>
   );
 
 /** And that the appeal has been answered. */
-const sayUpheld = () =>
+const sayAnswered = (title: string) =>
   go(() =>
     mockHub.listeners.NotificationReceived({
       id: 'the notice',
-      title: 'Your appeal was upheld',
+      title,
       body: `The reviewer's explanation: ${EXPLANATION}`,
       categoryKey: 'moderation',
       priority: 'Critical',
@@ -282,6 +282,7 @@ const sayUpheld = () =>
       imageMediaId: null,
     })
   );
+const sayUpheld = () => sayAnswered('Your appeal was upheld');
 
 const comeBack = () =>
   go(() => {
@@ -443,6 +444,50 @@ describe('a member who has appealed', () => {
       await settle();
 
       expect(asked()).toBe(1);
+    });
+  });
+
+  describe('the suspension page, which is all that a suspended member has,', () => {
+    const START = 'Appeal this suspension';
+    const against = (status: AppealStatus) => appeal(status, { type: 'Suspension', targetId: ME });
+
+    it('says how their appeal ended, and takes another after a refusal', async () => {
+      await start('Suspended', GATEWAY, { held: [against('Pending')] });
+      expect(screen.getByText('Waiting')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: START })).toBeNull();
+
+      appeals = [against('Rejected')];
+      await sayAnswered('Your appeal was not upheld');
+
+      expect(screen).toHavePathname(GATEWAY);
+      expect(screen.getByText('Not upheld')).toBeTruthy();
+      expect(screen.getByLabelText(`Your appeal was not upheld. ${EXPLANATION}`)).toBeTruthy();
+      expect(screen.getByRole('button', { name: START })).toBeEnabled();
+    });
+
+    /** Choosing a photo leaves the app, and on return it reads the member's appeals again. */
+    it('keeps an appeal that is half written when they come back to it', async () => {
+      const written = () => screen.getByLabelText('Why it is a mistake').props.value;
+      api.onGet('/trust/appeals').reply(503, {});
+      await start('Suspended', GATEWAY);
+      expect(screen.getByText('We could not check whether you have appealed already')).toBeTruthy();
+      await press(START);
+      fireEvent.changeText(screen.getByLabelText('Why it is a mistake'), REASON);
+
+      let arrive = () => {};
+      const answer = new Promise<void>((resolve) => (arrive = resolve));
+      const asksAgain = jest.fn(async () => {
+        await answer;
+        return [503, {}] as [number, object];
+      });
+      api.onGet('/trust/appeals').reply(asksAgain);
+      await comeBack();
+      expect(asksAgain).toHaveBeenCalledTimes(1);
+      expect(written()).toBe(REASON);
+
+      await go(() => arrive());
+      expect(written()).toBe(REASON);
+      expect(screen.getByRole('button', { name: 'Send appeal' })).toBeEnabled();
     });
   });
 

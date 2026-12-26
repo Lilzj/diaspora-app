@@ -17,6 +17,7 @@ const mockLatestOfType = jest.fn();
 
 jest.mock('@/hooks/trust', () => ({
   useMyVerifications: () => ({ latestOfType: (type: string) => mockLatestOfType(type) }),
+  useMyAppeals: () => ({ appeals: [], isLoading: false, error: null, refresh: jest.fn() }),
   useSubmitAppeal: () => ({ submit: mockSubmit, isPending: false, error: null }),
 }));
 
@@ -93,14 +94,20 @@ describe('a suspended member', () => {
   });
 
   it('appeals the suspension itself, under their own account', async () => {
-    mockSubmit.mockResolvedValue({ appealId: 'appeal-1' });
+    mockSubmit.mockResolvedValue({
+      appealId: 'appeal-1',
+      type: 'Suspension',
+      status: 'Pending',
+      reason: REASON,
+      createdAt: '2026-11-06T09:00:00Z',
+    });
     renderSuspended();
 
     fireEvent.press(screen.getByText('Appeal this suspension'));
     fireEvent.changeText(screen.getByPlaceholderText(/why you think this suspension is a mistake/), REASON);
     fireEvent.press(screen.getByText('Send appeal'));
 
-    await waitFor(() => expect(screen.getByText('Appeal sent')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Suspension appeal')).toBeTruthy());
     expect(mockSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'Suspension', targetId: MEMBER, reason: REASON })
     );
