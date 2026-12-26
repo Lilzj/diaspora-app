@@ -42,6 +42,8 @@ export function readRolesAgain(queryClient: QueryClient, organizationId = '') {
   // The programme's screens ask the server what the caller may do, and it answers from this role.
   void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.capabilities(organizationId) });
   void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.myOrganizations() });
+  // Its list of who is in the programme says each one's role here as well.
+  void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.membershipAll() });
 }
 
 /**

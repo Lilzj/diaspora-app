@@ -14,6 +14,12 @@
 // It shows the requests to administrators alone, and decides by the caller's
 // role on every read and every answer. Nothing here works that role out.
 //
+// Changing somebody's role, removing them and bringing them back take a verified
+// account as well. So the server is asked what the reader's role includes before
+// a role is offered (`useMemberManagement`), and until it has answered nothing is
+// said about it. Until 25 Dec 2026 nobody could change a role here, and the app
+// sent people to an administrator for one.
+//
 // ── Why there is a list of the people who were removed ──────────────────────
 //
 // Somebody removed cannot join again, and an invitation is refused as well. That
@@ -27,9 +33,12 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
 import {
   Card,
+  ChangeRoleSheet,
   ChipRow,
+  CommunityGate,
   CommunityScreen,
   DeclineRequestSheet,
   SecondaryButton,
@@ -38,18 +47,21 @@ import {
 import { Gutter } from '@/components/layout/gutter';
 import { useSchemeColours } from '@/design-system';
 import {
+  useChangeOrganizationMembershipRole,
   useDecideJoinRequest,
+  useMemberManagement,
   useOrganizationRoster,
   useRemoveOrRestoreMember,
 } from '@/hooks/community-life';
 import { refusalReason } from '@/lib/api/community-life-api';
 import { nameOrNeutral } from '@/lib/api/community-programme-api';
 import { relativeWords } from '@/lib/domain/date-words';
-import { organizationRoleWords } from '@/lib/domain/organization-roles';
+import { assignableRoles, canChangeRole } from '@/lib/domain/organization-permissions';
+import { asOrganizationRole, organizationRoleWords } from '@/lib/domain/organization-roles';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
-import type { OrganizationMembershipWire } from '@/types/community-life';
+import type { OrganizationMembershipRole, OrganizationMembershipWire } from '@/types/community-life';
 
 type Shown = 'Requested' | 'Active' | 'Removed';
 
@@ -96,6 +108,41 @@ const CHANGED = {
 /** Nobody answered, so what happened is not known. The list is read again either way. */
 const UNANSWERED = 'That could not be sent just now. If they are still in this list, try again.';
 
+/**
+ * Why the server refused something about a member. Null when nobody answered.
+ *
+ * It asks about the account before the role, and then says only which permission is missing.
+ */
+const whyRefused = (cause: unknown) =>
+  cause instanceof FinancialError && cause.code === 'Platform.Auth.Forbidden'
+    ? 'This takes a verified account without a restriction. The Trust Centre shows how yours stands.'
+    : refusalReason(cause);
+
+const NOT_A_MEMBER = 'They do not belong to the organisation any more, so they have no role to change.';
+
+/** Why a role stays as it is, where the server's own sentence speaks of something else. */
+const ROLE_STAYS: Record<string, string> = {
+  // No role above the reader's is ever offered, so it is the person who has a higher one by now.
+  'community-life.membership.role-not-assignable':
+    'Their role is higher than yours now, so you cannot change it. An owner can.',
+  'community-life.membership.transition-invalid': NOT_A_MEMBER,
+  'community-life.membership.not-found': NOT_A_MEMBER,
+};
+
+/**
+ * A button on somebody's row. Outline, all of them: the list draws them on everybody (VI-060). Two of
+ * them share a row, which has no room to spare for larger text on a narrow phone.
+ */
+function RowButton({
+  className = 'flex-1',
+  ...button
+}: Pick<
+  React.ComponentProps<typeof Button>,
+  'label' | 'accessibilityLabel' | 'className' | 'isLoading' | 'disabled' | 'onPress'
+>) {
+  return <Button {...button} variant="outline" size="sm" fullWidth={false} wrapLabel className={className} />;
+}
+
 export default function OrganizationPeopleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colours = useSchemeColours();
@@ -111,11 +158,21 @@ export default function OrganizationPeopleScreen() {
     setDeclining(person);
   }, []);
 
+  // Who it is about and what was offered, kept as they were whatever is read while it is open.
+  const [changing, setChanging] = useState<{
+    person: OrganizationMembershipWire;
+    roles: OrganizationMembershipRole[];
+  } | null>(null);
+
   const roster = useOrganizationRoster(id, { status: shown });
+  const { standing, refusal, capabilities, isChecking, checkAgain } = useMemberManagement(id);
+  // Not known yet is not a no. Remove and Bring back stay until it is, and the server decides.
+  const mayNotManage = standing === 'refused' || standing === 'notIncluded';
   const { mutateAsync: decide, isPending: isDeciding, variables: decision } = useDecideJoinRequest(id);
   const { mutateAsync: removeOrRestore, isPending: isChanging, variables: changed } = useRemoveOrRestoreMember(id);
-  // One person at a time, whatever is being done to them: the lists are read again after each.
+  const { mutateAsync: changeRole, isPending: isGivingRole, variables: given } = useChangeOrganizationMembershipRole(id);
   const busyId = isDeciding ? decision.membershipId : isChanging ? changed.membershipId : null;
+  const newRoleId = isGivingRole ? given.membershipId : null;
 
   // A list already read stays on the screen when reading it again fails.
   const problem = roster.isRead ? null : roster.error?.kind === 'forbidden' ? REFUSED[shown] : roster.error;
@@ -147,7 +204,7 @@ export default function OrganizationPeopleScreen() {
           message: person.displayName ? `${person.displayName} ${words.outcome}.` : undefined,
         });
       } catch (cause) {
-        showAlert({ type: 'error', title: words.failed, message: refusalReason(cause) ?? UNANSWERED });
+        showAlert({ type: 'error', title: words.failed, message: whyRefused(cause) ?? UNANSWERED });
       }
     },
     [removeOrRestore, showAlert, showToast]
@@ -181,17 +238,42 @@ export default function OrganizationPeopleScreen() {
     }
   };
 
-  // One person. Stable, so the list redraws a row only when its person, or an
-  // answer on its way, changes.
+  const giveRole = async (person: OrganizationMembershipWire, role: OrganizationMembershipRole) => {
+    try {
+      await changeRole({ membershipId: person.membershipId, role });
+    } catch (cause) {
+      const why = cause instanceof FinancialError && cause.code ? ROLE_STAYS[cause.code] : undefined;
+      return why ?? whyRefused(cause) ?? 'That could not be confirmed just now. It is safe to try again.';
+    }
+    // It is being read again already. The question stays until the list has their new role.
+    await roster.refetch({ cancelRefetch: false });
+    showToast({
+      type: 'success',
+      title: 'Role changed',
+      message: person.displayName ? `${person.displayName} is ${asOrganizationRole(role)} now.` : undefined,
+    });
+    return null;
+  };
+
+  // One person. Stable, so the list redraws a row only when its person, what may
+  // be done about them, or an answer on its way, changes.
   const renderPerson = useCallback(
     ({ item: person }: ListRenderItemInfo<OrganizationMembershipWire>) => {
       const name = nameOrNeutral(person.displayName);
       const isWaiting = person.status === 'Requested';
       const isRemoved = person.status === 'Removed';
       const isViewer = person.memberUserId === viewerId;
+      const isMember = person.status === 'Active';
       const message = isWaiting ? person.requestMessage?.trim() : null;
+      const canBeGivenRole =
+        isMember &&
+        standing === 'allowed' &&
+        canChangeRole({ userId: person.memberUserId, role: person.role }, { capabilities, selfUserId: viewerId })
+          .allowed;
       // Leaving is on the organisation's page, and the server lets nobody remove an owner.
-      const canBeRemoved = person.status === 'Active' && !isViewer && person.role !== 'Owner';
+      const canBeRemoved = isMember && !mayNotManage && !isViewer && person.role !== 'Owner';
+      // One person at a time, whatever is being done to them: the lists are read again after each.
+      const isBusy = busyId !== null || newRoleId !== null;
       const since = isRemoved
         ? person.endedAt && `removed ${relativeWords(person.endedAt, { inSentence: true })}`
         : person.joinedAt && `joined ${readableDate(person.joinedAt)}`;
@@ -213,17 +295,14 @@ export default function OrganizationPeopleScreen() {
                     : [organizationRoleWords(person.role), since].filter(Boolean).join(' · ')}
                 </Text>
               </View>
-              {canBeRemoved || isRemoved ? (
-                <Button
-                  label={isRemoved ? 'Bring back' : 'Remove'}
-                  accessibilityLabel={`${isRemoved ? 'Bring back' : 'Remove'} ${name}`}
-                  variant="outline"
-                  size="sm"
-                  fullWidth={false}
+              {isRemoved && !mayNotManage ? (
+                <RowButton
+                  label="Bring back"
+                  accessibilityLabel={`Bring back ${name}`}
                   className="ml-3"
                   isLoading={busyId === person.membershipId}
-                  disabled={busyId !== null}
-                  onPress={() => (isRemoved ? void change(person, 'restore') : askToRemove(person))}
+                  disabled={isBusy}
+                  onPress={() => void change(person, 'restore')}
                 />
               ) : null}
             </View>
@@ -232,38 +311,85 @@ export default function OrganizationPeopleScreen() {
               <Text className="text-xs font-semibold text-content-secondary leading-relaxed mt-3">“{message}”</Text>
             ) : null}
 
-            {/* Outline, both: the list draws them on everybody waiting (VI-060). */}
             {isWaiting ? (
               <View className="flex-row gap-2 mt-3">
-                <Button
+                <RowButton
                   label="Approve"
                   accessibilityLabel={`Approve ${name}`}
-                  variant="outline"
-                  size="sm"
-                  fullWidth={false}
-                  className="flex-1"
                   isLoading={busyId === person.membershipId}
-                  disabled={busyId !== null}
+                  disabled={isBusy}
                   onPress={() => void approve(person)}
                 />
-                <Button
+                <RowButton
                   label="Decline"
                   accessibilityLabel={`Decline ${name}`}
-                  variant="outline"
-                  size="sm"
-                  fullWidth={false}
-                  className="flex-1"
-                  disabled={busyId !== null}
+                  disabled={isBusy}
                   onPress={() => showSheetFor(person)}
                 />
+              </View>
+            ) : null}
+
+            {canBeGivenRole || canBeRemoved ? (
+              <View className="flex-row gap-2 mt-3">
+                {canBeGivenRole ? (
+                  <RowButton
+                    label="Change role"
+                    accessibilityLabel={`Change role for ${name}`}
+                    isLoading={newRoleId === person.membershipId}
+                    disabled={isBusy}
+                    onPress={() => setChanging({ person, roles: assignableRoles(capabilities) })}
+                  />
+                ) : null}
+                {canBeRemoved ? (
+                  <RowButton
+                    label="Remove"
+                    accessibilityLabel={`Remove ${name}`}
+                    isLoading={busyId === person.membershipId}
+                    disabled={isBusy}
+                    onPress={() => askToRemove(person)}
+                  />
+                ) : null}
               </View>
             ) : null}
           </Card>
         </Gutter>
       );
     },
-    [viewerId, busyId, approve, showSheetFor, askToRemove, change]
+    [viewerId, standing, mayNotManage, capabilities, busyId, newRoleId, approve, showSheetFor, askToRemove, change]
   );
+
+  const readAgain = () => {
+    void roster.refetch();
+    checkAgain();
+  };
+
+  /** Why buttons are missing from the rows. So only over rows that would have some. */
+  const whyNoButtons = () => {
+    // Whoever is waiting is answered whatever the account, by the role alone.
+    if (shown === 'Requested' || roster.memberships.every((person) => person.memberUserId === viewerId)) return null;
+    if (standing === 'refused') {
+      return (
+        <Gutter className="mb-4">
+          <CommunityGate refusal={refusal} compact />
+        </Gutter>
+      );
+    }
+    // Only the role needs an answer first: Remove and Bring back are there meanwhile.
+    if (standing !== 'unchecked' || shown !== 'Active') return null;
+    return (
+      <Gutter className="mb-4">
+        <Notice
+          tone="warning"
+          icon="cloud-offline-outline"
+          title="We could not check whether you can change roles"
+          actions={[{ label: 'Try again', onPress: checkAgain, isLoading: isChecking }]}
+          accessibilityLiveRegion="polite"
+        >
+          Check your connection and try again.
+        </Notice>
+      </Gutter>
+    );
+  };
 
   return (
     <>
@@ -279,8 +405,8 @@ export default function OrganizationPeopleScreen() {
         load={{
           isLoading: roster.isLoading,
           error: problem,
-          onRetry: () => void roster.refetch(),
-          onRefresh: () => void roster.refetch(),
+          onRetry: readAgain,
+          onRefresh: readAgain,
         }}
         // Pinned, not above the rows: what is above them goes while a list is first read, and the
         // choice of list has to outlast that.
@@ -321,6 +447,7 @@ export default function OrganizationPeopleScreen() {
         }}
       >
         <View className="h-4" />
+        {whyNoButtons()}
       </CommunityScreen>
 
       {declining ? (
@@ -329,6 +456,17 @@ export default function OrganizationPeopleScreen() {
           name={nameOrNeutral(declining.displayName)}
           onDecline={(reason) => decline(declining, reason)}
           onClose={() => showSheetFor(null)}
+        />
+      ) : null}
+
+      {changing ? (
+        <ChangeRoleSheet
+          key={changing.person.membershipId}
+          name={changing.person.displayName}
+          role={changing.person.role}
+          roles={changing.roles}
+          onChange={(role) => giveRole(changing.person, role)}
+          onClose={() => setChanging(null)}
         />
       ) : null}
     </>

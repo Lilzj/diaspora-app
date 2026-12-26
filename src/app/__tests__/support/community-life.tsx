@@ -66,6 +66,9 @@ function capabilities(organizationId: string, name: OrganizationMembershipRole |
   };
 }
 
+/** Where the server says what the reader's role at `ORG_ID` lets them do. `role` is what it answers. */
+export const CAPABILITIES = `/communities/organizations/${ORG_ID}/capabilities`;
+
 /** What the server answers about a role at `ORG_ID`. */
 export const role = (name: OrganizationMembershipRole | null) => ({ data: capabilities(ORG_ID, name) });
 
