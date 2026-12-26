@@ -11,9 +11,10 @@
  */
 import MockAdapter from 'axios-mock-adapter';
 import React from 'react';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { onlineManager, QueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
+import { DatePickerInput } from '@/components/DatePickerInput';
 import { apiClient } from '@/lib/transport/apiClient';
 import EditEventScreen from '../community-life/event/edit/[id]';
 import { newClient, refusal, renderScreen, resetSession, signIn, Surroundings } from './support/community-life';
@@ -87,9 +88,16 @@ async function isSaved() {
   expect(await screen.findByText('Event updated')).toBeOnTheScreen();
 }
 
-/** Opens the calendar behind this date, and presses a day in it. */
-function chooseDay(shown: string, day: string, turn?: 'Next month' | 'Previous month') {
-  fireEvent.press(screen.getByText(shown));
+type DateField = 'Date' | 'End date';
+const dateField = (name: DateField) =>
+  screen.UNSAFE_getAllByType(DatePickerInput).find(({ props }) => props.label.startsWith(name))!;
+/** The day it holds. How that is written is up to the picker. */
+const dateIn = (name: DateField) => dateField(name).props.value;
+
+/** Opens the calendar of this field, and presses a day in it. */
+function chooseDay(name: DateField, day: string, turn?: 'Next month' | 'Previous month') {
+  const [, shown] = within(dateField(name)).getAllByText(/./);
+  fireEvent.press(shown);
   if (turn) press(turn);
   fireEvent.press(screen.getByText(day));
 }
@@ -105,7 +113,7 @@ describe('the form that changes an event', () => {
   it('starts from what the event says, on the clock of the place it is in', async () => {
     await open();
 
-    expect(screen.getByText('2027-03-12')).toBeOnTheScreen();
+    expect(dateIn('Date')).toBe('2027-03-12');
     expect(valueOf('Start time')).toBe('12:00');
     expect(valueOf('End time')).toBe('15:00');
     expect(screen.getByText('Indian/Mauritius')).toBeOnTheScreen();
@@ -150,7 +158,7 @@ describe('another day or time', () => {
       ...schedule('2027-03-20T18:00:00+00:00', '2027-03-20T21:00:00+00:00', 'Europe/London'),
     });
 
-    chooseDay('2027-03-20', '3', 'Next month');
+    chooseDay('Date', '3', 'Next month');
     save();
 
     await isSaved();
@@ -169,7 +177,7 @@ describe('another day or time', () => {
     });
     expect(screen.getByText('The next day')).toBeOnTheScreen();
 
-    chooseDay('2027-03-20', '27');
+    chooseDay('Date', '27');
     save();
 
     await isSaved();
@@ -229,11 +237,11 @@ describe('another day or time', () => {
       ...schedule('2027-03-12T08:00:00+00:00', '2027-03-13T11:00:00+00:00', 'Indian/Mauritius'),
     });
 
-    chooseDay('2027-03-12', '19');
-    expect(screen.getByText('2027-03-20')).toBeOnTheScreen();
+    chooseDay('Date', '19');
+    expect(dateIn('End date')).toBe('2027-03-20');
     // A longer one now, so the next start is only a start.
-    chooseDay('2027-03-20', '21');
-    chooseDay('2027-03-19', '18');
+    chooseDay('End date', '21');
+    chooseDay('Date', '18');
     save();
 
     await isSaved();
@@ -252,7 +260,7 @@ describe('another day or time', () => {
       }),
     });
 
-    chooseDay('2027-03-12', '19');
+    chooseDay('Date', '19');
     save();
 
     await isSaved();
@@ -296,7 +304,7 @@ describe('another day or time', () => {
       ...NOBODY_GOING,
       ...schedule('2027-03-12T08:00:00+00:00', '2027-03-14T11:00:00+00:00', 'Indian/Mauritius'),
     });
-    chooseDay('2027-03-14', '11');
+    chooseDay('End date', '11');
 
     expect(screen.getByText('The end has to be after the start.')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
@@ -580,13 +588,13 @@ describe('saving more than one thing', () => {
 describe('a press that does not save', () => {
   it('gives the server’s reason, and keeps everything that was filled in', async () => {
     await open(NOBODY_GOING);
-    chooseDay('2027-03-12', '1', 'Previous month');
+    chooseDay('Date', '1', 'Previous month');
     server.next(SCHEDULE, [400, refusal('community-life.schedule.in-past', 'That event would already be over.')]);
     save();
 
     expect(await screen.findByText('That event would already be over.')).toBeOnTheScreen();
     await readAndClose('Not saved');
-    expect(screen.getByText('2027-02-01')).toBeOnTheScreen();
+    expect(dateIn('Date')).toBe('2027-02-01');
     expect(router.back).not.toHaveBeenCalled();
   });
 
@@ -828,7 +836,7 @@ describe('one date of a repeating event', () => {
     for (const label of ['Title', 'Summary', 'Start time', 'Address line', 'Places (optional)', 'Email (optional)']) {
       expect(screen.queryByLabelText(label)).not.toBeOnTheScreen();
     }
-    expect(screen.queryByText('2027-03-12')).not.toBeOnTheScreen();
+    expect(screen.UNSAFE_queryAllByType(DatePickerInput)).toEqual([]);
     expect(screen.getByTestId('event-edit-category')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Add a photo' })).toBeOnTheScreen();
     expect(
