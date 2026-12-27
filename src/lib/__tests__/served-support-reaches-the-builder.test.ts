@@ -72,7 +72,6 @@ const DRAFT: AutomationDraft = {
 function contextWith(servedSupport: DependencyContext['servedSupport']): DependencyContext {
   return {
     access: null,
-    connectedIntegrations: [],
     pushEnabled: true,
     emailVerified: true,
     enabledChannels: ['InApp', 'Push'],
@@ -130,7 +129,8 @@ describe('every part the builder offers', () => {
   const PARTS = [
     ...TRIGGER_CATALOG.map(({ key, gapKey }) => ({ kind: 'trigger' as const, key, gapKey })),
     ...CONDITION_CATALOG.map(({ key, gapKey }) => ({ kind: 'condition' as const, key, gapKey })),
-    ...ACTION_CATALOG.map(({ key, gapKey }) => ({ kind: 'action' as const, key, gapKey })),
+    // A step that every run leaves out is no gap, whatever the server says of it: `saved-preview.test.ts` has those.
+    ...ACTION_CATALOG.map(({ key, gapKey, leftOut }) => ({ kind: 'action' as const, key, gapKey: leftOut ? null : gapKey })),
   ];
   const NOT_ANSWERED = servedSupportLookup(null);
   const RUNS_ALL: ServedSupportLookup = () => 'CONNECTED';
@@ -140,9 +140,9 @@ describe('every part the builder offers', () => {
   /** An automation with that part, and otherwise with parts that need nothing of anybody. */
   const using = ({ kind, key }: { kind: CatalogPartKind; key: string }): AutomationDraft => ({
     ...DRAFT,
-    trigger: { key: kind === 'trigger' ? key : 'manual.run', parameters: {} },
+    trigger: { key: kind === 'trigger' ? key : 'event.startingSoon', parameters: {} },
     conditions: kind === 'condition' ? [{ id: 'c1', key, operator: 'equals', value: 'x' }] : [],
-    actions: [{ id: 'a1', key: kind === 'action' ? key : 'open.deepLink', parameters: {} }],
+    actions: [{ id: 'a1', key: kind === 'action' ? key : 'notify.self', parameters: {} }],
   });
   const card = (part: { kind: CatalogPartKind; key: string }, served: ServedSupportLookup) =>
     buildPreview(using(part), contextWith(served));
@@ -162,15 +162,14 @@ describe('every part the builder offers', () => {
     const calledMissing = PARTS.filter((part) => said(part, NOT_ANSWERED) !== said(part, RUNS_ALL));
 
     expect(PARTS.length).toBeGreaterThan(80);
-    // These three are. The server lists them as available and skips them at every run: nothing there writes to a calendar.
-    expect(calledMissing.map(({ key }) => key)).toEqual(['calendar.addEvent', 'calendar.updateEvent', 'calendar.removeEvent']);
+    expect(calledMissing.map(({ key }) => key)).toEqual([]);
   });
 
   it('is still called missing, with the banner, once the server has said that it cannot run it', () => {
     // The key of a gap is what draws the row and the banner, whatever the constant says beside it.
     // Counted, because a part that lost its key would be refused without either.
     const named = PARTS.filter(({ gapKey }) => gapKey !== null);
-    expect(named).toHaveLength(66);
+    expect(named).toHaveLength(63);
 
     for (const part of named) {
       const { support, gapIds, limitations } = card(part, allBut(part));

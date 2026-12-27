@@ -159,8 +159,6 @@ export interface CertifiedAutomationSupport {
   hasNotificationPreferences: boolean;
   /** B13. The inbox an automation's notification would land in. */
   hasNotificationInbox: boolean;
-  /** Phase 16. The device calendar, where the native module is present. */
-  hasDeviceCalendar: boolean;
   /** Phase 5. Deep links from a notification to the right screen. */
   hasDeepLinkRouting: boolean;
 
@@ -290,7 +288,6 @@ export async function fetchCertifiedAutomationSupport(): Promise<CertifiedAutoma
 
     hasNotificationPreferences: preferences !== null,
     hasNotificationInbox: true,
-    hasDeviceCalendar: true,
     hasDeepLinkRouting: true,
 
     enabledChannels: enabledChannelsFrom(preferences),

@@ -85,15 +85,59 @@ describeAgainstBackend('what the app says Diaspora can run', () => {
     expect(app).toEqual(server);
   });
 
-  it('is right about the actions, and says of no calendar that it is written to while nothing writes to one', () => {
-    // The catalogue has these as available. A run asks the writer, and skips them while there is only this one.
+  it('is right about the actions, and that a run leaves out those that are for the phone to do', () => {
+    // A run asks the writer, whatever the catalogue says, and leaves these out while there is only this one.
     const writers = [...read(/Calendar\w*\.cs$/).matchAll(/class (\w+)[^{]*\bIAutomationCalendarWriter\b/g)];
     const writesCalendars = writers.some(([, name]) => name !== 'NotConfiguredCalendarWriter');
 
     const actions = entriesOf('Actions', 'ActionCatalogEntry');
-    const { app, server } = compared(ACTION_CATALOG, actions, ({ Key, IsAvailable }) =>
-      IsAvailable === 'true' && (writesCalendars || !Key.startsWith('calendar.'))
+    const { app, server } = compared(ACTION_CATALOG, actions, ({ Key, IsAvailable, Executor }) =>
+      Key.startsWith('calendar.') ? writesCalendars : IsAvailable === 'true' && !Executor.endsWith('.Client')
     );
     expect(app).toEqual(server);
+    expect(ACTION_CATALOG.filter(({ leftOut }) => leftOut).map(({ key }) => key)).toEqual(
+      ACTION_CATALOG.filter(({ support }) => support !== 'CONNECTED').map(({ key }) => key)
+    );
+  });
+
+  it('is right about reminders, which count back from the date that the server sends along', () => {
+    const consumers = read(/\bAutomation[\\/]Application[\\/]Consumers[\\/]\w+\.cs$/);
+    const dated = new Set<string>();
+
+    // `Context(trigger, …, date, …)`, each argument in the place that the declaration gives it.
+    const declared = /TriggerContext Context\(([^)]*)\)/.exec(consumers)?.[1].split(',') ?? [];
+    const place = declared.findIndex((parameter) => /\bsubjectMoment\b/.test(parameter));
+    for (const call of consumers.matchAll(/\bContext\(\s*"([\w.]+)",/g)) {
+      const date = argumentsFrom(consumers.slice(call.index + 'Context('.length))[place];
+      if (date && date !== 'null') dated.add(call[1]);
+    }
+    for (const [, key] of consumers.matchAll(/TriggerKey = "([\w.]+)"[^;]*?\bSubjectMoment = /g)) dated.add(key);
+    // These are set off some time ahead of the date, by the scheduler.
+    const [, ahead] = /SubjectHorizonTriggers =[^{]*\{([^}]*)\}/.exec(read(/\bAutomationCatalog\.cs$/)) ?? [];
+    for (const [, key] of (ahead ?? '').matchAll(/"([\w.]+)"/g)) dated.add(key);
+
+    // With a cancelled event the server cancels its reminders, so one that is set then never comes.
+    dated.delete('event.cancelled');
+
+    const reminder = ACTION_CATALOG.find(({ key }) => key === 'reminder.schedule')!;
+    const own = TRIGGER_CATALOG.filter(({ allowedOwners }) => allowedOwners.some((owner) => reminder.allowedOwners.includes(owner)));
+    const say = (key: string, isOffered: boolean) => `${key} ${isOffered ? 'has a date' : 'has none'}`;
+    expect(own.map(({ key, supportedActions }) => say(key, supportedActions.includes(reminder.key)))).toEqual(
+      own.map(({ key }) => say(key, dated.has(key)))
+    );
   });
 });
+
+/** The arguments of a call, from its opening bracket on. */
+function argumentsFrom(source: string): string[] {
+  const found = [''];
+  let depth = 0;
+  // What a text says is no part of the code around it.
+  for (const character of source.replace(/"(?:\\.|[^"\\])*"/g, '""')) {
+    if (')]}'.includes(character) && depth-- === 0) break;
+    if ('([{'.includes(character)) depth += 1;
+    if (character === ',' && depth === 0) found.push('');
+    else found[found.length - 1] += character;
+  }
+  return found.map((argument) => argument.trim());
+}
