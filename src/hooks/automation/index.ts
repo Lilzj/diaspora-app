@@ -12,9 +12,8 @@
 //   * B13's real `/notifications/preferences` decides which channels an action
 //     can use,
 //   * B13's real `/notifications/categories` supplies the categories,
-//   * Phase 16's registry decides whether a calendar action is available,
 //   * the development adapter answers for everything with no contract,
-//   * and the four are composed into one list.
+//   * and the three are composed into one list.
 //
 // The screen sees none of that. What it does see, and is **required** to
 // render, is `isSimulated` — because §57 forbids mock execution looking

@@ -123,7 +123,6 @@ describe('choosing "I arrive in another area"', () => {
   };
   const context = {
     access: access(),
-    connectedIntegrations: [],
     pushEnabled: true,
     emailVerified: true,
     enabledChannels: ['InApp'],

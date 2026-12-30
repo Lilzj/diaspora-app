@@ -8,7 +8,7 @@
 // *"Do not create multiple automation management screens across modules."*
 //
 // So this is the only list of automations in the application. A member with a
-// job alert, a community welcome rule and a calendar automation sees all three
+// job alert, a community welcome rule and an event reminder sees all three
 // here, in one list, with one set of controls — not three module-specific
 // screens that each know about a third of their automations.
 //

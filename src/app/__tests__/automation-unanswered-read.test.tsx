@@ -242,8 +242,42 @@ describe('what Diaspora can run', () => {
       await openGallery();
       await catalogueIs(status);
 
-      // These two write to a calendar, which nothing on the server does yet.
-      expect(markedInGallery()).toEqual(['event-to-calendar', 'event-changed']);
+      expect(markedInGallery()).toEqual([]);
+    });
+  });
+
+  describe.each([
+    ['has not said', 'pending', () => mock.onGet(CATALOG_URL).reply(never)],
+    ['could not say', 'error', () => mock.onGet(CATALOG_URL).reply(500)],
+    // As it did of the five steps that every run skipped (27 Dec 2026).
+    ['says that it runs everything', 'success', () => mock.onGet(CATALOG_URL).reply(200, { data: runsAllBut('') })],
+  ])('and a step that it does not do, while the server %s', (_, status, answer) => {
+    const TELLS = ['notify.self', 'notify.push', 'notify.email'];
+
+    it.each([
+      ['something with a date', 'event-reminder', 'event.rsvpConfirmed', [...TELLS, 'reminder.schedule']],
+      ['something without one', 'job-alert', 'savedSearch.newMatch', TELLS],
+      ['the member', '', 'manual.run', TELLS],
+    ])('is not offered by the builder for what is set off by %s', async (_what, template, trigger, offered) => {
+      answer();
+      mockParams = { template };
+      renderWith(<AutomationBuilderScreen />, client);
+      expect(await screen.findByTestId('automation-trigger-picker')).toBeTruthy();
+      await catalogueIs(status);
+      if (!template) fireEvent.press(screen.getByTestId(`automation-trigger-option-${trigger}`));
+
+      const options = screen.getAllByTestId(/^automation-action-option-/);
+      expect(options.map(({ props }) => props.testID.replace('automation-action-option-', ''))).toEqual(offered);
+    });
+
+    it('is in no ready-made automation, and promised by none', async () => {
+      answer();
+      await openGallery();
+      await catalogueIs(status);
+
+      expect(screen.getByTestId('automation-template-event-changed')).toBeTruthy();
+      expect(screen.queryByTestId('automation-template-event-to-calendar')).toBeNull();
+      expect(screen.queryByText(/calendar/i, { includeHiddenElements: true })).toBeNull();
     });
   });
 
@@ -337,6 +371,15 @@ describe('the Automation Center', () => {
 describe('the settings', () => {
   const COMING = 'Coming';
   const NOT_AVAILABLE = /Automations are not available yet/;
+
+  it('do not call it ready that Diaspora writes to a calendar', async () => {
+    mock.onGet(CAPABILITIES_URL).reply(200, { data: ANSWERED });
+    mock.onGet(CATALOG_URL).reply(200, { data: runsAllBut('') });
+    renderWith(<AutomationSettingsScreen />);
+
+    expect(await screen.findByLabelText('Running them automatically. Ready.')).toBeTruthy();
+    expect(screen.queryByText(/calendar/i)).toBeNull();
+  });
 
   it.each([
     ['what the member may do', CAPABILITIES_URL],
