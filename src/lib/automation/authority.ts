@@ -22,6 +22,7 @@
 
 import { allowedOwnerKinds, hasCapability } from './access';
 import { actionDefinition } from './actions';
+import { doesNothing } from './left-out';
 import { setsReminders } from './reminder-time';
 import { triggerDefinition, triggersForOwner } from './triggers';
 import type {
@@ -195,8 +196,9 @@ export interface NextStep {
  *
  * "Turn on" was there for everything that was not running (22 Dec 2026). The
  * server refuses it for a finished one whoever asks. It cannot copy one, and no
- * screen here changes one, so what is left is to set up a new one. It refuses
- * "Turn on" and "Test" to somebody without the role.
+ * screen here changes one, so what is left is to set up a new one. The same goes
+ * for one of which it leaves out every step. It refuses "Turn on" and "Test" to
+ * somebody without the role.
  *
  * Anybody who can open the screen may pause it: the server asks no more of them.
  */
@@ -218,6 +220,10 @@ export function nextStep(automation: AutomationDefinition, access: AutomationAcc
       canTest: !mayNot,
       note: `A finished automation cannot be turned on again. ${instead}`,
     };
+  }
+
+  if (!mayNot && doesNothing(automation)) {
+    return { button: 'setUpNew', canTest: true, note: 'Turning this on would do nothing. You can set up a new one.' };
   }
 
   if (!mayNot) return { button: 'turnOn', canTest: true, note: runsUnderYouNote(ownerKind, automation.actions) };

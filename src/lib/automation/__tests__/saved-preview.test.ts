@@ -23,6 +23,7 @@ import { ACTION_CATALOG, actionDefinition } from '../actions';
 import { CONDITION_CATALOG } from '../conditions';
 import { buildPreview, type DependencyContext } from '../dependencies';
 import { defaultSchedule } from '../schedule';
+import { simulate } from '../simulation';
 import { TRIGGER_CATALOG, triggerDefinition } from '../triggers';
 
 const WILL_RUN = 'This will run whenever its trigger happens.';
@@ -92,7 +93,6 @@ function card(
 ) {
   return buildPreview(saved, {
     access,
-    connectedIntegrations: [],
     pushEnabled: false,
     emailVerified: false,
     enabledChannels: ['InApp'],
@@ -222,7 +222,7 @@ describe('“Tell me”', () => {
 
 describe('an answer that has not come', () => {
   it('is not a setting switched off', () => {
-    const actions = ['notify.push', 'notify.email', 'calendar.addEvent'].map((key) => ({ id: key, key, parameters: {} }));
+    const actions = ['notify.push', 'notify.email'].map((key) => ({ id: key, key, parameters: {} }));
     const running = automation('user', 'ACTIVE', { actions });
 
     expect(labels(card(running))).toEqual(parts(running));
@@ -236,6 +236,114 @@ describe('an answer that has not come', () => {
     // module answers as missing on the automation, and as there in its catalogue.
     const servedSupport = () => 'CONNECTED' as const;
     expect(card(automation('community', 'ACTIVE', { gapIds }), NOT_ANSWERED, { servedSupport }).support).toBe('CONNECTED');
+  });
+});
+
+describe('a step that Diaspora leaves out', () => {
+  // Every run skipped these, and until 27 Dec 2026 they could be chosen like any other. On the page of an automation
+  // with one, the step was ready, or was coming.
+  const CALENDAR =
+    'Diaspora cannot write to your calendar by itself, so this is left out. You can add an event to it from the event’s own page.';
+  const NO_DATE = 'There is no date ahead to remind you of, so this is left out.';
+
+  describe.each([
+    ['calendar.addEvent', 'event.rsvpConfirmed', CALENDAR],
+    ['calendar.updateEvent', 'event.updated', CALENDAR],
+    ['calendar.removeEvent', 'event.cancelled', CALENDAR],
+    [
+      'item.save',
+      'savedSearch.newMatch',
+      'Diaspora cannot save it for you by itself, so this is left out. You can save it when you open it.',
+    ],
+    [
+      'open.deepLink',
+      'savedSearch.newMatch',
+      'Diaspora cannot open a screen on your phone by itself, so this is left out.',
+    ],
+    ['reminder.schedule', 'savedSearch.newMatch', NO_DATE],
+    // It has a date, and the server cancels the reminders of an event with the event.
+    ['reminder.schedule', 'event.cancelled', NO_DATE],
+  ])('%s, set off by %s', (key, trigger, why) => {
+    const label = actionDefinition(key)?.label as string;
+    const doing = (status: AutomationStatus, ...keys: string[]) =>
+      automation('user', status, {
+        trigger: { key: trigger, parameters: {} },
+        actions: keys.map((action) => ({ id: action, key: action, parameters: {} })),
+      });
+
+    it.each([
+      ['says that it can do it', 'CONNECTED'],
+      ['says that it cannot', 'BACKEND_GAP'],
+      ['has not said', undefined],
+    ] as const)('is said to be left out, and nothing else is, where the server %s', (_, word) => {
+      const servedSupport = (_kind: string, part: string) => (part === key ? word : 'CONNECTED');
+      const gapIds = word === 'BACKEND_GAP' ? [key] : [];
+      const said = card({ ...doing('ACTIVE', 'notify.self', key), gapIds }, NOT_ANSWERED, { servedSupport });
+
+      const states = said.dependencies.map(({ label: part, state, detail }) => ({ part, state, detail }));
+      expect(states).toEqual([
+        { part: triggerDefinition(trigger)?.label, state: 'met', detail: expect.any(String) },
+        { part: 'Tell me', state: 'met', detail: expect.any(String) },
+        { part: label, state: 'leftOut', detail: why },
+      ]);
+      expect(said.support).toBe('PARTIAL');
+      expect(said.expectedBehaviour).toBe(
+        `This will run whenever its trigger happens, but Diaspora leaves out “${label}”.`
+      );
+      // The banner is for what Diaspora is still building. Nobody is building this.
+      expect(said.gapIds).toEqual([]);
+    });
+
+    it('does not keep another from being turned on', () => {
+      expect(card(doing('PAUSED', 'notify.self', key)).expectedBehaviour).toBe(
+        `Once it is turned on, this will run whenever its trigger happens, but Diaspora leaves out “${label}”.`
+      );
+    });
+
+    it('makes one with nothing else do nothing, which its page says', () => {
+      const on = card(doing('ACTIVE', key));
+      expect(on.expectedBehaviour).toBe('Diaspora cannot do what this is for, so it does nothing. You can delete it.');
+      expect(on.support).toBe('BACKEND_GAP');
+      expect(on.gapIds).toEqual([]);
+
+      const off = card(doing('PAUSED', key), NOT_ANSWERED, { isOffline: true });
+      expect(off.expectedBehaviour).toBe('Diaspora cannot do what this is for, so it would do nothing. You can delete it.');
+      // Nor does it wait for a connection: nobody is offered to turn it on.
+      expect(labels(off)).toEqual(parts(doing('PAUSED', key)));
+    });
+
+    it('is left out by its test as well', () => {
+      const { wouldHaveDone } = simulate(doing('PAUSED', 'notify.self', key), {
+        enabledChannels: ['InApp'],
+        audience: null,
+        now: new Date('2026-12-27T10:00:00.000Z'),
+        serverEvaluated: true,
+        servedSupport: () => 'CONNECTED',
+      });
+
+      expect(wouldHaveDone.map(({ actionKey, reason }) => ({ actionKey, reason }))).toEqual([
+        { actionKey: 'notify.self', reason: 'Nothing was actually done. In a real run this would happen.' },
+        { actionKey: key, reason: why },
+      ]);
+    });
+  });
+
+  it('is not one that it does, though no trigger offers it any more', () => {
+    const actions = [{ id: 'a1', key: 'notify.followers', parameters: {} }];
+    const telling = automation('creator', 'ACTIVE', { actions, trigger: { key: 'creator.milestoneReached', parameters: {} } });
+
+    expect(card(telling).expectedBehaviour).toBe(WILL_RUN);
+  });
+
+  it('is not what one without any step has', () => {
+    expect(card(automation('user', 'DRAFT', { actions: [] })).expectedBehaviour).toBe(ONE_THING);
+  });
+
+  it('is not a reminder of something with a date', () => {
+    const actions = [{ id: 'a1', key: 'reminder.schedule', parameters: { offsetMinutes: '60' } }];
+    const reminding = automation('user', 'ACTIVE', { actions, trigger: { key: 'event.rsvpConfirmed', parameters: {} } });
+
+    expect(card(reminding).expectedBehaviour).toBe(WILL_RUN);
   });
 });
 
@@ -363,6 +471,13 @@ describe('a schedule', () => {
 
     expect(said.expectedBehaviour).toBe(ONE_THING);
     expect(labels(said)).toContain(SCHEDULE_IS_WRONG);
+  });
+
+  it('that is over is not all there is to finish in one that would do nothing', () => {
+    const actions = [{ id: 'a1', key: 'item.save', parameters: {} }];
+    const said = card(automation('user', 'PAUSED', { schedule: over, actions }));
+
+    expect(said.expectedBehaviour).toMatch(/so it would do nothing\. You can delete it\.$/);
   });
 });
 
