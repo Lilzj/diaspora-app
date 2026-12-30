@@ -2111,10 +2111,10 @@ export const AUTOMATION_GAPS: Record<string, AutomationGap> = {
     feature: '§11 Calendar Automations · §54 Integration Dependencies',
     triggerKeys: [],
     actionKeys: ['calendar.addEvent', 'calendar.updateEvent', 'calendar.removeEvent'],
-    screens: ['/automation/create', '/settings/integrations/calendar'],
+    screens: ['/automation/[id]', '/settings/integrations/calendar'],
     frontendStatus: 'IMPLEMENTED + BACKEND PARTIAL',
     frontendBehaviour:
-      'Calendar actions are offered and configured, and **the device-calendar path genuinely works** — but only while the app is running, which the UI states rather than glosses. §11 forbids duplicating calendar integration logic and none is duplicated: the action calls Phase 16’s `exportEventToCalendar`, the single implementation, which already handles the event’s own timezone, DST, the duplicate-export conflict rule and partial success. An automation that writes to a *connected* calendar unattended needs the server, and that is this gap.',
+      'Since 27 Dec 2026 nobody is offered a calendar step: every run left it out. An automation that had one already goes on doing its other steps, and its page says what is left out and why. A member adds an event to their own calendar from the event’s page, through Phase 16’s `exportEventToCalendar`. An automation that writes to a calendar unattended needs the server, and that is this gap.',
     coverage: 'partial',
     existingBackendCapability: [
       '`lib/integrations/calendar.ts` is the one calendar implementation and is complete for a foreground, member-initiated export. The device provider writes for real where the native module is present.',
