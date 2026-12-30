@@ -45,6 +45,7 @@ import * as certifiedApi from '@/lib/api/automation-api';
 import * as access from '@/lib/automation/access';
 import { AUTOMATION_GAPS, AUTOMATION_GAP_PREFIX } from '@/config/automation-gaps';
 import { ACTION_CATALOG } from '@/lib/automation/actions';
+import { whyLeftOut } from '@/lib/automation/left-out';
 import { TRIGGER_CATALOG } from '@/lib/automation/triggers';
 import { CONDITION_CATALOG } from '@/lib/automation/conditions';
 import { TEMPLATE_CATALOG } from '@/lib/automation/templates';
@@ -694,8 +695,9 @@ describe('the gap register is internally consistent', () => {
     for (const trigger of TRIGGER_CATALOG) {
       if (trigger.support === 'BACKEND_GAP') expect(trigger.gapKey).not.toBeNull();
     }
+    // A step that every run leaves out says why, and has no notice.
     for (const action of ACTION_CATALOG) {
-      if (action.support === 'BACKEND_GAP') expect(action.gapKey).not.toBeNull();
+      if (action.support === 'BACKEND_GAP') expect(action.leftOut ?? action.gapKey).toBeTruthy();
     }
   });
 
@@ -742,6 +744,15 @@ describe('§32 · templates derive their support rather than declaring it', () =
         expect(ACTION_CATALOG.some((entry) => entry.key === action.key)).toBe(true);
       }
     }
+  });
+
+  it('no trigger offers a step that every run leaves out', () => {
+    const offered = TRIGGER_CATALOG.flatMap(({ key, supportedActions }) => supportedActions.map((action) => ({ key, action })));
+
+    expect(offered.length).toBeGreaterThan(100);
+    expect(offered.filter(({ key, action }) => whyLeftOut(action, key) !== null)).toEqual([]);
+    // There are some.
+    expect(ACTION_CATALOG.filter(({ key }) => whyLeftOut(key, 'manual.run') !== null)).toHaveLength(6);
   });
 
   it('every template’s actions are permitted by its trigger', () => {

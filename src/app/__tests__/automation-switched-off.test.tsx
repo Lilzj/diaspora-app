@@ -383,6 +383,74 @@ describe('the card, which says what is true of the automation', () => {
   });
 });
 
+describe('one with a step that Diaspora leaves out', () => {
+  const steps = (...keys: string[]) => keys.map((key) => ({ id: key, key, parameters: {} }));
+  const own = (over: Partial<AutomationDefinition>) => saved('user', { attentionReason: null, ...over });
+  /** What said that the step was ready, or that it was coming. */
+  const PROMISES = ['Works now', 'Waiting on Diaspora', 'Coming', 'Calendar', /Diaspora [^.]*\byet\b/, /still building/];
+
+  // The step is called available until the server is released that says it is not.
+  describe.each([
+    ['calls it available', true],
+    ['says that it is not', false],
+  ])('where the server %s', (_, isAvailable) => {
+    beforeEach(() => {
+      const actions = ['calendar.addEvent', 'calendar.updateEvent'].map((key) => ({
+        key, domain: 'events', isAvailable, unavailableReason: null, requiredCapability: null, allowedOwners: null,
+      }));
+      mock.onGet('/automations/catalog').reply(200, { data: { triggers: [], conditions: [], actions } });
+    });
+    const asSent = (part: string, support: AutomationDefinition['support']) =>
+      isAvailable ? {} : { support, gapIds: [part] };
+
+    it('says which, and that the rest is done', async () => {
+      const trigger = { key: 'event.updated', parameters: {} };
+      const actions = steps('notify.self', 'calendar.updateEvent');
+      await open(own({ status: 'ACTIVE', trigger, actions, ...asSent('calendar.updateEvent', 'PARTIAL') }), MEMBER);
+      await waitFor(() => expect(client.isFetching()).toBe(0));
+
+      expect(
+        screen.getByText('This will run whenever its trigger happens, but Diaspora leaves out “Update it in my calendar”.')
+      ).toBeTruthy();
+      expect(screen.getByText('Partly works')).toBeTruthy();
+      expect(screen.getByLabelText(/^Ready\. Tell me\./)).toBeTruthy();
+      expect(
+        screen.getByLabelText(/^Left out\. Update it in my calendar\. Diaspora cannot write to your calendar by itself/)
+      ).toBeTruthy();
+      for (const words of PROMISES) expect(screen.queryByText(words)).toBeNull();
+    });
+
+    it('does not offer to turn on one that has nothing else, and says why', async () => {
+      const trigger = { key: 'event.rsvpConfirmed', parameters: {} };
+      const actions = steps('calendar.addEvent');
+      const templateId = 'event-to-calendar';
+      const sent = asSent('calendar.addEvent', 'BACKEND_GAP');
+      await open(own({ status: 'PAUSED', trigger, actions, templateId, ...sent }), MEMBER);
+      await waitFor(() => expect(client.isFetching()).toBe(0));
+
+      expect(screen.getByText('Diaspora cannot do what this is for, so it would do nothing. You can delete it.')).toBeTruthy();
+      expect(screen.getByText('Does nothing')).toBeTruthy();
+      for (const words of PROMISES) expect(screen.queryByText(words)).toBeNull();
+
+      expect(button(TURN_ON)).toBeNull();
+      expect(screen.getByText('Turning this on would do nothing. You can set up a new one.')).toBeTruthy();
+      fireEvent.press(screen.getByRole('button', { name: 'Set up a new one' }));
+      expect(mockPush).toHaveBeenCalledWith(`/automation/create?scope=user&template=${templateId}`);
+    });
+  });
+
+  it.each([
+    ['can still be run by hand', ['notify.self', 'item.save'], 1],
+    ['cannot, when it has nothing else', ['item.save'], 0],
+  ])('%s', async (_, keys, buttons) => {
+    const trigger = { key: 'manual.run', parameters: {} };
+    await open(own({ status: 'ACTIVE', trigger, actions: steps(...keys) }), MEMBER);
+
+    expect(button('Pause this automation')).toBeTruthy();
+    expect(screen.queryAllByRole('button', { name: 'Run it now' })).toHaveLength(buttons);
+  });
+});
+
 describe('a button the platform would refuse', () => {
   it('is not there on a finished one, which opens the builder on the same template instead', async () => {
     const finished = { status: 'EXPIRED', attentionReason: FINISHED, templateId: 'event-reminder' } as const;

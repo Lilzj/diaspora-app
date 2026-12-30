@@ -80,11 +80,11 @@ import type { StatusTone } from '@/lib/domain/status-tone';
  * be derived from its parts rather than declared and drifting.
  *
  *   `CONNECTED`    a certified backend contract carries this end to end.
- *   `PARTIAL`      part of it is real; the rest is completed by an adapter.
- *   `DEVELOPMENT`  the device can do it locally, in this build, for real —
- *                  a device-calendar write, a deep link. Not simulated, but
- *                  not server-side either, so it cannot survive the app being
- *                  closed and cannot be scheduled.
+ *   `PARTIAL`      part of it is real. Of a whole automation: a run does some
+ *                  of its steps and leaves out the others.
+ *   `DEVELOPMENT`  the device can do it locally, in this build, for real. Not
+ *                  simulated, but not server-side either, so it cannot survive
+ *                  the app being closed and cannot be scheduled.
  *   `BACKEND_GAP`  nothing behind it. The UX is complete; the execution is not.
  */
 export type AutomationSupportStatus = 'CONNECTED' | 'PARTIAL' | 'DEVELOPMENT' | 'BACKEND_GAP';
@@ -139,7 +139,7 @@ export type AutomationStatus =
  * The state of one attempt.
  *
  * `PARTIALLY_COMPLETED` is not a nicety. An automation with three actions where
- * the push landed and the calendar write failed is neither a success nor a
+ * the push landed and the email failed is neither a success nor a
  * failure, and §38 requires the difference to be shown. A boolean here would
  * force one of two lies.
  *
@@ -544,6 +544,12 @@ export interface AutomationActionDefinition {
   support: AutomationSupportStatus;
   gapKey: string | null;
   /**
+   * Why every run leaves this step out, in a sentence. Absent where Diaspora does it.
+   *
+   * No trigger offers such a step. It is still defined for the automations that have one already.
+   */
+  leftOut?: string;
+  /**
    * The notification channel this produces, when it produces one.
    *
    * §28 and §73: automation actions flow through B13's existing notification
@@ -890,8 +896,10 @@ export interface AutomationDependency {
    * `missing`  the member must do something — connect a calendar, grant push.
    * `gap`      the platform must do something. Not the member's problem, and
    *            never rendered as an error against them. §55 · §77.
+   * `leftOut`  nobody does anything. A run passes over this step and does the
+   *            others (`lib/automation/left-out.ts`).
    */
-  state: 'met' | 'missing' | 'gap';
+  state: 'met' | 'missing' | 'gap' | 'leftOut';
   detail: string;
   /** What tapping this does, when there is something to do. */
   actionLabel: string | null;

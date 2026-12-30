@@ -45,7 +45,6 @@ function accessWith(reach: { canReachMembers: boolean; reachRefusal: string | nu
 function contextWith(access: AutomationAccess): DependencyContext {
   return {
     access,
-    connectedIntegrations: [],
     pushEnabled: true,
     emailVerified: true,
     enabledChannels: ['InApp', 'Push', 'Email'],
@@ -56,7 +55,7 @@ function contextWith(access: AutomationAccess): DependencyContext {
     // fallback, and the one thing this suite is not about.
     servedSupport: undefined,
     hasScheduler: true,
-  } as DependencyContext;
+  };
 }
 
 function draftWith(actionKey: string): AutomationDraft {
