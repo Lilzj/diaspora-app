@@ -240,6 +240,24 @@ describe('the buttons that can work', () => {
     });
   });
 
+  it.each(NOT_RUNNING)('does not turn on one of which Diaspora does nothing, when it is %s', (status) => {
+    const doing = (...keys: string[]) =>
+      automation('user', null, { status, actions: keys.map((key) => ({ id: key, key, parameters: {} })) });
+
+    for (const access of [MEMBER, noAutomationAccess()]) {
+      expect(nextStep(doing('calendar.addEvent', 'item.save'), access)).toEqual({
+        button: 'setUpNew',
+        canTest: true,
+        note: 'Turning this on would do nothing. You can set up a new one.',
+      });
+      // One step that it does is enough.
+      expect(nextStep(doing('calendar.addEvent', 'notify.self'), access).button).toBe('turnOn');
+      // This build cannot say of a trigger that it does not know whether it brings a date.
+      const newer = { ...doing('reminder.schedule'), trigger: { key: 'event.somethingNewer', parameters: {} } };
+      expect(nextStep(newer, access).button).toBe('turnOn');
+    }
+  });
+
   it.each([...GROUPS, ...OWN])('never turns a finished one on, as a %s’s, whoever is reading', (ownerKind) => {
     for (const access of [COMMUNITY_ADMIN, MEMBER, answered(), noAutomationAccess()]) {
       for (const reason of [...FINISHED, null]) {

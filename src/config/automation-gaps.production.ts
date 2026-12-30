@@ -1286,7 +1286,7 @@ export const AUTOMATION_GAPS: Record<string, AutomationGap> = {
     feature: '§11 Calendar Automations · §54 Integration Dependencies',
     triggerKeys: [],
     actionKeys: ['calendar.addEvent', 'calendar.updateEvent', 'calendar.removeEvent'],
-    screens: ['/automation/create', '/settings/integrations/calendar'],
+    screens: ['/automation/[id]', '/settings/integrations/calendar'],
     frontendStatus: 'IMPLEMENTED + BACKEND PARTIAL',
     frontendBehaviour:
       '',
