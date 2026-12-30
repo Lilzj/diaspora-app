@@ -29,11 +29,11 @@
 //
 // `GET /automations/templates` also carries a `support`, and the first fix used
 // it. That was wrong: **the two catalogues share ids without sharing
-// definitions.** The deployment's `event-changed` only tells the member; this
-// build's also changes the entry in their calendar. A right answer for such a
-// pair is a coincidence, and a coincidence is not a basis for a capability
-// claim. The catalogue answers per part — the granularity the client's own
-// templates are assembled at.
+// definitions.** The deployment's `event-changed` only tells the member; until
+// 27 Dec 2026 this build's was also to change the entry in their calendar. A
+// right answer for such a pair is a coincidence, and a coincidence is not a
+// basis for a capability claim. The catalogue answers per part — the
+// granularity the client's own templates are assembled at.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import {
@@ -110,18 +110,16 @@ describe('the deployment’s catalogue decides a part’s status', () => {
 describe('a template’s badge is the weakest of its parts, resolved', () => {
   const template = TEMPLATE_CATALOG.find((t) => t.id === 'event-changed')!;
 
-  it('finds the template the comment above is about', () => {
-    // If this build ever changes what `event-changed` does, that comment is stale
-    // and this test says so.
+  it('is about a template of these two parts', () => {
     expect(template.trigger.key).toBe('event.updated');
-    expect(template.actions.map((a) => a.key)).toEqual(['notify.self', 'calendar.updateEvent']);
+    expect(template.actions.map((a) => a.key)).toEqual(['notify.self']);
   });
 
   it('reads connected when the deployment runs every part', () => {
     const lookup = servedSupportLookup(
       catalog({
         triggers: [entry('event.updated', true)],
-        actions: [entry('notify.self', true), entry('calendar.updateEvent', true)],
+        actions: [entry('notify.self', true)],
       }),
     );
 
@@ -134,7 +132,7 @@ describe('a template’s badge is the weakest of its parts, resolved', () => {
     const lookup = servedSupportLookup(
       catalog({
         triggers: [entry('event.updated', true)],
-        actions: [entry('notify.self', true), entry('calendar.updateEvent', false)],
+        actions: [entry('notify.self', false)],
       }),
     );
 
@@ -145,13 +143,13 @@ describe('a template’s badge is the weakest of its parts, resolved', () => {
     expect(templateSupportFrom(template, servedSupportLookup(null))).toBe(template.support);
   });
 
-  it('marks only what writes to a calendar until there is one: all the others run', () => {
+  it('marks none until there is one: they all run', () => {
     const marked = TEMPLATE_CATALOG.filter(
       (entry) => templateSupportFrom(entry, servedSupportLookup(null)) !== 'CONNECTED'
     );
 
     expect(TEMPLATE_CATALOG.length).toBeGreaterThan(10);
-    expect(marked.map(({ id }) => id)).toEqual(['event-to-calendar', 'event-changed']);
+    expect(marked.map(({ id }) => id)).toEqual([]);
   });
 });
 

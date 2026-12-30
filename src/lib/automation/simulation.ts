@@ -63,6 +63,7 @@ import { actionDefinition } from './actions';
 import { conditionDefinition } from './conditions';
 import { triggerDefinition } from './triggers';
 import { describeCondition } from './dependencies';
+import { whyLeftOut } from './left-out';
 import { resolvePartSupport, type ServedSupportLookup } from './served-support';
 
 export interface SimulationContext {
@@ -146,6 +147,23 @@ export function simulate(draft: AutomationDraft, context: SimulationContext): Au
         suppressionReason: null,
         failureKind: 'invalidConfiguration' as const,
         message: 'This action is not recognised by this version of the app.',
+        resultRef: null,
+        completedAt: startedAt,
+      };
+    }
+
+    const leftOut = whyLeftOut(action.key, draft.trigger?.key);
+    if (leftOut) {
+      wouldHaveDone.push({ actionKey: action.key, label, reason: leftOut });
+
+      return {
+        actionId: action.id,
+        actionKey: action.key,
+        label,
+        status: 'skipped' as const,
+        suppressionReason: null,
+        failureKind: null,
+        message: leftOut,
         resultRef: null,
         completedAt: startedAt,
       };

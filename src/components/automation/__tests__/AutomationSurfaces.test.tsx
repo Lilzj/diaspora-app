@@ -176,6 +176,18 @@ describe('§70 · support status is a separate, visible answer', () => {
   });
 });
 
+describe('§70 · a saved automation is there already, so nothing of it is “coming”', () => {
+  it.each([
+    ['PARTIAL', 'Partly works', 'Diaspora does some of this and leaves out the rest.'],
+    ['BACKEND_GAP', 'Does nothing', 'Diaspora cannot do any of this.'],
+  ] as const)('says of %s what comes of it: %s', (support, word, explained) => {
+    renderWithTheme(<SupportBadge support={support} saved />);
+
+    expect(screen.getByText(word)).toBeTruthy();
+    expect(screen.getByLabelText(`${word}. ${explained}`)).toBeTruthy();
+  });
+});
+
 describe('§70 · in a list, only a part that does not fully work is marked (visual audit, Wave 3f)', () => {
   // The builder drew "Works now" on every trigger and every action, seven green
   // tags down one screen: a tag on every row distinguishes nothing.
@@ -253,7 +265,7 @@ describe('§55 · the gap notice blames nobody, and keeps its code off the scree
 
 // ═════════════════════════════════════════════════════════════════════════════
 
-describe('§55 · §62 · the dependency list distinguishes its three states in words', () => {
+describe('§55 · §62 · the dependency list distinguishes its four states in words', () => {
   const dependencies: AutomationDependency[] = [
     {
       kind: 'trigger',
@@ -285,16 +297,27 @@ describe('§55 · §62 · the dependency list distinguishes its three states in 
       gapId: 'FRONTEND-PHASE18-GAP-024',
       blocksActivation: false,
     },
+    {
+      kind: 'action',
+      label: 'Update it in my calendar',
+      state: 'leftOut',
+      detail: 'Diaspora cannot write to your calendar by itself, so this is left out.',
+      actionLabel: null,
+      actionRoute: null,
+      gapId: null,
+      blocksActivation: false,
+    },
   ];
 
   it('announces each state as a word before the label', () => {
     renderWithTheme(<DependencyList dependencies={dependencies} />);
 
     // §62: the list has to be comprehensible without the icons, which are the
-    // only visual difference between the three states.
+    // only visual difference between the four states.
     expect(screen.getByLabelText(/^Ready\. A new job is posted/)).toBeTruthy();
     expect(screen.getByLabelText(/^Needs your attention\. Calendar/)).toBeTruthy();
     expect(screen.getByLabelText(/^Coming later\. Tell the community/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Left out\. Update it in my calendar/)).toBeTruthy();
   });
 
   it('offers a route only where the member can act', () => {
@@ -405,6 +428,7 @@ describe('§6 · a row in the list says why the platform stopped an automation',
       scope: { ownerKind },
       trigger: { key: 'community.memberJoined', parameters: {} },
       conditions: [],
+      actions: [{ id: 's1', key: 'notify.community', parameters: {} }],
       schedule: null,
       support: 'CONNECTED',
       lastRunStatus: 'FAILED',
@@ -443,6 +467,37 @@ describe('§6 · a row in the list says why the platform stopped an automation',
     let node = screen.getByText(reason, drawn);
     while (!/rounded-md/.test(String(node.props.className ?? ''))) node = node.parent!;
     expect(String(node.props.className)).toContain(fill);
+  });
+
+  it.each([
+    ['PARTIAL', 'Partly works'],
+    ['BACKEND_GAP', 'Does nothing'],
+  ] as const)('says of one that is %s what is drawn on it, to a screen reader too', (support, word) => {
+    expect(row('community', { status: 'ACTIVE', attentionReason: null, lastRunStatus: null, support })).toBe(
+      `Welcome new members. Active. ${word}. Someone joins the community`
+    );
+    expect(screen.getByText(word, drawn)).toBeTruthy();
+  });
+
+  // The server may not have it yet that it leaves a step out, and never says so of a reminder without a date.
+  it.each([
+    ['a step that is left out', ['notify.self', 'calendar.updateEvent'], 'Partly works'],
+    ['a reminder where there is no date', ['notify.self', 'reminder.schedule'], 'Partly works'],
+    ['nothing else', ['calendar.updateEvent', 'reminder.schedule'], 'Does nothing'],
+  ])('goes by the steps of one with %s, whatever the server calls it', (_, keys, word) => {
+    const over: Partial<AutomationDefinition> = {
+      status: 'ACTIVE',
+      attentionReason: null,
+      lastRunStatus: null,
+      support: 'CONNECTED',
+      trigger: { key: 'savedSearch.newMatch', parameters: {} },
+      actions: keys.map((key) => ({ id: key, key, parameters: {} })),
+    };
+
+    expect(row('user', over)).toBe(
+      `Welcome new members. Active. ${word}. Something new matches what I am looking for`
+    );
+    expect(screen.getByText(word, drawn)).toBeTruthy();
   });
 
   it('says nothing more of one that was not stopped', () => {

@@ -85,39 +85,19 @@ const SEEDS: TemplateSeed[] = [
   },
 
   {
-    id: 'event-to-calendar',
-    name: 'Put events I register for in my calendar',
-    description:
-      'When you register for an event, it is added to your calendar with the right time zone.',
-    category: 'reminders',
-    domain: 'events',
-    trigger: { key: 'event.rsvpConfirmed', parameters: {} },
-    conditions: [],
-    actions: [{ id: 'a1', key: 'calendar.addEvent', parameters: {} }],
-    schedule: null,
-    fields: [],
-    allowedOwners: ['user'],
-    requiredCapabilities: [],
-    requiredIntegrations: ['calendar'],
-  },
-
-  {
     id: 'event-changed',
     name: 'Tell me if an event I saved moves',
-    description: 'If the time, date or place changes, you hear about it — and your calendar is updated.',
+    description: 'If the time, date or place changes, you hear about it.',
     category: 'reminders',
     domain: 'events',
     trigger: { key: 'event.updated', parameters: {} },
     conditions: [],
-    actions: [
-      { id: 'a1', key: 'notify.self', parameters: {} },
-      { id: 'a2', key: 'calendar.updateEvent', parameters: {} },
-    ],
+    actions: [{ id: 'a1', key: 'notify.self', parameters: {} }],
     schedule: null,
     fields: [],
     allowedOwners: ['user'],
     requiredCapabilities: [],
-    requiredIntegrations: ['calendar'],
+    requiredIntegrations: [],
   },
 
   // ═══════════════════════════════════════════════════════════════════════════

@@ -8,7 +8,7 @@
 // Status and support answer different questions, and an automation can be
 // ACTIVE + BACKEND_GAP — switched on, and unable to run. A single badge would
 // have to pick one of those to say, and either choice is a lie: "Active" implies
-// it works; "Coming" implies the member has not finished.
+// it works; "Does nothing" implies that nobody switched it on.
 //
 // ── §62, and the accessibility decision worth explaining ─────────────────────
 //
@@ -28,13 +28,14 @@ import { Notice } from '@/components/Notice';
 import { useTheme } from '@/design-system';
 import { triggerDefinition } from '@/lib/automation/triggers';
 import { whyItStopped } from '@/lib/automation/authority';
+import { supportOf } from '@/lib/automation/left-out';
 import { describeSchedule } from '@/lib/automation/schedule';
 import {
   AUTOMATION_RUN_PRESENTATION,
   AUTOMATION_STATUS_PRESENTATION,
   type AutomationDefinition,
 } from '@/types/automation';
-import { AutomationStatusBadge, isLimitedSupport, SupportBadge } from './AutomationNotices';
+import { AutomationStatusBadge, isLimitedSupport, SupportBadge, supportInWords } from './AutomationNotices';
 
 export interface AutomationRowProps {
   automation: AutomationDefinition;
@@ -79,11 +80,13 @@ export const AutomationRow = memo(function AutomationRow({
   }, [automation.lastRunStatus]);
 
   const whyStopped = whyItStopped(automation);
+  const support = supportOf(automation);
 
   const accessibilityLabel = useMemo(() => {
     const parts = [
       automation.name,
       AUTOMATION_STATUS_PRESENTATION[automation.status].accessibilityLabel,
+      isLimitedSupport(support) ? supportInWords(support, true).label : '',
       subtitle,
     ];
     if (whyStopped) parts.push(whyStopped);
@@ -91,7 +94,7 @@ export const AutomationRow = memo(function AutomationRow({
     if (automation.isSimulated) parts.push('Simulated');
     // Not `join('. ')`: the reason is a sentence and brings its own full stop.
     return parts.filter(Boolean).reduce((said, part) => spoken(said, part));
-  }, [automation, subtitle, whyStopped, lastRun]);
+  }, [automation, support, subtitle, whyStopped, lastRun]);
 
   return (
     <Card
@@ -142,9 +145,9 @@ export const AutomationRow = memo(function AutomationRow({
           />
         </View>
         {/* Marked only when it does not fully work: see `isLimitedSupport`. */}
-        {isLimitedSupport(automation.support) ? (
+        {isLimitedSupport(support) ? (
           <View className="mr-1.5 mb-1">
-            <SupportBadge support={automation.support} compact />
+            <SupportBadge support={support} compact saved />
           </View>
         ) : null}
 

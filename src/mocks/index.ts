@@ -432,8 +432,7 @@ export function initMocks(): void {
   // §28 forbids a second notification system, every automation action names a
   // real B13 channel and category, and `automation-api.ts` reads the live
   // preference contract registered above. Phase 16's calendar is untouched for
-  // the same reason — §11 forbids a second calendar implementation and the
-  // calendar action calls Phase 16's single `exportEventToCalendar`.
+  // the same reason — §11 forbids a second calendar implementation.
   //
   // This call registers nothing in a release build — see
   // `src/config/automation-gaps.ts`.

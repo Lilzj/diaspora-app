@@ -20,9 +20,9 @@
 // ── §54, and why the dependency list is here at all ──────────────────────────
 //
 // An automation's own preview lists what *it* needs. This screen lists what
-// automation as a whole needs, so a member whose calendar connection has
-// lapsed can find out here rather than by opening four automations and reading
-// four identical warnings.
+// automation as a whole needs, so a member can find out here that something is
+// not running rather than by opening four automations and reading four
+// identical warnings.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
@@ -166,7 +166,6 @@ export default function AutomationSettingsScreen() {
                   available={support?.hasSavedSearchEvaluation ?? false}
                 />
                 <CapabilityRow label="Notifying you" available={support?.hasNotificationInbox ?? false} />
-                <CapabilityRow label="Adding to your phone’s calendar" available={support?.hasDeviceCalendar ?? false} />
               </Card>
             ) : (
               <Notice

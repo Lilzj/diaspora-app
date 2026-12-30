@@ -50,6 +50,7 @@ import {
   RunRow,
 } from '@/components/automation';
 import { belongsToAGroup, deleteWarning, describeStop, nextStep, pauseWarning } from '@/lib/automation/authority';
+import { doesNothing } from '@/lib/automation/left-out';
 import { triggerDefinition } from '@/lib/automation/triggers';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { toAutomationError, type AutomationError } from '@/lib/automation/errors';
@@ -234,8 +235,10 @@ export default function AutomationDetailScreen() {
           {/* "I run it myself" (16 Dec 2026): the only way such an automation
               ever runs, so it sits where its runs are listed. Only while it is
               on: a paused automation offers "Turn on" as its one primary
-              action, and this one would be refused. */}
-          {automation.status === 'ACTIVE' && triggerDefinition(automation.trigger.key)?.delivery === 'manual' ? (
+              action, and this one would be refused. Not where nothing would
+              come of it. */}
+          {automation.status === 'ACTIVE' && triggerDefinition(automation.trigger.key)?.delivery === 'manual' &&
+          !doesNothing(automation) ? (
             <View className="mb-3">
               <Button
                 label="Run it now"

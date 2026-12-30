@@ -282,7 +282,7 @@ export function useAutomationAudience(
  * Everything the dependency check needs about the world.
  *
  * Assembled here so a screen does not have to know that "which channels are on"
- * comes from B13 and "is a calendar connected" comes from Phase 16's registry.
+ * comes from B13 and "what can Diaspora do" from the automation catalogue.
  *
  * `now` is captured once per render of the consuming screen rather than read
  * inside the check, so a preview does not change between two reads in one
@@ -303,9 +303,6 @@ export function useDependencyContext(scope: AutomationScope): DependencyContext 
   return useMemo(
     () => ({
       access: access.provenance === 'server' ? access : null,
-      // Phase 16 owns the real answer; until a calendar connection exists this
-      // is the device calendar only, which `automation-api.ts` reports.
-      connectedIntegrations: support?.hasDeviceCalendar ? ['calendar'] : [],
       pushEnabled: support?.enabledChannels.includes('Push') ?? false,
       emailVerified: support?.enabledChannels.includes('Email') ?? false,
       enabledChannels: support?.enabledChannels ?? ['InApp'],

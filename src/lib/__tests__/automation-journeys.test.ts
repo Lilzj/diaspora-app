@@ -75,7 +75,6 @@ const COMMUNITY: AutomationScope = {
 function context(overrides: Partial<DependencyContext> = {}): DependencyContext {
   return {
     access: ACCESS,
-    connectedIntegrations: ['calendar'],
     pushEnabled: true,
     emailVerified: true,
     enabledChannels: ['InApp', 'Push', 'Email'],
@@ -557,24 +556,21 @@ describe('Journey 9 · configuration completes, the gap is visible, nothing fals
   });
 
   it('a missing member-fixable dependency blocks, unlike a gap', () => {
-    const calendarDraft: AutomationDraft = {
+    const emailDraft: AutomationDraft = {
       ...draft,
       trigger: { key: 'event.rsvpConfirmed', parameters: {} },
       conditions: [],
-      actions: [{ id: 'a1', key: 'calendar.addEvent', parameters: {} }],
+      actions: [{ id: 'a1', key: 'notify.email', parameters: {} }],
     };
 
-    const preview = buildPreview(
-      calendarDraft,
-      context({ connectedIntegrations: [], enabledChannels: ['InApp'] })
-    );
+    const preview = buildPreview(emailDraft, context({ emailVerified: false }));
 
-    const calendar = preview.dependencies.find((entry) => entry.label === 'Calendar');
-    expect(calendar).toBeDefined();
-    expect(calendar!.state).toBe('missing');
+    const email = preview.dependencies.find((entry) => entry.label === 'Email');
+    expect(email).toBeDefined();
+    expect(email!.state).toBe('missing');
     // A member *can* fix this, so it gets a route — the difference from a gap,
     // which gets none.
-    expect(calendar!.actionRoute).toBe('/settings/integrations/calendar');
+    expect(email!.actionRoute).toBe('/settings/integrations/email');
   });
 });
 
