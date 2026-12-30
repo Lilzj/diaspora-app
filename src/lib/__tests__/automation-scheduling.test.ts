@@ -553,7 +553,6 @@ describe('a schedule says whether this deployment will run it', () => {
 
   const context = (servedSupport?: ServedSupportLookup) => ({
     access: null,
-    connectedIntegrations: [],
     pushEnabled: false,
     emailVerified: false,
     enabledChannels: ['InApp'],

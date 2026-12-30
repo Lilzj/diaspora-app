@@ -1,7 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Action catalogue (Frontend Phase 18, §10 · §28 · §48)
 //
-// Every THEN the builder can offer.
+// Every THEN an automation can have. A trigger's `supportedActions` says which
+// of them the builder offers.
 //
 // ── The three absences, which are the most important thing in this file ──────
 //
@@ -36,10 +37,10 @@
 // closed. A `server` action can. Rendering both as "this will happen" would be
 // true of only half of them.
 //
-// The device-calendar write is the interesting case: it is genuinely `client`,
-// genuinely works today, and genuinely cannot fire unattended. The builder says
-// so rather than letting a member set a reminder that silently needs the app
-// open. Unattended calendar writing is GAP-025 and is a different action.
+// Nothing in the app does the `client` ones: an automation runs on the server,
+// which skips them. So they carry `leftOut`, and no trigger offers them. Writing
+// to a calendar unattended is GAP-025. A member adds an event to theirs from the
+// event's own page.
 //
 // ── `repeatRisk`, and §39 ────────────────────────────────────────────────────
 //
@@ -77,6 +78,9 @@ const SELF_OWNERS: AutomationOwnerKind[] = [
   'landlord',
   'seller',
 ];
+
+const NO_CALENDAR =
+  'Diaspora cannot write to your calendar by itself, so this is left out. You can add an event to it from the event’s own page.';
 
 export const ACTION_CATALOG: AutomationActionDefinition[] = [
   // ═══════════════════════════════════════════════════════════════════════════
@@ -226,22 +230,18 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     key: 'calendar.addEvent',
     domain: 'events',
     label: 'Add it to my calendar',
-    description:
-      'Adds it to a calendar you have connected. On your phone’s own calendar this works while the app is open; unattended adding needs the platform.',
-    // Genuinely the device's own work when the device calendar is the target,
-    // and it calls Phase 16's single `exportEventToCalendar`. §11 forbids
-    // duplicating calendar logic and none is duplicated here.
+    description: 'Adds it to your calendar.',
     executor: 'client',
     // A second write is a second entry in somebody's calendar. The most visible
     // failure this integration has, and never retried automatically.
     repeatRisk: 'visible',
-    // The server lists all three calendar actions as available and skips them at every run: nothing there writes to a
-    // calendar yet. `automation-support-drift.test.ts` fails once something does.
-    support: 'PARTIAL',
+    // Nothing on the server writes to a calendar. `automation-support-drift.test.ts` fails once something does.
+    support: 'BACKEND_GAP',
     gapKey: 'automationCalendarWrite',
+    leftOut: NO_CALENDAR,
     notificationChannel: null,
     notificationCategoryKey: null,
-    requiredIntegrations: ['calendar'],
+    requiredIntegrations: [],
     requiredCapability: null,
     reachesOtherPeople: false,
     requiresPerRunConfirmation: false,
@@ -256,13 +256,11 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     executor: 'client',
     repeatRisk: 'deduplicated',
     support: 'BACKEND_GAP',
-    // Updating needs a record of which Diaspora event maps to which external
-    // entry, and nothing holds one — so this is a gap even though the *write*
-    // half works. Marking it PARTIAL would imply an update is possible today.
     gapKey: 'automationCalendarWrite',
+    leftOut: NO_CALENDAR,
     notificationChannel: null,
     notificationCategoryKey: null,
-    requiredIntegrations: ['calendar'],
+    requiredIntegrations: [],
     requiredCapability: null,
     reachesOtherPeople: false,
     requiresPerRunConfirmation: false,
@@ -278,9 +276,10 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     repeatRisk: 'safe',
     support: 'BACKEND_GAP',
     gapKey: 'automationCalendarWrite',
+    leftOut: NO_CALENDAR,
     notificationChannel: null,
     notificationCategoryKey: null,
-    requiredIntegrations: ['calendar'],
+    requiredIntegrations: [],
     requiredCapability: null,
     reachesOtherPeople: false,
     requiresPerRunConfirmation: false,
@@ -289,7 +288,7 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // ON-DEVICE — the phone's part, not the server's
+  // LEFT OUT, as the three before them are
   // ═══════════════════════════════════════════════════════════════════════════
 
   {
@@ -299,9 +298,9 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     description: 'Adds it to your saved items so you can find it later.',
     executor: 'client',
     repeatRisk: 'safe',
-    // It is the member's own list and needs no platform capability.
-    support: 'CONNECTED',
+    support: 'BACKEND_GAP',
     gapKey: null,
+    leftOut: 'Diaspora cannot save it for you by itself, so this is left out. You can save it when you open it.',
     notificationChannel: null,
     notificationCategoryKey: null,
     requiredIntegrations: [],
@@ -318,8 +317,9 @@ export const ACTION_CATALOG: AutomationActionDefinition[] = [
     description: 'Takes you straight to the right place in the app when you tap the notification.',
     executor: 'client',
     repeatRisk: 'safe',
-    support: 'CONNECTED',
+    support: 'BACKEND_GAP',
     gapKey: null,
+    leftOut: 'Diaspora cannot open a screen on your phone by itself, so this is left out.',
     notificationChannel: null,
     notificationCategoryKey: null,
     requiredIntegrations: [],
