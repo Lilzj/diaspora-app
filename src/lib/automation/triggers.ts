@@ -102,15 +102,12 @@ const LISTING_CONDITIONS = ['country', 'neighbourhood', 'category', 'priceBelow'
  * `automation-boundary.test.ts`, which asserts every template's actions against
  * its trigger for exactly this reason.
  */
-const NOTIFY_SELF = [
-  'notify.self',
-  'notify.push',
-  'notify.email',
-  'reminder.schedule',
-  'open.deepLink',
-  'item.save',
-];
-const NOTIFY_SELF_AND_CALENDAR = [...NOTIFY_SELF, 'calendar.addEvent', 'calendar.updateEvent'];
+const NOTIFY_SELF = ['notify.self', 'notify.push', 'notify.email'];
+/**
+ * A reminder counts back from a date, so it is offered only where the server sends one along.
+ * `automation-support-drift.test.ts` reads the server's source for it.
+ */
+const NOTIFY_SELF_AND_REMIND = [...NOTIFY_SELF, 'reminder.schedule'];
 const NOTIFY_COMMUNITY = ['notify.community', 'notify.self'];
 
 const NOTIFY_ORGANIZATION = ['notify.organization', 'notify.self'];
@@ -125,7 +122,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     domain: 'notifications',
     label: 'I run it myself',
     description:
-      'Nothing happens on its own. You open the automation and run it when you want to. Works today, in every build.',
+      'Nothing happens on its own. You open the automation and run it when you want to.',
     delivery: 'manual',
     // CONNECTED and not a gap: running something yourself needs no platform
     // capability.
@@ -133,7 +130,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: null,
     gapKey: null,
     supportedConditions: [],
-    supportedActions: [...NOTIFY_SELF, 'calendar.addEvent'],
+    supportedActions: NOTIFY_SELF,
     allowedOwners: ['user', 'creator', 'provider', 'employer', 'landlord', 'seller'],
     requiredCapability: null,
     requiredIntegrations: [],
@@ -157,7 +154,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: null,
     gapKey: 'eventReminders',
     supportedConditions: ['country', 'category'],
-    supportedActions: NOTIFY_SELF_AND_CALENDAR,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: SELF,
     requiredCapability: null,
     requiredIntegrations: [],
@@ -176,7 +173,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: 'EventPublished',
     gapKey: 'eventTriggers',
     supportedConditions: ['country', 'eventType'],
-    supportedActions: NOTIFY_SELF_AND_CALENDAR,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: SELF,
     requiredCapability: null,
     requiredIntegrations: [],
@@ -194,7 +191,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: 'EventUpdated',
     gapKey: 'eventTriggers',
     supportedConditions: [],
-    supportedActions: [...NOTIFY_SELF, 'calendar.updateEvent'],
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: SELF,
     requiredCapability: null,
     requiredIntegrations: [],
@@ -211,7 +208,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: 'EventCancelled',
     gapKey: 'eventTriggers',
     supportedConditions: [],
-    supportedActions: [...NOTIFY_SELF, 'calendar.removeEvent'],
+    supportedActions: NOTIFY_SELF,
     allowedOwners: SELF,
     requiredCapability: null,
     requiredIntegrations: [],
@@ -229,7 +226,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: 'EventRegistrationConfirmed',
     gapKey: 'eventTriggers',
     supportedConditions: [],
-    supportedActions: NOTIFY_SELF_AND_CALENDAR,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: SELF,
     requiredCapability: null,
     requiredIntegrations: [],
@@ -246,7 +243,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: 'EventOccurrenceRescheduled',
     gapKey: 'eventTriggers',
     supportedConditions: [],
-    supportedActions: [...NOTIFY_SELF, 'calendar.updateEvent'],
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: SELF,
     requiredCapability: null,
     requiredIntegrations: [],
@@ -325,7 +322,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: null,
     gapKey: 'jobTriggers',
     supportedConditions: ['country', 'category'],
-    supportedActions: NOTIFY_SELF,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: SELF,
     requiredCapability: null,
     requiredIntegrations: [],
@@ -398,7 +395,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: null,
     gapKey: 'marketplaceTriggers',
     supportedConditions: [],
-    supportedActions: NOTIFY_SELF,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: SELLER,
     requiredCapability: 'automations.seller',
     requiredIntegrations: [],
@@ -416,7 +413,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: 'OfferReceived',
     gapKey: 'marketplaceTriggers',
     supportedConditions: [],
-    supportedActions: NOTIFY_SELF,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: SELLER,
     requiredCapability: 'automations.seller',
     requiredIntegrations: [],
@@ -450,7 +447,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: null,
     gapKey: 'marketplaceTriggers',
     supportedConditions: [],
-    supportedActions: NOTIFY_SELF,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: SELLER,
     requiredCapability: 'automations.seller',
     requiredIntegrations: [],
@@ -507,7 +504,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: null,
     gapKey: 'housingTriggers',
     supportedConditions: [],
-    supportedActions: NOTIFY_SELF_AND_CALENDAR,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: SELF,
     requiredCapability: null,
     requiredIntegrations: [],
@@ -680,7 +677,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: 'GuidePublished',
     gapKey: 'guideTriggers',
     supportedConditions: ['country', 'category'],
-    supportedActions: [...NOTIFY_SELF],
+    supportedActions: NOTIFY_SELF,
     allowedOwners: SELF,
     requiredCapability: null,
     requiredIntegrations: [],
@@ -902,7 +899,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: null,
     gapKey: 'monetizationTriggers',
     supportedConditions: [],
-    supportedActions: NOTIFY_SELF,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: ['user', 'creator', 'provider', 'employer', 'landlord', 'seller'],
     requiredCapability: null,
     requiredIntegrations: [],
@@ -919,7 +916,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: null,
     gapKey: 'monetizationTriggers',
     supportedConditions: [],
-    supportedActions: NOTIFY_SELF,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: ['creator', 'provider', 'employer', 'landlord', 'seller'],
     requiredCapability: null,
     requiredIntegrations: [],
@@ -975,7 +972,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     backendEvent: null,
     gapKey: 'providerTriggers',
     supportedConditions: [],
-    supportedActions: NOTIFY_SELF,
+    supportedActions: NOTIFY_SELF_AND_REMIND,
     allowedOwners: PROVIDER,
     requiredCapability: 'automations.provider',
     requiredIntegrations: [],

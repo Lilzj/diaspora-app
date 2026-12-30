@@ -52,7 +52,7 @@ import {
   type AutomationStatus,
   type AutomationSupportStatus,
 } from '@/types/automation';
-import { Icon, type IconTone } from '@/components/Icon';
+import { Icon, type IconName, type IconTone } from '@/components/Icon';
 import { openLocationSwitch, UseMyLocationButton } from './UseMyLocationButton';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -220,8 +220,8 @@ const SUPPORT_PRESENTATION: Record<
     tone: 'positive',
   },
   PARTIAL: {
-    label: 'Partly ready',
-    description: 'Some of this works and some of it is still being built.',
+    label: 'Partly works',
+    description: 'Diaspora does some of this and leaves out the rest.',
     tone: 'warning',
   },
   // Partly working: it runs only while the app is open (`status-tone.ts`). It was drawn in blue.
@@ -237,9 +237,23 @@ const SUPPORT_PRESENTATION: Record<
   },
 };
 
+/** Of a saved automation. It is there already and nothing comes of it, so it is not "Coming". */
+const DOES_NOTHING: (typeof SUPPORT_PRESENTATION)['BACKEND_GAP'] = {
+  label: 'Does nothing',
+  description: 'Diaspora cannot do any of this.',
+  tone: 'warning',
+};
+
+/** The words of the badge below, for a row that is read out as one. */
+export function supportInWords(support: AutomationSupportStatus, saved = false) {
+  return saved && support === 'BACKEND_GAP' ? DOES_NOTHING : SUPPORT_PRESENTATION[support];
+}
+
 export interface SupportBadgeProps {
   support: AutomationSupportStatus;
   compact?: boolean;
+  /** Whether it is about a saved automation, and not about a part or one still to be set up. */
+  saved?: boolean;
 }
 
 /**
@@ -249,8 +263,8 @@ export interface SupportBadgeProps {
  * questions and a member needs both: an automation can be ACTIVE and
  * BACKEND_GAP at once, which a single badge would misrepresent.
  */
-export function SupportBadge({ support, compact = false }: SupportBadgeProps) {
-  const presentation = SUPPORT_PRESENTATION[support];
+export function SupportBadge({ support, compact = false, saved = false }: SupportBadgeProps) {
+  const presentation = supportInWords(support, saved);
 
   return (
     <StatusPill
@@ -353,12 +367,20 @@ export interface DependencyListProps {
   onlyProblems?: boolean;
 }
 
+/** Each state as a word that is read out before the label, so that the list can be followed without the icons. §62. */
+const STATES: Record<AutomationDependency['state'], { word: string; icon: IconName; tone: IconTone }> = {
+  met: { word: 'Ready', icon: 'checkmark-circle-outline', tone: 'success' },
+  missing: { word: 'Needs your attention', icon: 'alert-circle-outline', tone: 'warning' },
+  gap: { word: 'Coming later', icon: 'construct-outline', tone: 'muted' },
+  leftOut: { word: 'Left out', icon: 'remove-circle-outline', tone: 'muted' },
+};
+
 /**
  * §55's check, rendered.
  *
- * The three states are visually and textually distinct, and the distinction is
- * the point rather than a nicety: `missing` is a job for the member and `gap` is
- * a job for the platform, and a list that rendered them identically would tell
+ * The states are visually and textually distinct, and the distinction is the
+ * point rather than a nicety: `missing` is a job for the member and `gap` is a
+ * job for the platform, and a list that rendered them identically would tell
  * somebody they have four things to fix when three of them are not theirs.
  */
 export function DependencyList({
@@ -377,20 +399,7 @@ export function DependencyList({
   return (
     <View testID="automation-dependency-list">
       {items.map((dependency, index) => {
-        const isGap = dependency.state === 'gap';
-        const isMissing = dependency.state === 'missing';
-
-        const tone: IconTone = isMissing ? 'warning' : isGap ? 'muted' : 'success';
-
-        const icon = isMissing
-          ? 'alert-circle-outline'
-          : isGap
-            ? 'construct-outline'
-            : 'checkmark-circle-outline';
-
-        // The screen reader gets the state as a word before the label, so the
-        // list is comprehensible without the icons. §62.
-        const stateWord = isMissing ? 'Needs your attention' : isGap ? 'Coming later' : 'Ready';
+        const { word: stateWord, icon, tone } = STATES[dependency.state];
 
         const open =
           dependency.actionRoute && onNavigate

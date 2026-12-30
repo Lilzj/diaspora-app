@@ -358,7 +358,6 @@ describe('§15 · location authority is separately granted, and not held', () =>
 
     const context = {
       access: FULL,
-      connectedIntegrations: [],
       pushEnabled: true,
       emailVerified: true,
       enabledChannels: ['InApp', 'Push', 'Email'],

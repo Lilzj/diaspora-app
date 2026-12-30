@@ -264,7 +264,7 @@ export function AutomationPreviewCard({
           >
             What this does
           </Text>
-          {outlook ? <SupportBadge support={preview.support} compact /> : null}
+          {outlook ? <SupportBadge support={preview.support} compact saved={saved} /> : null}
         </View>
 
         <RuleSection keyword="When" lines={[preview.triggerSummary]} />

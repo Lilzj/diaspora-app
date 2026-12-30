@@ -13,15 +13,17 @@
 //     "If backend capability is missing: allow frontend configuration where
 //      appropriate, but clearly classify: BACKEND_GAP"
 //
-// So a dependency has three states, not two:
+// So a dependency has more states than two:
 //
 //   `met`      nothing to do.
-//   `missing`  **the member** must act. Connect a calendar, allow notifications,
-//              choose a community. Blocks activation, because activating would
-//              produce an automation that cannot work and nobody would know why.
+//   `missing`  **the member** must act. Allow notifications, choose a community.
+//              Blocks activation, because activating would produce an automation
+//              that cannot work and nobody would know why.
 //   `gap`      **the platform** must act. Does *not* block activation, is never
 //              rendered in the register of things the member did wrong, and
 //              carries its gap id so the notice can name it.
+//   `leftOut`  **nobody** acts. A run passes over this step and does the others.
+//              Only an automation from before 27 Dec 2026 has one: `left-out.ts`.
 //
 // Conflating `gap` with `missing` would be §77's forbidden move — disguising a
 // backend gap as a frontend defect — and the member-visible consequence is
@@ -65,14 +67,13 @@ import {
   type CatalogPartKind,
   type ServedSupportLookup,
 } from './served-support';
+import { doesNothing, whyLeftOut } from './left-out';
 import { describeReminder } from './reminder-time';
 import { describeSchedule, validateSchedule } from './schedule';
 
 /** What the check needs to know about the world outside the draft. */
 export interface DependencyContext {
   access: AutomationAccess | null;
-  /** Which Phase 16 integrations are connected and usable, by capability name. */
-  connectedIntegrations: string[];
   /** Whether push is registered and permitted on this device. */
   pushEnabled: boolean;
   /** Whether the member has a verified email. */
@@ -294,7 +295,20 @@ export function checkDependencies(
   }
 
   for (const action of actions) {
-    if (statusOf(context, 'action', action.key, action.support) === 'BACKEND_GAP' && action.gapKey) {
+    const leftOut = whyLeftOut(action.key, draft.trigger?.key);
+
+    if (leftOut) {
+      dependencies.push({
+        kind: 'action',
+        label: action.label,
+        state: 'leftOut',
+        detail: leftOut,
+        actionLabel: null,
+        actionRoute: null,
+        gapId: null,
+        blocksActivation: false,
+      });
+    } else if (statusOf(context, 'action', action.key, action.support) === 'BACKEND_GAP' && action.gapKey) {
       const gap = AUTOMATION_GAPS[action.gapKey];
       dependencies.push({
         kind: 'action',
@@ -599,20 +613,6 @@ function integrationDependency(
             blocksActivation: false,
           };
 
-    case 'calendar':
-      return context.connectedIntegrations.includes('calendar')
-        ? met('integration', 'Calendar', 'Connected.')
-        : {
-            kind: 'integration',
-            label: 'Calendar',
-            state: 'missing',
-            detail: 'Connect a calendar so events can be added to it.',
-            actionLabel: 'Connect a calendar',
-            actionRoute: '/settings/integrations/calendar',
-            gapId: null,
-            blocksActivation: false,
-          };
-
     default:
       return met('integration', integration, 'Ready to use.');
   }
@@ -739,13 +739,17 @@ export function buildPreview(
         : 'BACKEND_GAP';
     }),
     ...draft.actions.map((action) => {
+      // The others are done all the same.
+      if (whyLeftOut(action.key, draft.trigger?.key)) return 'PARTIAL';
+
       const definition = actionDefinition(action.key);
       return definition
         ? statusOf(context, 'action', definition.key, definition.support)
         : 'BACKEND_GAP';
     }),
   ];
-  const support = weakestSupport(supports);
+  const isIdle = doesNothing(draft);
+  const support = isIdle ? 'BACKEND_GAP' : weakestSupport(supports);
 
   const gapIds = Array.from(
     new Set(dependencies.map((dependency) => dependency.gapId).filter((id): id is string => !!id))
@@ -763,7 +767,7 @@ export function buildPreview(
     dependencies,
     support,
     gapIds,
-    expectedBehaviour: describeExpectedBehaviour(support, dependencies, context.saved?.status),
+    expectedBehaviour: describeExpectedBehaviour(support, dependencies, isIdle, context.saved?.status),
     limitations: dependencies
       .filter((dependency) => dependency.state === 'gap')
       .map((dependency) => `${dependency.label}: ${dependency.detail}`),
@@ -879,15 +883,22 @@ function selfAudience(): AutomationAudience {
  * the phrase has to say two things at once — that the member has finished, and
  * that nothing will happen yet — and those pull in opposite directions.
  *
+ * `isIdle` is an automation of which every step is left out: nothing is on its way there.
+ *
  * `status` is a saved automation's. One that is on waits for nobody to switch it on.
  * Null where nothing more will happen: it is finished, or it is on and its schedule is over.
  */
 function describeExpectedBehaviour(
   support: AutomationSupportStatus,
   dependencies: AutomationDependency[],
+  isIdle: boolean,
   status?: AutomationStatus
 ): string | null {
   if (status === 'EXPIRED') return null;
+
+  if (isIdle) {
+    return `Diaspora cannot do what this is for, so it ${status === 'ACTIVE' ? 'does' : 'would do'} nothing. You can delete it.`;
+  }
 
   const blocking = dependencies.filter((dependency) => dependency.blocksActivation);
   if (blocking.length > 0) {
@@ -897,12 +908,13 @@ function describeExpectedBehaviour(
   }
 
   const subject = status && status !== 'ACTIVE' ? 'Once it is turned on, this' : 'This';
+  const leftOut = dependencies.filter(({ state }) => state === 'leftOut').map(({ label }) => `“${label}”`);
 
   switch (support) {
     case 'CONNECTED':
       return `${subject} will run whenever its trigger happens.`;
     case 'PARTIAL':
-      return `${subject} will run, and some parts of it depend on capabilities Diaspora is still building. Those parts are listed below.`;
+      return `${subject} will run whenever its trigger happens, but Diaspora leaves out ${leftOut.join(' and ')}.`;
     case 'DEVELOPMENT':
       return 'This works on this device while Diaspora is open. It cannot run in the background yet.';
     case 'BACKEND_GAP':
