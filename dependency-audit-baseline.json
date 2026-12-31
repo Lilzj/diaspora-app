@@ -1,15 +1,6 @@
 {
-  "generated": "2026-12-23",
+  "generated": "2026-12-31",
   "accepted": [
-    {
-      "id": "GHSA-2883-xcg3-v3hh",
-      "package": "js-yaml",
-      "severity": "high",
-      "title": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
-      "reachedVia": "expo, @react-native/jest-preset",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
-      "tracked": "FSEC-001"
-    },
     {
       "id": "GHSA-2xp8-p559-r942",
       "package": "css-what",
@@ -128,6 +119,15 @@
       "tracked": "FSEC-001"
     },
     {
+      "id": "GHSA-ph72-6qx5-m2gq",
+      "package": "glob",
+      "severity": "moderate",
+      "title": "Glob: includeChildMatches:false ignore pattern built from unescaped directory name leaks children and suppresses siblings",
+      "reachedVia": "jest-expo (test-exclude)",
+      "accepted": "Test tooling: the only affected copy is glob 10.5.0, a devDependency that jest-expo's coverage chain (test-exclude) brings, and it lists this repository's own files. Not imported by app code, so not in the bundle. The first patched release is glob 15.0.5, outside the ^10.4.1 range test-exclude declares. Published 30 December 2026.",
+      "tracked": "FSEC-001"
+    },
+    {
       "id": "GHSA-pvqx-4ghw-x6gp",
       "package": "domutils",
       "severity": "moderate",
@@ -161,6 +161,15 @@
       "title": "domutils: Deeply nested documents make find() and findAll() take quadratic time",
       "reachedVia": "react-native-svg (css-select)",
       "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and domutils are not in the bundle and no document is ever walked. The first patched release is domutils 4.1.0, outside the ^3.0.1 range css-select 5.2.2 declares, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 22 December 2026.",
+      "tracked": "FSEC-001"
+    },
+    {
+      "id": "GHSA-w4g8-mp59-hhc3",
+      "package": "glob",
+      "severity": "low",
+      "title": "Glob: Bypass of childrenIgnored() in GlobWalker.#step() and Processor.processPatterns() for Literal Path Prefixes",
+      "reachedVia": "jest-expo (test-exclude)",
+      "accepted": "Test tooling: the only affected copy is glob 10.5.0, a devDependency that jest-expo's coverage chain (test-exclude) brings, and it lists this repository's own files. Not imported by app code, so not in the bundle. The first patched release is glob 15.0.14, outside the ^10.4.1 range test-exclude declares. Published 31 December 2026.",
       "tracked": "FSEC-001"
     },
     {
