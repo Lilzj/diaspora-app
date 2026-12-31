@@ -434,6 +434,17 @@ describe('refunds are read-only for a member', () => {
     expect(screen.getByText(/organiser reduced capacity/i)).toBeTruthy();
   });
 
+  it.each([
+    ['Succeeded', '+£12.00'],
+    ['Pending', '£12.00'],
+    ['Failed', '£12.00'],
+    ['SomethingNew', '£12.00'],
+  ])('signs the amount as money back only once it is back: %s', (status, amount) => {
+    renderWithTheme(<RefundStatusList refunds={[{ ...refund, status }]} />);
+
+    expect(screen.getByText(/£12\.00/).props.children).toBe(amount);
+  });
+
   it('renders nothing when there are no refunds', () => {
     const { toJSON } = renderWithTheme(<RefundStatusList refunds={[]} />);
     expect(toJSON()).toBeNull();

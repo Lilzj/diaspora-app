@@ -149,7 +149,7 @@ describe('green on money', () => {
   it('is a refund only with its "+"', () => {
     // Billing's refund row drew the amount green with no sign; Payment Result draws a
     // refund as a signed credit.
-    expect(code('app/monetization/billing.tsx')).toMatch(/\+\{pricing\.format\(entry\.refund\.amount\)\}/);
+    expect(code('components/monetization/BillingRefundRow.tsx')).toMatch(/\+\{pricing\.format\(refund\.amount\)\}/);
   });
 });
 

@@ -38,6 +38,7 @@ import { ListState } from '@/components/ListState';
 import { useTheme } from '@/design-system';
 import { FinancialErrorInline, StatusBadge } from '@/components/financial';
 import { MonetizationSection } from '@/components/monetization';
+import { BillingRefundRow } from '@/components/monetization/BillingRefundRow';
 import {
   InvoicesInPlaceOfRows,
   ListSectionHeading,
@@ -382,31 +383,12 @@ export default function BillingScreen() {
               <MonetizationSection title="Refunds">
                 <Card padding="none" className="overflow-hidden">
                   {refunds.slice(0, 5).map((entry, index) => (
-                    <TouchableOpacity
+                    <BillingRefundRow
                       key={entry.refund.refundId}
+                      refund={entry.refund}
+                      first={index === 0}
                       onPress={() => router.push(`/wallet/payments/${entry.paymentIntentId}`)}
-                      activeOpacity={0.7}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Refund of ${pricing.describe(entry.refund.amount)} on ${spokenDate(entry.refund.issuedAt)}.`}
-                      style={{
-                        borderTopColor: tokens.color.border.default,
-                        borderTopWidth: index === 0 ? 0 : 1,
-                      }}
-                      className="flex-row items-center px-4 py-3.5"
-                    >
-                      <Icon name="return-down-back-outline" size="xs" tone="success" style={{ marginRight: 12 }} />
-                      <View className="flex-1">
-                        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-semibold">
-                          Refunded
-                        </Text>
-                        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-medium mt-0.5">
-                          {dateWords(entry.refund.issuedAt)}
-                        </Text>
-                      </View>
-                      <Text style={{ color: tokens.color.success.default }} className="text-sm font-bold">
-                        +{pricing.format(entry.refund.amount)}
-                      </Text>
-                    </TouchableOpacity>
+                    />
                   ))}
                 </Card>
               </MonetizationSection>
