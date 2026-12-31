@@ -29,6 +29,10 @@ const job = {
 
 const refusal = (code: string) => Object.assign(new Error(code), { response: { status: 409, data: { code } } });
 
+// A date says its year once that year is over, so "12 Nov" needs a day in 2026.
+beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-05T09:00:00Z')));
+afterEach(() => jest.spyOn(Date, 'now').mockRestore());
+
 beforeEach(() => {
   mockApply.mockReset().mockResolvedValue({ applicationId: 'a1' });
   mockOpenWithMessage.mockReset().mockResolvedValue(undefined);
