@@ -1,13 +1,13 @@
 // Community Life hooks: memberships. ./index.ts is the overview of the whole module.
 
 import { useMemo } from 'react';
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { communityGapKeys } from '@/lib/api/community-gap-api';
 import * as b18 from '@/lib/api/community-programme-api';
 import { communityProgrammeKeys } from '@/lib/api/community-programme-api';
 import * as financialApi from '@/lib/api/financial-api';
 import { financialKeys } from '@/lib/api/financial-api';
-import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
+import { FinancialError, isMembershipPaymentRefusal, shouldRetryQuery } from '@/lib/transport/financial-errors';
 import {
   acquireIdempotencyKey,
   releaseIdempotencyKey,
@@ -221,6 +221,15 @@ export function useCancelMembership() {
   });
 }
 
+interface MembershipCheckoutInput {
+  membershipId: string;
+  tierId: string;
+  amount: number;
+  currency: string;
+  methodKind?: string;
+  countryCode?: string;
+}
+
 /**
  * The paid membership checkout.
  *
@@ -241,81 +250,30 @@ export function useCancelMembership() {
  * active — which is a real reconciliation state, is surfaced as
  * `PaymentPending`, and is exactly what the gap register asks the backend to
  * close with a settlement event.
+ *
+ * **The key is kept until the membership has the payment** (31 Dec 2026), not until the money is
+ * taken. Somebody whose connection drops in between presses again, and goes on with the payment they
+ * have made instead of making another. It goes when the server refuses the payment. The amount is not
+ * part of it: money that was taken before a price changed has to reach the server too, which has it
+ * returned.
  */
 export function useMembershipCheckout() {
   const queryClient = useQueryClient();
 
   return useMutation({
     ...mutationOptions,
-    mutationFn: async (input: {
-      membershipId: string;
-      tierId: string;
-      amount: number;
-      currency: string;
-      methodKind?: string;
-      countryCode?: string;
-    }) => {
+    mutationFn: async (input: MembershipCheckoutInput) => {
       const scope: OperationScope = {
         operation: 'membership-payment',
         subject: `${input.membershipId}:${input.tierId}`,
       };
-      const idempotencyKey = await acquireIdempotencyKey(scope);
 
-      // 1. Real B15 payment intent.
-      //
-      //    `subjectType`/`subjectId` are sent even though B15 does not yet act
-      //    on a `CommunityMembership` subject. B15 stores them, so the payment
-      //    carries its purpose in the ledger from day one and the eventual
-      //    reconciliation has something to join on.
-      //
-      //    Wave C-04: that day arrived. Step 4 below now posts to a real route,
-      //    and the *server* reads B15's own record of the intent before it will
-      //    activate anything.
-      const intent = await financialApi.createPaymentIntent({
-        amount: input.amount,
-        currency: input.currency,
-        methodKind: input.methodKind ?? 'Card',
-        description: 'Community membership',
-        subjectType: 'CommunityMembership',
-        subjectId: input.membershipId,
-        countryCode: input.countryCode,
-        idempotencyKey,
-      });
-
-      // 2. Authorize and capture — both real B15 routes.
-      const authorized = await financialApi.authorizePayment(intent.paymentIntentId);
-      if (String(authorized.status) === 'Authorized') {
-        await financialApi.capturePayment(intent.paymentIntentId);
+      try {
+        return await payForMembership(input, scope);
+      } catch (cause) {
+        if (isMembershipPaymentRefusal(cause)) await releaseIdempotencyKey(scope);
+        throw cause;
       }
-
-      // 3. The authoritative read. Nothing before this line may conclude that
-      //    the member paid.
-      const settled = await financialApi.fetchPaymentIntent(intent.paymentIntentId);
-
-      if (isPaymentSettled(settled.status)) {
-        await releaseIdempotencyKey(scope);
-      }
-
-      if (!isPaymentSuccessful(settled.status)) {
-        // Not an exception: a declined card is an outcome, and the screen
-        // renders it as `PaymentFailed` with a retry rather than as a crash.
-        return { payment: settled, membership: null };
-      }
-
-      // 4. The community-side binding — `POST /communities/memberships/{id}/payments`,
-      //    which was COMMUNITY-LIFE-GAP-003 and is now a real route.
-      //
-      //    **This client still does not decide that the member paid.** It hands
-      //    over an identifier; `MembershipSettlement` re-reads the intent from
-      //    B15 and refuses anything that has not actually settled. Both halves
-      //    now check, which is the correct amount of paranoia for the one flow
-      //    on this surface that takes money.
-      const membership = await b18.attachMembershipPayment(
-        input.membershipId,
-        settled.paymentIntentId
-      );
-
-      return { payment: settled, membership };
     },
     onSuccess: ({ payment, membership }) => {
       queryClient.setQueryData(financialKeys.payment(payment.paymentIntentId), payment);
@@ -326,8 +284,87 @@ export function useMembershipCheckout() {
         void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.myMemberships() });
       }
     },
+    // Its price or its state may be other than the screen says, and the next press goes by the screen.
+    onError: (_cause, { membershipId }) => readMembershipAgain(queryClient, membershipId),
   });
 }
+
+function readMembershipAgain(queryClient: QueryClient, membershipId: string) {
+  void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.membership(membershipId) });
+  void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.myMemberships() });
+}
+
+async function payForMembership(input: MembershipCheckoutInput, scope: OperationScope) {
+  const idempotencyKey = await acquireIdempotencyKey(scope);
+
+  // 1. Real B15 payment intent.
+  //
+  //    `subjectType`/`subjectId` are sent even though B15 does not yet act
+  //    on a `CommunityMembership` subject. B15 stores them, so the payment
+  //    carries its purpose in the ledger from day one and the eventual
+  //    reconciliation has something to join on.
+  //
+  //    Wave C-04: that day arrived. Step 4 below now posts to a real route,
+  //    and the *server* reads B15's own record of the intent before it will
+  //    activate anything.
+  const intent = await financialApi.createPaymentIntent({
+    amount: input.amount,
+    currency: input.currency,
+    methodKind: input.methodKind ?? 'Card',
+    description: 'Community membership',
+    subjectType: 'CommunityMembership',
+    subjectId: input.membershipId,
+    countryCode: input.countryCode,
+    idempotencyKey,
+  });
+
+  // 2. Authorize and capture — both real B15 routes. Not for a payment that was made already and
+  //    never reached the membership.
+  if (!isPaymentSettled(intent.status)) {
+    const authorized = await financialApi.authorizePayment(intent.paymentIntentId);
+    if (String(authorized.status) === 'Authorized') {
+      await financialApi.capturePayment(intent.paymentIntentId);
+    }
+  }
+
+  // 3. The authoritative read. Nothing before this line may conclude that
+  //    the member paid.
+  const settled = await financialApi.fetchPaymentIntent(intent.paymentIntentId);
+
+  if (!isPaymentSuccessful(settled.status)) {
+    if (isPaymentSettled(settled.status)) await releaseIdempotencyKey(scope);
+
+    // Not an exception: a declined card is an outcome, and the screen
+    // renders it as `PaymentFailed` with a retry rather than as a crash.
+    return { payment: settled, membership: null };
+  }
+
+  // 4. The community-side binding — `POST /communities/memberships/{id}/payments`,
+  //    which was COMMUNITY-LIFE-GAP-003 and is now a real route.
+  //
+  //    **This client still does not decide that the member paid.** It hands
+  //    over an identifier; `MembershipSettlement` re-reads the intent from
+  //    B15 and refuses anything that has not actually settled. Both halves
+  //    now check, which is the correct amount of paranoia for the one flow
+  //    on this surface that takes money.
+  const membership = await b18
+    .attachMembershipPayment(input.membershipId, settled.paymentIntentId)
+    .catch((cause: unknown) => {
+      throw isMembershipPaymentRefusal(cause) ? boughtNothing(cause) : cause;
+    });
+
+  await releaseIdempotencyKey(scope);
+
+  return { payment: settled, membership };
+}
+
+/** The same refusal once the money is taken. The server asks its team to return it as it refuses. */
+const boughtNothing = (refusal: FinancialError) =>
+  new FinancialError({
+    ...refusal,
+    message: 'Your payment did not buy this membership.',
+    hint: 'We have asked our team to return your money. You can see the payment in your wallet.',
+  });
 
 export function useRenewMembership() {
   const queryClient = useQueryClient();
@@ -345,6 +382,7 @@ export function useRenewMembership() {
       queryClient.setQueryData(communityProgrammeKeys.membership(membership.membershipId), membership);
       void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.myMemberships() });
     },
+    onError: (_cause, membershipId) => readMembershipAgain(queryClient, membershipId),
   });
 }
 

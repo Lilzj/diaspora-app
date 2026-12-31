@@ -231,9 +231,12 @@ export function canPayForMembership(status: MembershipStatus): boolean {
   return status === 'Approved' || status === 'PaymentFailed' || status === 'RenewalDue';
 }
 
-/** Whether a "Renew" control should be drawn. */
+/**
+ * Whether a "Renew" control should be drawn, for a membership without a price: one with a price is
+ * renewed by paying for it. An expired one is over, and is applied for again.
+ */
 export function canRenewMembership(status: MembershipStatus): boolean {
-  return status === 'RenewalDue' || status === 'Expired';
+  return status === 'RenewalDue';
 }
 
 /** Whether a "Cancel membership" control should be drawn. */

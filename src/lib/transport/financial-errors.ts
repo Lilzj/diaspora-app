@@ -136,6 +136,13 @@ export const FinancialErrorCodes = {
   ContributionAmountRequired: 'financial.contribution.amount_required',
   ContributionPledgeRequired: 'financial.contribution.pledge_required',
 
+  // Paying for a community membership
+  MembershipNotFound: 'financial.membership.not_found',
+  MembershipPaymentAlreadyBound: 'financial.membership.payment_already_bound',
+  MembershipAmountMismatch: 'financial.membership.amount_mismatch',
+  MembershipNotPayable: 'financial.membership.not_payable',
+  MembershipPaymentRefundAsked: 'financial.membership.refund_asked',
+
   // Fraud and rate limiting
   FraudRefused: 'financial.fraud.refused',
   FraudReview: 'financial.fraud.review',
@@ -148,6 +155,22 @@ export const FinancialErrorCodes = {
 
 export type FinancialErrorCode =
   (typeof FinancialErrorCodes)[keyof typeof FinancialErrorCodes];
+
+/**
+ * The server refuses a payment for a membership: it is not what the membership costs, or the
+ * membership is not to be paid for. Each ends that payment, so the next try has to start another.
+ */
+export function isMembershipPaymentRefusal(cause: unknown): cause is FinancialError {
+  return cause instanceof FinancialError && MEMBERSHIP_PAYMENT_REFUSALS.has(cause.code ?? '');
+}
+
+const MEMBERSHIP_PAYMENT_REFUSALS = new Set<string>([
+  FinancialErrorCodes.MembershipNotFound,
+  FinancialErrorCodes.MembershipPaymentAlreadyBound,
+  FinancialErrorCodes.MembershipAmountMismatch,
+  FinancialErrorCodes.MembershipNotPayable,
+  FinancialErrorCodes.MembershipPaymentRefundAsked,
+]);
 
 /** Where a failure came from, when the server never answered. */
 export type FinancialFailureKind =
@@ -452,6 +475,37 @@ const CODE_COPY: Record<string, CodeCopy> = {
   [FinancialErrorCodes.ContributionPledgeRequired]: {
     message: 'Say how much you are pledging.',
     hint: 'For example, 6 hours or 3 boxes.',
+  },
+  // "Not charged" is true of these until the money is taken. After that, the checkout says so itself.
+  [FinancialErrorCodes.MembershipNotFound]: {
+    message: 'We could not find that membership.',
+    hint: 'You have not been charged.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.MembershipPaymentAlreadyBound]: {
+    message: 'This membership is not waiting for a payment.',
+    hint: 'You have not been charged.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.MembershipAmountMismatch]: {
+    message: 'The price of this membership has changed.',
+    hint: 'You have not been charged. Check the new price before you pay.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.MembershipNotPayable]: {
+    message: 'This membership cannot be paid for at the moment.',
+    hint: 'You have not been charged. The organisation can tell you more.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.MembershipPaymentRefundAsked]: {
+    message: 'We have asked our team to return this payment.',
+    hint: 'It cannot pay for the membership. Start a new payment instead.',
+    terminal: true,
+  },
+  'communities.membership.renewed-by-paying': {
+    message: 'This membership has a price now.',
+    hint: 'Pay for it to renew it.',
+    terminal: true,
   },
   [FinancialErrorCodes.FraudRefused]: {
     message: 'This payment was stopped by our security checks.',

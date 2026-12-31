@@ -58,7 +58,13 @@ import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/commun
 import { moneyProps, trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import type { MembershipStatus } from '@/types/community-advanced';
 import { Gutter } from '@/components/layout/gutter';
+
+const PAY_LABEL: Partial<Record<MembershipStatus, string>> = {
+  PaymentFailed: 'Try the payment again',
+  RenewalDue: 'Pay and renew',
+};
 
 export default function MembershipManageScreen() {
   const { showAlert } = useNotification();
@@ -101,6 +107,7 @@ export default function MembershipManageScreen() {
   const state = describeMembership(membership?.status ?? 'NotAMember');
   const showPay = membership ? canPayForMembership(membership.status) && Boolean(membership.price) : false;
   const showRenew = membership ? canRenewMembership(membership.status) : false;
+  const failure = checkout.error ?? renew.error;
   const showCancel = membership ? canCancelMembership(membership.status) : false;
 
   const onPay = () => {
@@ -113,6 +120,8 @@ export default function MembershipManageScreen() {
       ...moneyProps(membership.price),
     });
 
+    // What asking to renew was answered is over once it is paid for.
+    renew.reset();
     checkout.mutate(
       {
         membershipId: membership.membershipId,
@@ -178,14 +187,14 @@ export default function MembershipManageScreen() {
       footer={
         membership
           ? pinnedFooter(
-              checkout.isError ? (
+              failure ? (
                 <View className="mb-3">
-                  <FinancialErrorInline error={checkout.error as FinancialError} />
+                  <FinancialErrorInline error={failure as FinancialError} />
                 </View>
               ) : null,
               showPay ? (
                 <PrimaryButton
-                  label={membership.status === 'PaymentFailed' ? 'Try the payment again' : 'Pay and activate'}
+                  label={PAY_LABEL[membership.status] ?? 'Pay and activate'}
                   icon="card-outline"
                   busy={checkout.isPending}
                   disabled={checkout.isPending || !payRefusal.allowed}
@@ -209,6 +218,15 @@ export default function MembershipManageScreen() {
                     });
                     renew.mutate(membership.membershipId);
                   }}
+                />
+              ) : membership.status === 'Expired' ? (
+                <PrimaryButton
+                  label="Join again"
+                  icon="arrow-forward"
+                  accessibilityHint="Opens what this community offers now"
+                  onPress={() =>
+                    router.push(`/community-life/membership/${membership.organizationId}` as never)
+                  }
                 />
               ) : null
             )
