@@ -159,8 +159,8 @@ describe('membership display rules', () => {
     expect(canPay).toEqual(['Approved', 'PaymentFailed', 'RenewalDue']);
   });
 
-  it('offers renew only where a renewal is meaningful', () => {
-    expect(MEMBERSHIP_STATES.filter(canRenewMembership)).toEqual(['RenewalDue', 'Expired']);
+  it('offers renew only while a renewal is due, since an expired one is applied for again', () => {
+    expect(MEMBERSHIP_STATES.filter(canRenewMembership)).toEqual(['RenewalDue']);
   });
 
   it('never offers cancel on a state that is already over', () => {
