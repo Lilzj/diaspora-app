@@ -102,7 +102,7 @@ function unearning(earning: CreatorEarning) {
     subjectId: earning.subjectId ?? null,
     occurredAt: earning.occurredAt,
     settledAt: earning.settledAt ?? null,
-    stateReason: null,
+    stateReason: earning.stateReason ?? null,
     availableAt: earning.availableAt ?? null,
     description: earning.description,
   };
