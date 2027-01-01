@@ -737,8 +737,7 @@ export default function HousingDetailScreen() {
             being held for them.
           */}
           {/*
-            * **And a currency.** The deposit button takes `currency` and sends
-            * it into a payment; `listing.currency` is absent whenever the
+            * **And a currency.** `listing.currency` is absent whenever the
             * landlord did not disclose a price. It used to be typed `string`
             * and reach here as `undefined`, so a deposit could be offered for
             * payment in no currency at all. Typing the mapping against the wire

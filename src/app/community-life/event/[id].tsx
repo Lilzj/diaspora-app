@@ -921,7 +921,6 @@ export default function EventDetailScreen() {
                     ? [{ label: 'Where', value: event.location.areaName }]
                     : []),
                 ]}
-                disclosure="Paying records your payment with the organiser. It does not reserve a place on its own — your RSVP does that."
               />
             </View>
           ) : (event.price ?? 0) > 0 ? (

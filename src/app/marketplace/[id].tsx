@@ -563,9 +563,8 @@ export default function ListingDetailScreen() {
             <PromotedBadge subjectType="MarketplaceListing" subjectId={String(id)} />
           </View>
 
-          {/* Pay the seller, from one wallet into the other, and never offered to the seller, like
-              Message seller below. A free item or a swap has nothing to pay. Nor has a sold one, but
-              whoever paid for it still finds their payment here. */}
+          {/* Pay the seller, who is not offered it, like Message seller below. A free item or a swap has
+              nothing to pay. Nor has a sold one, but whoever paid for it still finds their payment here. */}
           {hasPrice(listing) && !canManage ? (
             <View className="mt-4">
               <SubjectPaymentButton
