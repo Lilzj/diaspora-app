@@ -392,9 +392,8 @@ export default function CreateEventScreen() {
   /**
    * What is wrong with a step whose fields are all filled in.
    *
-   * The times and the price are the only ones: they are typed, so they can be
-   * present and unreadable. At the last step this is `missingRequired`, which reads every
-   * step at once — a member can walk back, empty the title and walk forward.
+   * Only a time and a price can be, because they are typed. At the last step this is `missingRequired`,
+   * which reads every step at once — a member can walk back, empty the title and walk forward.
    */
   const valueProblem =
     stillNeeded.length > 0
