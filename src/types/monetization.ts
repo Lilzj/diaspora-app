@@ -191,7 +191,7 @@ export const PROMOTION_TARGETS: Record<PromotionTargetKey, PromotionTarget> = {
   },
 };
 
-/** Ordered, for lists. Object key order is not a contract; this is. */
+/** Ordered, for lists. Object key order is not a contract; this is. Nothing is sold for an update, so it is not listed. */
 export const PROMOTION_TARGET_ORDER: PromotionTargetKey[] = [
   'marketplace',
   'job',
@@ -199,7 +199,6 @@ export const PROMOTION_TARGET_ORDER: PromotionTargetKey[] = [
   'provider',
   'event',
   'guide',
-  'update',
   'organization',
 ];
 
@@ -311,8 +310,6 @@ export interface Promotion {
   priorityWeight: number;
   productCode: string;
   countryCode: string | null;
-  /** Whether the buyer has asked it to renew itself when the window closes. */
-  autoRenewEnabled: boolean;
   /**
    * When the buyer paused it, or null. While it is set the clock is stopped, so
    * `endsAt` is a date that will move — see `daysRemaining`, which is null for a
@@ -322,9 +319,11 @@ export interface Promotion {
   startsAt: string;
   /** Null on an open-ended placement. Stale while `pausedAt` is set. */
   endsAt: string | null;
+  /** Whether its payment has come in. Null when the backend does not say: claim nothing about the payment then. */
+  isPaid: boolean | null;
   /** The purchase that paid for it, when it is in the caller's purchase list. */
   purchase: MonetizationPurchase | null;
-  /** What was actually paid. Null when the purchase is not known. */
+  /** What was actually paid. Null when the purchase is not known, and while its payment is still to come. */
   paid: Money | null;
   /**
    * Whole days remaining, floor. Null when open-ended or already finished.

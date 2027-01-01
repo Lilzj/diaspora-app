@@ -15,19 +15,14 @@
 //
 // Two states this screen exists to handle properly:
 //
-//   **Already promoted.** B15 refuses an overlapping placement with
-//   `financial.placement.overlaps`, and finding that out at the payment step is
-//   finding it out too late. The running promotion is shown first, with the
-//   option to schedule the next one for when it ends.
+//   **Already promoted.** Several promotions can run on one thing at the same
+//   time, and only the strongest counts then. So what runs is said first, and
+//   what is bought now starts when the last of them ends.
 //
-//   **Renewal.** `POST /financial/placements/{id}/renew` exists now and extends a
-//   placement in place; that flow lives on `promotions/[id].tsx` and nothing in
-//   the app routes here to renew any more. The `renewFrom` handling stays because
-//   it is still the correct behaviour for the one case renew cannot serve — a
-//   placement that has already finished, which has no window left to extend. It
-//   pre-selects the same product and sets `startsAt` to the old end date so the
-//   two never overlap, and the review says exactly that rather than implying the
-//   existing promotion is being extended.
+//   **Promoting it again.** More days for a promotion that still runs are bought
+//   on its own page (`promotions/[id].tsx`). One that has finished has no end
+//   left to move: that page sends its product along (`productCode`), which is
+//   picked here at once, and this buys a new promotion.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -54,10 +49,11 @@ import {
   promotionReviewDetails,
 } from '@/components/monetization';
 import { usePromotionPackages, useSubjectPromotion } from '@/hooks/monetization';
-import { useCanTransact, usePurchaseProduct, useRedeemPromotion } from '@/hooks/financial';
+import { useCanTransact, useMyPlacements, usePurchaseProduct, useRedeemPromotion } from '@/hooks/financial';
 import { usePricing } from '@/providers/pricing-provider';
 import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
-import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
+import { describePlacementKind, startsAfter } from '@/lib/domain/monetization-catalog';
+import { refusalWords, toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import {
   PROMOTION_TARGETS,
   PROMOTION_TARGET_ORDER,
@@ -84,8 +80,7 @@ export default function PromoteScreen() {
     subjectType?: string;
     subjectId?: string;
     title?: string;
-    /** Set when arriving from an expiring promotion. Pre-selects and schedules. */
-    renewFrom?: string;
+    /** Set when arriving from a promotion that has finished. Picks the same product. */
     productCode?: string;
   }>();
 
@@ -102,6 +97,7 @@ export default function PromoteScreen() {
 
   const catalogue = usePromotionPackages(target, params.subjectId);
   const existing = useSubjectPromotion(target, params.subjectId);
+  const mine = useMyPlacements();
   const purchase = usePurchaseProduct();
   const redeem = useRedeemPromotion();
   const { canTransact, blockedBy } = useCanTransact();
@@ -119,23 +115,21 @@ export default function PromoteScreen() {
     [accountState, isAuthenticated]
   );
 
-  const isRenewal = Boolean(params.renewFrom);
-
   /**
-   * When the next promotion starts.
-   *
-   * A renewal, and any purchase made while a placement is still running, has to
-   * be scheduled for after the current one ends — B15 refuses overlaps. Null
-   * otherwise, which starts the placement when the payment captures.
+   * When what is bought now starts: after the last one that runs or that they have
+   * paid for already. Null starts it as soon as the payment comes in.
    */
-  const startsAt = useMemo(() => {
-    if (!existing.active?.endsAt) return null;
-    return existing.active.endsAt;
-  }, [existing.active]);
+  const startsAt = useMemo(
+    () =>
+      target && params.subjectId
+        ? startsAfter([...existing.placements, ...(mine.data ?? [])], String(target.subjectType), params.subjectId)
+        : null,
+    [target, params.subjectId, existing.placements, mine.data]
+  );
 
-  // Renewal arrives with a product code. Select it as soon as the catalogue
-  // answers, so the member lands on the review rather than being asked to
-  // re-choose what they already had.
+  // Promoting it again arrives with a product code. Select it as soon as the
+  // catalogue answers, so the member lands on the review rather than being asked
+  // to re-choose what they already had.
   useEffect(() => {
     if (!params.productCode || selectedOption) return;
 
@@ -181,7 +175,7 @@ export default function PromoteScreen() {
         isApplicable: result.isApplicable,
         message: result.isApplicable
           ? `Code applied — ${pricing.format(result.discount)} off.`
-          : 'That code does not apply to this purchase.',
+          : (refusalWords(result.refusalCode) ?? 'That code does not apply to this purchase.'),
       });
     } catch (cause) {
       const failure = toFinancialError(cause, 'mutating');
@@ -254,12 +248,29 @@ export default function PromoteScreen() {
 
   const canReview = Boolean(selectedOption && price.isActionable && price.effective);
 
+  const running = existing.active;
+  const runningWords = running
+    ? `A ${describePlacementKind(running.kind).label.toLowerCase()} promotion is running on this`
+    : 'You have paid for a promotion on this that has not started yet';
+  // Spoken with the whole date, and written in the house style.
+  const noticeWords = (words: (date: string) => string) =>
+    [
+      `${runningWords}${running?.endsAt ? ` until ${words(running.endsAt)}` : ''}.`,
+      startsAt
+        ? running && startsAt === running.endsAt
+          ? 'Anything you buy now starts when that one ends.'
+          : `Anything you buy now starts on ${words(startsAt)}, when the last one you have bought ends.`
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
       edges={['left', 'right']}
     >
-      <ScreenHeader title={isRenewal ? 'Extend promotion' : `${target.verb} your ${target.noun}`} showBack />
+      <ScreenHeader title={`${target.verb} your ${target.noun}`} showBack />
 
       {/* Same shape as the wallet screens: the promotion field is in the
           scroll body and the review footer is pinned, so both lift together. */}
@@ -283,31 +294,28 @@ export default function PromoteScreen() {
           {target.benefit}
         </Text>
 
-        {/* Already running — said up front, not at the payment step. */}
-        {existing.active ? (
+        {/* Already running, or paid for — said up front, not at the payment step. */}
+        {running || startsAt ? (
           <Notice
             tone="info"
-            title="Already promoted"
+            title={running ? 'Already promoted' : 'A promotion is waiting'}
             className="mb-5"
-            accessibilityLabel={`A ${existing.active.kind} promotion is already running on this${
-              existing.active.endsAt
-                ? ` until ${spokenDate(existing.active.endsAt)}`
-                : ''
-            }. Anything you buy now starts when that one ends.`}
+            accessibilityLabel={noticeWords(spokenDate)}
             actions={[
-              {
-                label: 'See it',
-                onPress: () => router.push(`/monetization/promotions/${existing.active!.placementId}`),
-                accessibilityHint: 'See the promotion that is running',
-              },
+              running
+                ? {
+                    label: 'See it',
+                    onPress: () => router.push(`/monetization/promotions/${running.placementId}`),
+                    accessibilityHint: 'See the promotion that is running',
+                  }
+                : {
+                    label: 'See your promotions',
+                    onPress: () => router.push('/monetization/promotions'),
+                    accessibilityHint: 'See all your promotions',
+                  },
             ]}
           >
-            A {existing.active.kind} promotion is running on this
-            {existing.active.endsAt
-              ? ` until ${dateWords(existing.active.endsAt)}`
-              : ''}
-            . Diaspora does not run two at once, so anything you buy now is scheduled to start when that
-            one ends.
+            {noticeWords(dateWords)}
           </Notice>
         ) : null}
 
@@ -316,7 +324,7 @@ export default function PromoteScreen() {
           <MonetizationEmpty
             icon="pricetags-outline"
             title="Nothing to buy here yet"
-            message={`There are no promotion options for a ${target.noun} in your country at the moment.`}
+            message={`There are no promotion options for ${one(target.noun)} in your country at the moment.`}
           />
         ) : (
           <>
@@ -433,6 +441,9 @@ export default function PromoteScreen() {
   );
 }
 
+/** "a job", "an event". */
+const one = (noun: string): string => `${/^[aeiou]/.test(noun) ? 'an' : 'a'} ${noun}`;
+
 function StepLabel({ index, label }: { index: number; label: string }) {
   const { tokens } = useTheme();
 
@@ -463,8 +474,8 @@ function StepLabel({ index, label }: { index: number; label: string }) {
  * What the screen shows when it is opened without a subject.
  *
  * A promotion attaches to a specific thing, so there is no useful "promote"
- * action without one. Rather than a dead end, this lists the eight promotable
- * types and sends somebody to where their own items of that type live — which is
+ * action without one. Rather than a dead end, this lists the kinds of thing that a
+ * promotion is sold for and sends somebody to where their own of that kind live — which is
  * the honest answer to "what can I promote?"
  */
 function PromoteEntryPoints() {
@@ -475,19 +486,17 @@ function PromoteEntryPoints() {
   /**
    * Where a member's own items of each type live.
    *
-   * These are existing routes, checked against the route tree. A type whose list
-   * screen does not exist points at the place it is created instead, which is
-   * still somewhere useful rather than a route that throws.
+   * Each leads to a list of their own, whose rows open the page that offers the
+   * promotion.
    */
   const destinations: Record<string, { route: string; hint: string }> = {
     marketplace: { route: '/my-listings', hint: 'Your marketplace listings.' },
-    job: { route: '/my-listings', hint: 'Jobs you have posted.' },
+    job: { route: '/job/mine', hint: 'Jobs you have posted.' },
     housing: { route: '/my-listings', hint: 'Properties you have listed.' },
-    provider: { route: '/(tabs)/profile', hint: 'Your service profile.' },
-    event: { route: '/community-life', hint: 'Events you are running.' },
+    provider: { route: '/my-listings', hint: 'Your service profile.' },
+    event: { route: '/creator', hint: 'Events you are running.' },
     guide: { route: '/creator', hint: 'Guides you have published.' },
-    update: { route: '/creator', hint: 'Updates you have posted.' },
-    organization: { route: '/community-life/events?tab=directory', hint: 'Organisations you manage.' },
+    organization: { route: '/community-life/dashboard', hint: 'Organisations you manage.' },
   };
 
   return (
@@ -502,8 +511,8 @@ function PromoteEntryPoints() {
           style={{ color: tokens.color.text.secondary }}
           className="text-sm font-medium leading-relaxed mb-6"
         >
-          A promotion attaches to something you have posted. Open the thing you want to promote and choose
-          Promote from there — or start from one of these.
+          You can promote something of yours that others can find. Its own page offers it, and here is where to
+          look for it.
         </Text>
 
         <Card padding="none" className="overflow-hidden">
@@ -515,7 +524,7 @@ function PromoteEntryPoints() {
               <MonetizationRow
                 key={key}
                 icon={target.icon}
-                label={`${target.verb} a ${target.noun}`}
+                label={`${target.verb} ${one(target.noun)}`}
                 hint={destination?.hint ?? target.benefit}
                 onPress={() => router.push((destination?.route ?? '/(tabs)/profile') as never)}
                 isLast={index === PROMOTION_TARGET_ORDER.length - 1}

@@ -337,15 +337,17 @@ describe('catalogue and purchases', () => {
     ).rejects.toMatchObject({ code: 'financial.product.subject_mismatch' });
   });
 
-  it('refuses an overlapping placement', async () => {
-    // pl-0001 is an active Boost on this listing in the seed.
-    await expect(
-      api.purchaseProduct({
-        productCode: 'mp-boost-7',
-        subjectType: 'MarketplaceListing',
-        subjectId: 'd41c6f18-9a2b-4d75-b3e8-5c1a7e9f2d64',
-      })
-    ).rejects.toMatchObject({ code: 'financial.placement.overlaps', kind: 'conflict' });
+  it('takes a second promotion for something that is promoted already', async () => {
+    // pl-0001 is an active Boost on this listing in the seed. When the second one starts is the client's to say.
+    const startsAt = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    const purchase = await api.purchaseProduct({
+      productCode: 'mp-boost-7',
+      subjectType: 'MarketplaceListing',
+      subjectId: 'd41c6f18-9a2b-4d75-b3e8-5c1a7e9f2d64',
+      startsAt,
+    });
+
+    expect(purchase.placement).toMatchObject({ status: 'Scheduled', startsAt, isPaid: false });
   });
 
   it('answers whether a subject is paid for', async () => {
@@ -421,7 +423,7 @@ describe('subscriptions', () => {
 });
 
 describe('placement lifecycle (B15.1)', () => {
-  // Four routes MON-GAP-004 and MON-GAP-005 declared missing and this client
+  // Three routes MON-GAP-004 and MON-GAP-005 declared missing and this client
   // simulated. The assertions below are about the two things a caller gets
   // wrong by assuming symmetry with the rest of the module.
 
@@ -463,21 +465,11 @@ describe('placement lifecycle (B15.1)', () => {
     expect(Date.parse(resumed.endsAt!)).toBeGreaterThanOrEqual(Date.parse(paused.endsAt!));
   });
 
-  it('stores auto-renew as a preference and moves no money', async () => {
-    const [placement] = await api.fetchMyPlacements();
-
-    const on = await api.setPlacementAutoRenew(placement.placementId, true);
-    expect(on.autoRenewEnabled).toBe(true);
-
-    const off = await api.setPlacementAutoRenew(placement.placementId, false);
-    expect(off.autoRenewEnabled).toBe(false);
-  });
-
   it('refuses to pause a promotion that is not running', async () => {
     const ended = (await api.fetchMyPlacements()).find((item) => !item.isActive);
 
     await expect(api.pausePlacement(ended!.placementId)).rejects.toMatchObject({
-      code: 'financial.placement.not_active',
+      code: 'financial.placement.not_pausable',
     });
   });
 });

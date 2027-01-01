@@ -12,7 +12,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '@/design-system';
 import { palettes, schemeColours } from '@/design-system/tokens';
@@ -142,6 +142,35 @@ describe('the unknown-outcome screen', () => {
     expect(screen.getByText('This is taking longer than usual')).toBeTruthy();
     expect(screen.getByText(/we will send you a notification/i)).toBeTruthy();
     expect(screen.queryByText(/failed/i)).toBeNull();
+  });
+
+  it('sends somebody who closed the payment page back to it', () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const page = 'https://checkout.stripe.com/c/pay/cs_test_1';
+    renderWithTheme(
+      <PaymentPendingView payment={payment('RequiresAction', { nextAction: page })} hasTimedOut onCheckNow={jest.fn()} />
+    );
+
+    // They have not paid yet, so they are not told to wait for an answer or to keep from paying.
+    expect(screen.getByText('Waiting for your payment')).toBeTruthy();
+    expect(screen.queryByText(/do not pay again|should not pay again/i)).toBeNull();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Go to the payment page' }));
+    expect(open).toHaveBeenCalledWith(page);
+    open.mockRestore();
+  });
+
+  it('opens no page that is not plain HTTPS', () => {
+    renderWithTheme(
+      <PaymentPendingView
+        payment={payment('RequiresAction', { nextAction: 'javascript:alert(1)' })}
+        hasTimedOut={false}
+        onCheckNow={jest.fn()}
+      />
+    );
+
+    expect(screen.queryByRole('button', { name: 'Go to the payment page' })).toBeNull();
+    expect(screen.getByText('Confirming your payment')).toBeTruthy();
   });
 
   it('offers a way to ask again', () => {

@@ -6,7 +6,7 @@
 //
 //   billing.payment.failed · billing.refund.issued  → /wallet/payments/{id}
 //   billing.subscription.activated · .ended         → /wallet/subscription
-//   billing.placement.activated · .ended            → /wallet/placements/{id}
+//   billing.placement.activated · .ending · .ended  → /wallet/placements/{id}
 //   billing.donation.receipt · .contribution.receipt→ /wallet/receipts/{ref}
 //   billing.wallet.status                           → /wallet
 //

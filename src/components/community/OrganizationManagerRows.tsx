@@ -1,10 +1,12 @@
 import React from 'react';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Gutter } from '@/components/layout/gutter';
+import { PromoteEntry } from '@/components/monetization/PromoteEntry';
+import { canBeFound } from '@/lib/domain/can-be-found';
 import type { OrganizationWire } from '@/types/community-life';
 import { OrganizationPeopleRow } from './OrganizationPeopleRow';
 
-/** What whoever runs an organisation opens from its page: its people, and inviting more of them. */
+/** What whoever runs an organisation opens from its page: its people, inviting more of them, and promoting it. */
 export function OrganizationManagerRows({
   org,
   onOpen,
@@ -32,6 +34,11 @@ export function OrganizationManagerRows({
               onPress={() => onOpen(`/community-life/org/invitations/${organizationId}`)}
             />
           </ListGroup>
+        </Gutter>
+      ) : null}
+      {canBeFound(org) ? (
+        <Gutter className="mb-3">
+          <PromoteEntry target="organization" subjectId={organizationId} title={org.name} isOwner />
         </Gutter>
       ) : null}
     </>

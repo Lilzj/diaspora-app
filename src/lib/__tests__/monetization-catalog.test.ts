@@ -21,6 +21,9 @@ import {
   isCampaignRunnable,
   presentCampaignStatus,
   promotionBucket,
+  promotionDates,
+  purchaseName,
+  startsAfter,
   toPromotion,
   toPromotions,
 } from '../domain/monetization-catalog';
@@ -237,6 +240,35 @@ describe('joining placements to purchases', () => {
     expect(promotion.purchase?.purchaseId).toBe('pur-1');
   });
 
+  it('shows what was paid, and not what is still to be paid for more days', () => {
+    const moreDays = { ...purchase, purchaseId: 'pur-2', status: 'Pending' as const, paid: gbp(1499) };
+
+    const promotion = toPromotion(placement(), [moreDays, purchase]);
+
+    expect(promotion.purchase?.purchaseId).toBe('pur-1');
+    expect(promotion.paid).toEqual(gbp(999));
+  });
+
+  it.each(['Pending', 'Failed', 'Cancelled'] as const)('has nothing paid while its purchase is %s', (status) => {
+    const promotion = toPromotion(placement(), [{ ...purchase, status }]);
+
+    expect(promotion.purchase?.purchaseId).toBe('pur-1');
+    expect(promotion.paid).toBeNull();
+  });
+
+  it('does not take the purchase of another promotion on the same thing for its own', () => {
+    const other = { ...purchase, purchaseId: 'pur-2', placement: placement({ placementId: 'pl-2' }) };
+
+    expect(toPromotion(placement(), [other]).purchase).toBeNull();
+  });
+
+  it.each([[true, true], [false, false], [null, null], [undefined, null]])(
+    'passes on whether it is paid for: %s',
+    (said, expected) => {
+      expect(toPromotion(placement({ isPaid: said })).isPaid).toBe(expected);
+    }
+  );
+
   it('renders without a price rather than borrowing one from the catalogue', () => {
     // The catalogue price is what a product costs *now*; it may not be what was
     // charged after a discount, and showing it as "paid" would be a wrong figure
@@ -323,6 +355,84 @@ describe('countdowns', () => {
 
     expect(promotion.daysRemaining).toBeNull();
     expect(promotion.isExpiringSoon).toBe(false);
+  });
+});
+
+describe('when something that is bought now starts', () => {
+  const now = Date.parse('2027-01-01T12:00:00Z');
+  const running = placement({ endsAt: '2027-01-05T12:00:00Z' });
+  const waiting = placement({
+    placementId: 'pl-2',
+    isActive: false,
+    status: 'Scheduled',
+    isPaid: true,
+    startsAt: '2027-01-05T12:00:00Z',
+    endsAt: '2027-01-12T12:00:00Z',
+  });
+  const start = (...placements: Placement[]) => startsAfter(placements, 'MarketplaceListing', 'listing-1', now);
+
+  it('is at once for something that nothing runs on', () => {
+    expect(start()).toBeNull();
+    expect(start(placement({ ...running, subjectId: 'listing-2' }))).toBeNull();
+    expect(start(placement({ ...running, subjectType: 'Event' }))).toBeNull();
+    expect(start(placement({ ...running, isActive: false, status: 'Expired' }))).toBeNull();
+    expect(start(placement({ ...running, isActive: false, status: 'Cancelled' }))).toBeNull();
+  });
+
+  it('is the end of the last one that runs or is paid for and waits for its day', () => {
+    expect(start(running)).toBe(running.endsAt);
+    expect(start(waiting, running)).toBe(waiting.endsAt);
+    expect(start(running, waiting)).toBe(waiting.endsAt);
+  });
+
+  it('does not wait for one that nobody has paid for', () => {
+    expect(start(running, { ...waiting, isPaid: false })).toBe(running.endsAt);
+  });
+
+  it('goes by the day of one that the platform says nothing about', () => {
+    expect(start(running, { ...waiting, isPaid: undefined })).toBe(waiting.endsAt);
+    expect(start(running, { ...waiting, isPaid: undefined, startsAt: '2026-12-31T12:00:00Z' })).toBe(running.endsAt);
+  });
+
+  it('is at once after one that has no end or ended a moment ago', () => {
+    expect(start(placement({ endsAt: null }))).toBeNull();
+    expect(start(placement({ endsAt: '2027-01-01T11:00:00Z' }))).toBeNull();
+  });
+});
+
+describe('the days of a promotion that can be named', () => {
+  const now = Date.parse('2027-01-01T12:00:00Z');
+  const before = '2026-12-29T12:00:00Z';
+  const after = '2027-01-05T12:00:00Z';
+  const later = '2027-01-12T12:00:00Z';
+  const days = (over: Partial<Placement>) =>
+    promotionDates(placement({ startsAt: before, endsAt: after, isPaid: true, ...over }), now)
+      .map(({ label, at }) => `${label} ${at}`);
+
+  it.each<[string, Partial<Placement>, string[]]>([
+    ['it runs', {}, [`Started ${before}`, `Ends ${after}`]],
+    ['it runs without an end', { endsAt: null }, [`Started ${before}`]],
+    ['it is paused', { isActive: false, status: 'Paused' }, [`Started ${before}`]],
+    ['it waits for its day', { isActive: false, status: 'Scheduled', startsAt: after, endsAt: later }, [`Starts ${after}`, `Ends ${later}`]],
+    ['it waits for its day, and nobody says it is paid', { isActive: false, status: 'Scheduled', startsAt: after, endsAt: later, isPaid: null }, [`Starts ${after}`, `Ends ${later}`]],
+    ['its day has come', { isActive: false, status: 'Scheduled' }, []],
+    ['it waits for its payment', { isActive: false, status: 'Scheduled', startsAt: after, endsAt: later, isPaid: false }, []],
+    ['it has finished', { isActive: false, status: 'Expired', startsAt: '2026-12-20T12:00:00Z', endsAt: before }, ['Started 2026-12-20T12:00:00Z', `Ended ${before}`]],
+    ['it was stopped before its first day', { isActive: false, status: 'Cancelled', startsAt: after, endsAt: before }, []],
+    ['it was stopped the moment it was to start', { isActive: false, status: 'Cancelled', endsAt: before }, []],
+    ['it was never paid for', { isActive: false, status: 'Cancelled', isPaid: false, endsAt: '2026-12-30T12:00:00Z' }, []],
+  ])('are right when %s', (_what, over, expected) => {
+    expect(days(over)).toEqual(expected);
+  });
+});
+
+describe('what a purchase is called', () => {
+  const bought = { productCode: 'mp-boost-7', category: 'BoostedListing' };
+
+  it('is its product, then its kind, and never the code', () => {
+    expect(purchaseName(bought, [product()])).toBe(product().name);
+    expect(purchaseName(bought)).toBe('Boosted listing');
+    expect(purchaseName({ ...bought, category: 'SomethingNew' })).toBe('Purchase');
   });
 });
 
