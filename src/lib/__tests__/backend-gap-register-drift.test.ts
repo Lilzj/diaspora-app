@@ -1111,15 +1111,16 @@ const KNOWN_STALE: readonly string[] = [
   //
   //   · MON-GAP-003 — `previewSubscriptionChange`, `changeSubscriptionPlan`,
   //     consumed by `app/monetization/change-plan.tsx`.
-  //   · MON-GAP-004 — `renewPlacement`, `setPlacementAutoRenew`, and
-  //     MON-GAP-005 — `pausePlacement`, `resumePlacement`, all four consumed by
+  //   · MON-GAP-004 — `renewPlacement`, and MON-GAP-005 — `pausePlacement`,
+  //     `resumePlacement`, all three consumed by
   //     `app/monetization/promotions/[id].tsx`.
   //   · MON-GAP-008 — `fetchMyEntitlements`, consumed by `useEntitlements`.
   //   · MON-GAP-009 — `fetchUpcomingCharges`, consumed by
   //     `app/monetization/billing.tsx`.
   //
   // Two are PARTIAL rather than CONNECTED and the reason is on the wire in both
-  // cases: GAP-004 still has no `placement.expiring` event, and GAP-009's two
+  // cases: GAP-004's wish to renew is stored and nothing acts on it, so the app
+  // no longer asks for it (1 Jan 2027), and GAP-009's two
   // invoice routes did not exist then. They do since backend 9d0caaf
   // (`InvoiceEndpoints.cs`, 20 Oct 2026), with a tax field that is honestly
   // zero; GAP-009 is CONNECTED and read by `useInvoices` / `useInvoice`.

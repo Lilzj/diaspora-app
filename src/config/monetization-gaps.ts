@@ -229,23 +229,21 @@ export const MONETIZATION_GAPS: Record<string, MonetizationGap> = {
     title: 'Promotion renewal',
     feature: 'Provider · job · housing · marketplace · guide · update · event · organization promotion renewal',
     frontendBehaviour:
-      'Renewal and the auto-renew preference both call the real routes. `app/monetization/promotions/[id].tsx` offers "Run it for longer", which posts the renew route and **extends the placement that exists** rather than queueing a second one behind it, and an auto-renew toggle backed by the preference route. The renew route answers a purchase whose payment intent is created and not captured, so the screen says the renewal has been *started* and sends the member to the payment — it never reports a renewal as done. A promotion that has already finished still goes to the purchase flow, because there is no window left to extend.',
+      '`app/monetization/promotions/[id].tsx` offers "Run it for longer", which names the days and the price, asks how to pay, posts the renew route and opens the payment, as buying a promotion does. The route **extends the placement that exists** once the money is in, and the screen does not call it longer before that. A promotion that has finished goes to the purchase flow, because there is no window left to extend. Nothing offers to renew one by itself: the switch for that was taken away on 1 Jan 2027, because the wish was stored and nothing acted on it.',
     missingContract: [
       'POST /api/v1/financial/placements/{id}/renew — extend an existing placement rather than opening a second one',
       'PUT /api/v1/financial/placements/{id}/auto-renew — a stored preference the backend honours at expiry',
       'A `placement.expiring` integration event so B13 can warn before the lapse rather than after it',
     ],
     existingSeams: [
-      '**PARTLY RESOLVED (Remediation Wave C-06).** Both routes exist — `CatalogEndpoints.cs:169` and `:190` — and both are now called, through `renewPlacement` and `setPlacementAutoRenew` in `lib/financial-api.ts`. The re-purchase fallback is gone from the detail screen. PARTIAL rather than CONNECTED because the third contract below is still genuinely absent: nothing emits placement.expiring, so B13 cannot warn before a lapse.',
-      '**A shape divergence a caller gets wrong by assuming symmetry.** `RenewPlacementCommand` is `ICommand<MonetizationPurchaseResponse>` — renew answers a **purchase**, not a placement, with the placement nested under `.placement` and the payment under `.payment`. Pause, resume and auto-renew all answer a placement and move no money, so their result is authoritative on arrival and the renewal’s is not.',
-      '`PlacementResponse` carries `autoRenewEnabled` and `pausedAt`, and `types/financial.ts` had neither. A client mapping placements without them cannot render the preference it is being asked to toggle.',
+      '**PARTLY RESOLVED.** Both routes exist, and the first is called, through `renewPlacement` in `lib/api/financial-api.ts`. The third contract exists too: `PlacementExpiringIntegrationEvent` is raised three days before the end, and the notice `billing.placement.ending` leads to the promotion. PARTIAL rather than CONNECTED because of the second: the preference is stored and nothing honours it at expiry, so no screen asks for it.',
+      '**A shape divergence a caller gets wrong by assuming symmetry.** `RenewPlacementCommand` is `ICommand<MonetizationPurchaseResponse>` — renew answers a **purchase**, not a placement, with the placement nested under `.placement` and the payment under `.payment`. Pause and resume answer a placement and move no money, so their result is authoritative on arrival and the renewal’s is not.',
       'Omitting `productCode` is what the server reads as "the same product again". This client omits it deliberately: sending the promotion’s own code would pin the renewal to a product that may since have been withdrawn from sale, turning a renewal into a refusal on a code the member never chose.',
       '`MonetizationProduct.isRenewable` is served on every product and is respected by this client',
-      '`PurchaseProductRequest.startsAt` lets a replacement placement be scheduled to begin the moment the current one ends, which is what the fallback does',
-      '`billing.placement.ended` already exists as a notification template',
+      '`PurchaseProductRequest.startsAt` lets a second promotion of the same thing begin when the one it has ends, which is what the purchase flow asks for. Two may run at once and only the stronger counts, so without it the days of the weaker one would be paid for twice.',
     ],
     whyNotImplementable:
-      'The opening clause of this field — "There is no renew route and no stored auto-renew flag" — is stale and both now ship. The rest still describes what the client does today and why: the re-purchase fallback is honest and works, but it produces a second placement rather than a longer one, and B15 refuses overlapping placements with `financial.placement.overlaps`, so it has to be scheduled against the current end date rather than started immediately. The difference the member’s money notices is that the fallback left them with two purchase records and two placements to manage where renewing leaves one, and that is why the route was worth wiring.',
+      'Renewing by itself means taking a payment nobody is there to confirm, and nothing on the server does that for a promotion. Until something does, a switch for it would promise what does not happen.',
     owner: 'B15-incomplete',
     priority: 'high',
     recommendedPhase: 'B15.1',

@@ -1,6 +1,7 @@
 /**
- * An owner's own home or listing, on its page: where it stands, how it is doing, and one button that puts it on
- * offer when it is not (24 Dec 2026). The rules and the words are in `lib/domain/back-on-offer.ts`.
+ * An owner's own home or listing, on its page: where it stands, how it is doing, one button that puts it on offer
+ * when it is not (24 Dec 2026), and its promotion while it is (1 Jan 2027). The rules and the words are
+ * in `lib/domain/back-on-offer.ts`.
  *
  * It asks first, because it shows the item to everybody. It says what happened only once the server has: a refusal
  * is shown in the server's own words, and what is missing leads to the page where it is added.
@@ -14,6 +15,7 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { Gutter } from '@/components/layout/gutter';
+import { PromoteEntry } from '@/components/monetization/PromoteEntry';
 import {
   NO_ANSWER,
   gotNoAnswer,
@@ -125,6 +127,11 @@ export function OwnerOfferCard({ kind, id, title, offer, analyticsRoute, onEdit,
           />
         ) : null}
       </Card>
+      {offer.isOnOffer ? (
+        <View className="mt-3">
+          <PromoteEntry target={kind === 'Housing' ? 'housing' : 'marketplace'} subjectId={id} title={title} isOwner />
+        </View>
+      ) : null}
     </Gutter>
   );
 }

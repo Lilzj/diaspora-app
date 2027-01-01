@@ -23,7 +23,7 @@ import { setupFinancialMocks } from '@/mocks/handlers/financial';
 import { setupMonetizationGapMocks } from '@/mocks/handlers/monetization-gaps';
 import * as financial from '../api/financial-api';
 import * as monetization from '../api/monetization-gap-api';
-import { groupIntoPackages, toPromotion, presentCampaignStatus } from '../domain/monetization-catalog';
+import { groupIntoPackages, startsAfter, toPromotion, presentCampaignStatus } from '../domain/monetization-catalog';
 import { effectiveEntitlements, hasEntitlement, planRelation } from '../domain/entitlements';
 import { presentPaymentStatus, presentPlacementStatus } from '../domain/financial-status';
 import { useAuthStore } from '@/store/auth';
@@ -176,24 +176,25 @@ describe('Journey 2 — a job owner boosts a job', () => {
     expect(promotion.endsAt).toBeTruthy();
   });
 
-  it('refuses a second boost while one is running, rather than taking the money twice', async () => {
-    // `pl-0001` is a live Boost on this listing in the seed — the state the
-    // promote screen surfaces *before* the payment step, because finding out at
-    // the payment step is finding out too late.
+  it('has a second boost start when the running one ends, so that no day is paid for twice', async () => {
+    // `pl-0001` is a live Boost on this listing in the seed. The platform takes a second one for the same days, and
+    // only the stronger of the two counts then, so the client says when the second one starts.
     const promoted = 'd41c6f18-9a2b-4d75-b3e8-5c1a7e9f2d64';
 
     const running = await financial.fetchSubjectPlacements('MarketplaceListing', promoted);
-    expect(running.some((placement) => placement.isActive && placement.kind === 'Boost')).toBe(true);
+    const boost = running.find((placement) => placement.isActive && placement.kind === 'Boost')!;
+    const startsAt = startsAfter(running, 'MarketplaceListing', promoted);
+    expect(startsAt).toBe(boost.endsAt);
 
-    await expect(
-      financial.purchaseProduct({
-        productCode: 'mp-boost-7',
-        subjectType: 'MarketplaceListing',
-        subjectId: promoted,
-        methodKind: 'Card',
-        idempotencyKey: `idem-overlap-${promoted}`,
-      })
-    ).rejects.toMatchObject({ code: 'financial.placement.overlaps' });
+    const second = await financial.purchaseProduct({
+      productCode: 'mp-boost-7',
+      subjectType: 'MarketplaceListing',
+      subjectId: promoted,
+      methodKind: 'Card',
+      startsAt: startsAt!,
+      idempotencyKey: `idem-second-${promoted}`,
+    });
+    expect(second.placement?.startsAt).toBe(boost.endsAt);
   });
 });
 

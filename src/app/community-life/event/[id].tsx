@@ -53,7 +53,7 @@ import { Input } from '@/components/Input';
 import { PagePhoto } from '@/components/PagePhoto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Card } from '@/components/Card';
-import { ListGroup, ListRow } from '@/components/ListRow';
+import { EventManagerRows } from '@/components/community/EventManagerRows';
 import { StatusPill } from '@/components/StatusPill';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 import { dateRangeWords, dateWords, timeWords } from '@/lib/domain/date-words';
@@ -696,19 +696,7 @@ export default function EventDetailScreen() {
             <EventOrganiserUnchecked onRetry={organiser.checkAgain} />
           </Gutter>
         ) : null}
-        {organiser.canManage ? (
-          <Gutter className="bg-surface-card py-4 border-b border-faint mb-3">
-            <ListGroup>
-              <ListRow
-                icon="people-outline"
-                title="Who is coming"
-                subtitle="Check people in"
-                accessibilityLabel="See who is coming and check people in"
-                onPress={() => router.push(`/community-life/attendees?eventId=${id}` as never)}
-              />
-            </ListGroup>
-          </Gutter>
-        ) : null}
+        {organiser.canManage ? <EventManagerRows event={event} /> : null}
 
         {/*
           **A draft is invisible and nothing said so.**

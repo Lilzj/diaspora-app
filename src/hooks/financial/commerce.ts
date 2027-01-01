@@ -9,7 +9,7 @@ import {
   releaseIdempotencyKey,
   type OperationScope,
 } from '@/lib/domain/idempotency';
-import type { ActivateSubscriptionRequest, PurchaseProductRequest } from '@/types/financial';
+import type { ActivateSubscriptionRequest, MonetizationPurchase, PurchaseProductRequest } from '@/types/financial';
 import { CATALOG_STALE_MS, mutationOptions, readOptions } from './shared';
 import { useFinancialAccess } from './wallet';
 import { invalidateAfterMoneyMoved, isPaymentSettled } from './payments';
@@ -42,17 +42,36 @@ export function usePurchases(status?: string) {
   });
 }
 
+const closedUnpaid = (purchase: MonetizationPurchase): boolean =>
+  purchase.status === 'Failed' || purchase.status === 'Cancelled';
+
 /**
- * Buys a catalogue product.
+ * Sends an order under the key that is kept for it, so that a second press is the same order.
+ *
+ * The server answers a key it knows with the order it was made for, whatever has become of that. One that closed
+ * unpaid cannot be paid for any more, so its key is let go and the order is placed once more: whoever presses "pay"
+ * after a declined card is not shown the decline again.
+ */
+export async function placeOrder(
+  scope: OperationScope,
+  send: (idempotencyKey: string) => Promise<MonetizationPurchase>
+): Promise<MonetizationPurchase> {
+  const order = await send(await acquireIdempotencyKey(scope));
+  if (!closedUnpaid(order)) return order;
+
+  await releaseIdempotencyKey(scope);
+  return send(await acquireIdempotencyKey(scope));
+}
+
+/**
+ * Buys a catalogue product, and takes the payment as far as the gateway.
  *
  * The response carries the placement it granted and the payment it needs, so a
  * caller can go straight to reconciliation without a second round trip. The
- * idempotency scope defaults to product-plus-subject, which makes a double tap
- * one purchase — the correct reading, because nobody boosts the same listing
- * twice within a minute on purpose.
- */
-/**
- * Buys a catalogue product, and takes the payment as far as the gateway.
+ * idempotency scope is the whole order: the product and what it is for, how it is
+ * paid, the code and the day. A double tap is one purchase, and an order that
+ * differs in any of them is another one, which the server would otherwise refuse
+ * because its key belongs to the first.
  *
  * ── Two calls, for the same reason a deposit needs two ───────────────────────
  *
@@ -85,9 +104,11 @@ export function usePurchaseProduct() {
       const scope: OperationScope = {
         operation: 'purchase',
         subject: `${request.productCode}:${request.subjectId ?? 'self'}`,
+        discriminator: [request.methodKind, request.promotionCode, request.startsAt].map((part) => part ?? '').join(':'),
       };
-      const idempotencyKey = await acquireIdempotencyKey(scope);
-      const purchase = await api.purchaseProduct({ ...request, idempotencyKey });
+      const purchase = await placeOrder(scope, (idempotencyKey) =>
+        api.purchaseProduct({ ...request, idempotencyKey })
+      );
 
       // The gateway call. Without it the member waits on a payment nobody has
       // been asked to take.

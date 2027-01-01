@@ -63,6 +63,29 @@ it('says where it stands, leads to its figures, and has no button while it is on
   expect(router.push).toHaveBeenCalledWith(`/analytics/content/listing/${ID}`);
 });
 
+it.each([
+  ['Marketplace', 'Boost this listing', 'MarketplaceListing'],
+  ['Housing', 'Feature this property', 'HousingListing'],
+] as const)('leads to a promotion of a %s one while it is on offer', async (kind, offer, subjectType) => {
+  api.onGet(`/financial/placements/${subjectType}/${ID}`).reply(200, { data: [] });
+  renderCard({ standing: 'On offer until 22 Feb.', move: null, isOnOffer: true }, kind);
+
+  fireEvent.press(await screen.findByText(offer));
+
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/monetization/promote',
+    params: { subjectType, subjectId: ID, title: 'A bicycle' },
+  });
+});
+
+it('offers no promotion of what is not on offer', async () => {
+  renderCard(RAN_OUT);
+
+  await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+  expect(api.history.get).toHaveLength(0);
+  expect(screen.queryByText(/ this (listing|property)$/)).toBeNull();
+});
+
 it('asks first, and sends nothing on "Not yet"', async () => {
   renderCard(RAN_OUT);
 

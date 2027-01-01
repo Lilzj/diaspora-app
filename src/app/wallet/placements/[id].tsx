@@ -1,11 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Placement detail (Frontend Phase 5)
 //
-// The target of `billing.placement.activated` and `billing.placement.ended`,
-// both deep-linking to `/wallet/placements/{placementid}`.
+// What every `billing.placement.*` notice opens: `/wallet/placements/{placementid}`.
 //
-// **There is no `GET /placements/{id}`.** The placement is found in
-// `GET /placements/me`, which is what the backend exposes. GAP-08.
+// The placement is found in `GET /placements/me`, which the purchases screen has
+// read already. Everything that can be done with it is on the page in
+// `monetization/promotions/[id].tsx`, which this one leads to.
 //
 // Cancelling stops the placement. It does *not* promise a refund: B15 puts that
 // decision in the refund-window policy, and `CancelPlacementRequest` has no
@@ -20,6 +20,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -29,8 +30,10 @@ import {
   StatusBanner,
 } from '@/components/financial';
 import { useCancelPlacement, useMyPlacements } from '@/hooks/financial';
+import { useMonetizationCatalog } from '@/hooks/monetization';
 import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
 import { describeSubjectType, presentPlacementStatus } from '@/lib/domain/financial-status';
+import { describePlacementKind, promotionDates, stopWords } from '@/lib/domain/monetization-catalog';
 import { FinancialError, toFinancialError } from '@/lib/transport/financial-errors';
 import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
@@ -59,6 +62,7 @@ export default function PlacementDetailScreen() {
   const accountState = useAuthStore((state) => state.user?.accountState);
 
   const query = useMyPlacements();
+  const { data: products } = useMonetizationCatalog();
   const cancel = useCancelPlacement();
   const [error, setError] = useState<FinancialError | null>(null);
 
@@ -80,13 +84,9 @@ export default function PlacementDetailScreen() {
     showAlert({
       type: 'warning',
       title: 'Stop this promotion?',
-      // Deliberately explicit about the refund, because the backend genuinely
-      // does not decide it here and implying otherwise would be a promise the
-      // client cannot keep.
-      message:
-        'Your listing goes back to its normal position straight away. Whether any money comes back depends on Diaspora’s refund policy — it is not automatic.',
+      message: stopWords(placement),
       buttons: [
-        { text: 'Keep it running', style: 'cancel' },
+        { text: placement.isActive ? 'Keep it running' : 'Keep it', style: 'cancel' },
         {
           text: 'Stop promotion',
           style: 'destructive',
@@ -163,7 +163,11 @@ export default function PlacementDetailScreen() {
   }
 
   const status = presentPlacementStatus(placement.status);
-  const canStop = placement.isActive || placement.status === 'Scheduled';
+  const isScheduled = placement.status === 'Scheduled';
+  const canStop = placement.isActive || isScheduled || placement.status === 'Paused';
+  const waitsForPayment = isScheduled && placement.isPaid === false;
+  const [starts] = promotionDates(placement);
+  const productName = products?.find((product) => product.code === placement.productCode)?.name;
 
   return (
     <SafeAreaView
@@ -185,7 +189,7 @@ export default function PlacementDetailScreen() {
             className="text-xl font-bold text-center tracking-tight"
             accessibilityRole="header"
           >
-            {placement.kind}
+            {describePlacementKind(placement.kind).label}
           </Text>
           <Text style={{ color: tokens.color.text.secondary }} className="text-sm font-semibold text-center mt-1">
             on {describeSubjectType(placement.subjectType)}
@@ -195,29 +199,38 @@ export default function PlacementDetailScreen() {
         <StatusBanner
           status={status}
           detail={
-            placement.status === 'Scheduled'
-              ? 'This starts once the payment for it has been confirmed.'
-              : placement.isActive && placement.endsAt
-                ? `Running until ${dateWords(placement.endsAt)}.`
-                : null
+            waitsForPayment
+              ? 'It starts as soon as its payment comes in, and has all its days from then.'
+              : isScheduled && starts
+                ? `It starts on ${dateWords(starts.at)}.`
+                : placement.isActive && placement.endsAt
+                  ? `Running until ${dateWords(placement.endsAt)}.`
+                  : null
           }
         />
 
         <Card className="mt-4">
-          <ReviewDetailRow label="Started" value={formatRelativeTime(placement.startsAt)} />
-          {placement.endsAt ? (
-            <ReviewDetailRow
-              label={placement.isActive ? 'Ends' : 'Ended'}
-              value={formatRelativeTime(placement.endsAt)}
-            />
-          ) : null}
-          <ReviewDetailRow label="Product" value={placement.productCode} />
+          {promotionDates(placement).map(({ label, at }) => (
+            <ReviewDetailRow key={label} label={label} value={formatRelativeTime(at)} />
+          ))}
+          {productName ? <ReviewDetailRow label="What you bought" value={productName} /> : null}
           {/* The weight is what the ranking engine actually reads. Shown as a
               multiplier rather than a raw number, because "1.6" means nothing
               and "1.6× more visible" means something. */}
           <ReviewDetailRow label="Visibility" value={`${placement.priorityWeight}× normal`} />
           {placement.countryCode ? <ReviewDetailRow label="Country" value={placement.countryCode} /> : null}
         </Card>
+
+        <ListGroup className="mt-4">
+          <ListRow
+            icon="options-outline"
+            title={waitsForPayment ? 'Finish the payment' : canStop ? 'Add days or pause it' : 'Promote it again'}
+            onPress={() => router.push(`/monetization/promotions/${placement.placementId}`)}
+            accessibilityLabel={`${
+              waitsForPayment ? 'Finish the payment' : canStop ? 'Add days or pause it' : 'Promote it again'
+            }. Opens the page of this promotion.`}
+          />
+        </ListGroup>
 
         {error ? (
           <View className="mt-4">

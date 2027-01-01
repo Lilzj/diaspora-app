@@ -5,11 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from '@/lib/api/financial-api';
 import { financialKeys } from '@/lib/api/financial-api';
 import { FinancialError, shouldRetryQuery } from '@/lib/transport/financial-errors';
-import {
-  acquireIdempotencyKey,
-  releaseIdempotencyKey,
-  type OperationScope,
-} from '@/lib/domain/idempotency';
+import { releaseIdempotencyKey, type OperationScope } from '@/lib/domain/idempotency';
 import {
   EXPIRY_WINDOW_DAYS,
   daysUntil,
@@ -17,7 +13,7 @@ import {
   groupIntoPackages,
   toPromotions,
 } from '@/lib/domain/monetization-catalog';
-import { useCatalog, useMyPlacements, usePurchases } from '../financial';
+import { isPaymentSettled, placeOrder, useCatalog, useMyPlacements, usePurchases } from '../financial';
 import { useLocationStore } from '@/store/location';
 import {
   type Promotion,
@@ -207,6 +203,11 @@ export function usePromotion(placementId: string | undefined): {
  * been *started*, not completed. Nothing here reports success; the caller shows
  * the payment's own status and reconciles, exactly as the first purchase does.
  *
+ * ── Two calls, as for a first purchase ───────────────────────────────────────
+ *
+ * This did only the first one until 1 Jan 2027, so no provider was ever asked for
+ * the payment and nobody could pay for more days: see `usePurchaseProduct`.
+ *
  * The idempotency key is released only on a terminal purchase status, so a
  * retry after an indeterminate transport failure reuses the key rather than
  * charging twice.
@@ -225,30 +226,34 @@ export function useRenewPromotion() {
       const scope: OperationScope = {
         operation: 'purchase',
         subject: `${input.promotion.productCode}:${input.promotion.subjectId}`,
-        discriminator: `renew:${input.promotion.placementId}`,
+        discriminator: `renew:${input.promotion.placementId}:${input.methodKind ?? ''}`,
       };
-      const idempotencyKey = await acquireIdempotencyKey(scope);
 
-      const purchase = await api.renewPlacement(input.promotion.placementId, {
-        // Omitted means "the same product again", which is what renewing usually
-        // means and what the server does with a null. Sending the promotion's own
-        // code unasked would pin the renewal to a product that may have been
-        // withdrawn from sale, turning a renewal into a 404 on a code the member
-        // never chose.
-        productCode: input.productCode,
-        methodKind: input.methodKind as never,
-        countryCode: input.countryCode,
-        idempotencyKey,
-      });
+      const purchase = await placeOrder(scope, (idempotencyKey) =>
+        api.renewPlacement(input.promotion.placementId, {
+          // Omitted means "the same product again", which is what renewing usually
+          // means and what the server does with a null. Sending the promotion's own
+          // code unasked would pin the renewal to a product that may have been
+          // withdrawn from sale, turning a renewal into a 404 on a code the member
+          // never chose.
+          productCode: input.productCode,
+          methodKind: input.methodKind as never,
+          countryCode: input.countryCode,
+          idempotencyKey,
+        })
+      );
 
-      if (
-        purchase.status === 'Completed' ||
-        purchase.status === 'Failed' ||
-        purchase.status === 'Cancelled'
-      ) {
+      const payment =
+        purchase.payment && !isPaymentSettled(purchase.payment.status)
+          ? await api.authorizePayment(purchase.payment.paymentIntentId)
+          : purchase.payment;
+
+      const settled = { ...purchase, payment: payment ?? null };
+
+      if (settled.status === 'Completed' || settled.status === 'Failed' || settled.status === 'Cancelled') {
         await releaseIdempotencyKey(scope);
       }
-      return purchase;
+      return settled;
     },
     onSuccess: (purchase) => {
       if (purchase.payment) {
@@ -265,25 +270,10 @@ export function useRenewPromotion() {
 
 // ── Placement lifecycle — MON-GAP-004 and MON-GAP-005 ────────────────────────
 //
-// Three mutations that move no money, so unlike the renewal above their result
+// Two mutations that move no money, so unlike the renewal above their result
 // is authoritative the moment it arrives and the new placement can be written
 // straight into the cache. Each still invalidates the list, because a status
 // change reorders the buckets on the management screen.
-
-/** Records whether a placement should renew itself when its window closes. */
-export function useSetPromotionAutoRenew() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    retry: 0,
-    mutationFn: (input: { placementId: string; enabled: boolean }) =>
-      api.setPlacementAutoRenew(input.placementId, input.enabled),
-    onSuccess: (placement) => {
-      queryClient.setQueryData(financialKeys.placement(placement.placementId), placement);
-      void queryClient.invalidateQueries({ queryKey: financialKeys.placements() });
-    },
-  });
-}
 
 /**
  * Stops delivery and stops the clock. The paused days are banked.

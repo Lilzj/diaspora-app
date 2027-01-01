@@ -337,14 +337,7 @@ export interface Placement {
   productCode: string;
   countryCode?: string | null;
   policyVersion?: string | null;
-  /**
-   * Whether the buyer has asked for it to renew itself.
-   *
-   * A stored preference rather than a subscription: renewal still buys the
-   * product again at whatever it costs then. Required on the wire
-   * (`PlacementResponse.AutoRenewEnabled`), so a placement read before B15.1
-   * shipped is the only way this is absent.
-   */
+  /** Whether the buyer has asked for it to renew itself. Nothing on the platform does that, so nobody is told it will. */
   autoRenewEnabled: boolean;
   /**
    * When the buyer paused it. Null unless paused; the clock is stopped while it
@@ -355,6 +348,12 @@ export interface Placement {
   startsAt: string;
   /** When it lapses. Null on an open-ended placement. */
   endsAt?: string | null;
+  /**
+   * Whether its payment has come in. One that waits for its payment and one that waits for its day are both
+   * `Scheduled`, and only this tells them apart. Absent from an older backend, and null on somebody else's: say
+   * nothing about the payment then.
+   */
+  isPaid?: boolean | null;
 }
 
 /** `MonetizationPurchaseResponse`. */

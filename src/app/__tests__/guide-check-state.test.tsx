@@ -103,11 +103,12 @@ afterEach(() => {
 async function openAs(userId: string, state: GuideVerificationState, mark: Partial<GuideTrustMarkResponse> = {}) {
   useAuthStore.setState({ user: { userId } as never });
   api.onGet(`/guides/${GUIDE_ID}`).reply(200, { data: { ...GUIDE, trustMark: { ...GUIDE.trustMark, state, ...mark } } });
-  // Two of the page's lists have a shape of their own: the discussion, and the reasons for a report.
+  // Three of the page's lists have a shape of their own: the discussion, the reasons for a report, and its promotions.
   api.onGet(`/community/content/guide/${GUIDE_ID}/comments`).reply(200, {
     data: { contentType: 'guide', contentId: GUIDE_ID, comments: [], totalCount: 0, nextCursor: null, hasMore: false },
   });
   api.onGet('/community/reports/reasons').reply(200, { data: [] });
+  api.onGet(`/financial/placements/Guide/${GUIDE_ID}`).reply(200, { data: [] });
   api.onAny().reply(200, { data: { items: [] } });
 
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
