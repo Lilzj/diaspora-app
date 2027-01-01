@@ -56,8 +56,6 @@ export interface SubjectPaymentProps {
   isOffered?: boolean;
   /** Called once the page of a made payment closes: the screen's own copy of the thing is out of date. */
   onPaid?: () => void;
-  /** A sentence under the button explaining what paying does and does not do. */
-  disclosure?: string;
   /**
    * Outline unless a screen's one action is paying. Every screen that sells
    * something already leads with talking: "Ask to view this property", "Message
@@ -90,7 +88,6 @@ export function SubjectPaymentButton({
   onMessage,
   isOffered = true,
   onPaid,
-  disclosure,
   variant = 'secondary',
 }: SubjectPaymentProps) {
   const { tokens } = useTheme();
@@ -152,12 +149,12 @@ export function SubjectPaymentButton({
             accessibilityLabel={reason !== null ? `${label}. Unavailable: ${reason}` : label}
           />
 
-          {(reason ?? disclosure) ? (
+          {reason !== null ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-medium text-center mt-2 leading-relaxed"
             >
-              {reason ?? disclosure}
+              {reason}
             </Text>
           ) : null}
         </>

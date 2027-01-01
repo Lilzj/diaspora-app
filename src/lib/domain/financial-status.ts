@@ -415,6 +415,15 @@ const PLACEMENT: Record<string, StatusPresentation> = {
     isSettled: true,
     needsReconciliation: false,
   },
+  Paused: {
+    label: 'Paused',
+    tone: 'neutral',
+    icon: 'pause-circle-outline',
+    description: 'Paused. The days that are left are kept.',
+    isTerminal: false,
+    isSettled: true,
+    needsReconciliation: false,
+  },
   Expired: {
     label: 'Finished',
     tone: 'neutral',

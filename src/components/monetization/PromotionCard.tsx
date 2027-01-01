@@ -9,10 +9,10 @@
 // icon and full-sentence description come from `presentPlacementStatus`, and the
 // row's own accessibility label repeats the state in words. §32.
 //
-// The countdown is the piece most worth getting right. B15 emits no
-// `placement.expiring` event (MON-GAP-004), so this row is the only warning a
-// member gets before a promotion lapses — which is why an expiring promotion is
-// visually distinct here rather than just sorted higher.
+// The countdown is the piece most worth getting right. A notice says a few days
+// ahead that a promotion ends (1 Jan 2027), and this row says it to somebody who
+// looks by themselves — which is why an expiring promotion is visually distinct
+// here rather than just sorted higher.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
@@ -130,10 +130,14 @@ export function PromotionRow({ promotion, onPress, hideSubject = false }: Promot
 /**
  * When a promotion runs, in one line.
  *
- * Four cases and each says something different: scheduled but not started, live
- * with time left, live and about to lapse, and finished. "Ends in 0 days" is
- * deliberately rendered as "Ends today" — a countdown that says zero reads as
- * broken.
+ * Each case says something different: waiting for its payment, waiting for its
+ * day, paused, live with time left, live and about to lapse, and finished. "Ends
+ * in 0 days" is deliberately rendered as "Ends today" — a countdown that says
+ * zero reads as broken.
+ *
+ * One that waits for its payment has no day to name: it starts when the payment
+ * comes in. Nor has one whose day has come: the platform starts it within minutes
+ * if it is paid for, and does not always say whether it is.
  */
 export function describeTiming(promotion: Promotion): {
   label: string;
@@ -141,11 +145,31 @@ export function describeTiming(promotion: Promotion): {
   icon: string;
 } {
   if (promotion.status === 'Scheduled') {
+    if (promotion.isPaid === false) {
+      return {
+        label: 'Waiting for its payment',
+        spoken: 'It has not started yet. It is waiting for its payment',
+        icon: 'card-outline',
+      };
+    }
+
+    if (Date.parse(promotion.startsAt) <= Date.now()) {
+      return { label: 'Not started yet', spoken: 'It has not started yet', icon: 'calendar-outline' };
+    }
+
     const date = dateWords(promotion.startsAt);
     return {
       label: `Starts ${date}`,
       spoken: `It has not started yet. It begins on ${spokenDate(promotion.startsAt)}`,
       icon: 'calendar-outline',
+    };
+  }
+
+  if (promotion.status === 'Paused' || promotion.pausedAt) {
+    return {
+      label: 'Paused, and your days are kept',
+      spoken: 'It is paused, and the days that are left are kept',
+      icon: 'pause-circle-outline',
     };
   }
 

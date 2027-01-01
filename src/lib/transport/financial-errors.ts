@@ -114,9 +114,15 @@ export const FinancialErrorCodes = {
 
   // Placements
   PlacementNotFound: 'financial.placement.not_found',
-  PlacementOverlaps: 'financial.placement.overlaps',
   PlacementNotActive: 'financial.placement.not_active',
   PlacementDurationInvalid: 'financial.placement.duration_invalid',
+  PlacementNotPausable: 'financial.placement.not_pausable',
+  PlacementNotPaused: 'financial.placement.not_paused',
+  PlacementHeldByModeration: 'financial.placement.held_by_moderation',
+  PlacementNotRenewable: 'financial.placement.not_renewable',
+  PlacementSubjectNotYours: 'financial.placement.subject_not_yours',
+  PlacementSubjectNotLive: 'financial.placement.subject_not_live',
+  PlacementSubjectOver: 'financial.placement.subject_over',
 
   // Subscriptions
   PlanNotFound: 'financial.plan.not_found',
@@ -134,6 +140,7 @@ export const FinancialErrorCodes = {
   PromotionNotApplicable: 'financial.promotion.not_applicable',
   PromotionAlreadyRedeemed: 'financial.promotion.already_redeemed',
   PromotionCountryRestricted: 'financial.promotion.country_restricted',
+  PromotionOnAnotherOrder: 'financial.promotion.on_another_order',
 
   // Credit
   CreditGrantNotFound: 'financial.credit.not_found',
@@ -510,13 +517,44 @@ const CODE_COPY: Record<string, CodeCopy> = {
     message: 'This purchase is already complete.',
     terminal: true,
   },
-  [FinancialErrorCodes.PlacementOverlaps]: {
-    message: 'This item already has a promotion running.',
-    hint: 'Wait for it to finish, or cancel it first.',
-    terminal: true,
-  },
   [FinancialErrorCodes.PlacementNotActive]: {
     message: 'That promotion is not running.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.PlacementDurationInvalid]: {
+    message: 'This promotion has no end date, so there are no days to add.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.PlacementNotPausable]: {
+    message: 'Only a promotion that is running can be paused.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.PlacementNotPaused]: {
+    message: 'This promotion is not paused.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.PlacementHeldByModeration]: {
+    message: 'This promotion is paused while our team looks at what it promotes.',
+    hint: 'You will hear from us once that is decided.',
+    terminal: true,
+  },
+  // One code for one that is not paid for yet, one that has ended and a product that does something else.
+  [FinancialErrorCodes.PlacementNotRenewable]: {
+    message: 'You cannot add days to this promotion.',
+    hint: 'It has to be paid for and not have ended. If it has ended, buy a new one.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.PlacementSubjectNotYours]: {
+    message: 'You can only promote something you look after.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.PlacementSubjectNotLive]: {
+    message: 'People cannot find this at the moment.',
+    hint: 'You can promote it as soon as they can.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.PlacementSubjectOver]: {
+    message: 'This is over, so there is nothing left to promote.',
     terminal: true,
   },
   [FinancialErrorCodes.SubscriptionAlreadyActive]: {
@@ -554,6 +592,11 @@ const CODE_COPY: Record<string, CodeCopy> = {
   },
   [FinancialErrorCodes.PromotionCountryRestricted]: {
     message: 'That code is not valid in your country.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.PromotionOnAnotherOrder]: {
+    message: 'That code is on an order you have not paid for yet.',
+    hint: 'Pay for that one, or stop it, and the code is free again.',
     terminal: true,
   },
   [FinancialErrorCodes.CauseNotFound]: {
@@ -635,6 +678,12 @@ const CODE_COPY: Record<string, CodeCopy> = {
 // ── Classification ───────────────────────────────────────────────────────────
 
 /** Whether a *method* is safe to have possibly executed twice. */
+/** What a refusal says to the person, for an answer that carries the code of one without being an error. */
+export function refusalWords(code: string | null | undefined): string | null {
+  const copy = code ? CODE_COPY[code] : undefined;
+  return copy ? [copy.message, copy.hint].filter(Boolean).join(' ') : null;
+}
+
 export type RequestSafety = 'read' | 'mutating';
 
 /**

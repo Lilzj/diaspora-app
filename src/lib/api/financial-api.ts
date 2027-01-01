@@ -414,7 +414,7 @@ export function fetchMyPlacements(params: { status?: string; take?: number } = {
   return read<Placement[]>('/placements/me', params);
 }
 
-/** One placement. The route `billing.placement.activated` deep-links to. */
+/** One placement. */
 export function fetchPlacement(placementId: string): Promise<Placement> {
   return read<Placement>(`/placements/${placementId}`);
 }
@@ -426,7 +426,7 @@ export function cancelPlacement(placementId: string, reason?: string): Promise<P
 
 // ── Placement lifecycle (B15.1) — MON-GAP-004 and MON-GAP-005 ────────────────
 //
-// Four routes this client simulated until now. Two notes about their shapes,
+// Three routes this client simulated until then. Two notes about their shapes,
 // both of which a caller gets wrong by assuming symmetry:
 //
 //  · **Renew answers a purchase, not a placement.** `RenewPlacementCommand` is
@@ -435,20 +435,23 @@ export function cancelPlacement(placementId: string, reason?: string): Promise<P
 //    `.placement`. The intent is created, never captured, so the renewal has
 //    *not* happened when this call returns. The extended window lands when the
 //    payment captures, exactly as a first purchase does.
-//  · **Pause, resume and auto-renew answer a placement** and move no money, so
-//    their result is authoritative the moment it arrives.
+//  · **Pause and resume answer a placement** and move no money, so their
+//    result is authoritative the moment it arrives.
 //
 // Idempotency is body-only on renew — `CatalogEndpoints.cs:184` reads
 // `request.IdempotencyKey` and no handler in this module inspects a header. The
-// other three take no key because they are naturally idempotent on the state
-// they set.
+// other two take no key because they are naturally idempotent on the state they
+// set.
+//
+// The platform has a fourth, `PUT /placements/{id}/auto-renew`, which stores a
+// wish that nothing acts on. It is not called until something does.
 
 /**
  * Extends a placement rather than opening a second one.
  *
- * The difference the member's money notices: re-purchasing produces a second
- * placement starting when the first ends, because the platform refuses
- * overlaps; renewing moves the end of the one that already exists.
+ * The difference the member's money notices: buying again produces a second
+ * placement, with its own end and its own record; renewing moves the end of the
+ * one that already exists.
  *
  * **The returned purchase is not a completed renewal.** Read
  * `purchase.payment.status` — `Draft` and `Pending` both mean nothing has been
@@ -462,17 +465,6 @@ export function renewPlacement(
   request: RenewPlacementRequest = {}
 ): Promise<MonetizationPurchase> {
   return write<MonetizationPurchase>('post', `/placements/${placementId}/renew`, request);
-}
-
-/**
- * Records whether a placement should renew itself when its window closes.
- *
- * A stored preference, not a subscription: the renewal still buys the product
- * again at whatever it costs then. What it removes is the member having to be
- * holding their phone at the right moment.
- */
-export function setPlacementAutoRenew(placementId: string, enabled: boolean): Promise<Placement> {
-  return write<Placement>('put', `/placements/${placementId}/auto-renew`, { enabled });
 }
 
 /**

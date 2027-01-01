@@ -8,9 +8,8 @@
 //
 // The ordering is by urgency rather than by product area, which is why an
 // expiring promotion sits above the subscription card and a failed payment sits
-// above both. B15 emits no `placement.expiring` event (MON-GAP-004), so this
-// screen is the only warning a member gets before a promotion they paid for
-// lapses; burying it under a plan comparison would waste the one chance.
+// above both. The platform also sends a notice a few days before a promotion
+// ends (`billing.placement.ending`), and this is where more days are added.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo } from 'react';
@@ -33,6 +32,7 @@ import { usePerformanceSummary, useMonetizationRecommendations } from '@/hooks/m
 import { usePricing } from '@/providers/pricing-provider';
 import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
 import { presentSubscriptionStatus, presentPurchaseStatus } from '@/lib/domain/financial-status';
+import { purchaseName } from '@/lib/domain/monetization-catalog';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { Promotion } from '@/types/monetization';
@@ -72,10 +72,9 @@ export default function MonetizationHomeScreen() {
    *
    * `POST /financial/placements/{id}/renew` (MON-GAP-004) landed and replaced the
    * re-purchase fallback this used to run. One implementation rather than two is
-   * the point: renewal starts a payment that has to be finished, and the detail
-   * screen is the surface that can show the member what they are extending, what
-   * it costs and where the payment went. A second copy of that flow behind a rail
-   * button is a second place for it to drift.
+   * the point: more days have a price and a payment that has to be finished, and
+   * the detail screen shows both. A second copy of that flow behind a rail button
+   * is a second place for it to drift.
    */
   const renewPromotion = useCallback((promotion: Promotion) => {
     router.push(`/monetization/promotions/${promotion.placementId}`);
@@ -142,7 +141,7 @@ export default function MonetizationHomeScreen() {
                       : router.push('/wallet/purchases')
                   }
                   accessibilityRole="button"
-                  accessibilityLabel={`A payment for ${purchase.productCode} is still being confirmed. ${status.description}`}
+                  accessibilityLabel={`A payment for ${purchaseName(purchase)} is still being confirmed. ${status.description}`}
                 >
                   <StatusBadge status={status} size="sm" />
                   <Text
@@ -265,7 +264,7 @@ export default function MonetizationHomeScreen() {
               icon: 'megaphone-outline',
               title: isFirstRun ? 'Nothing promoted yet' : 'No promotions running',
               message:
-                'Promote a listing, job, property or event from the item itself and it gets shown to more people nearby.',
+                'Open something of yours that others can find, such as an item, a home or an event, and promote it from its page.',
               action: { label: 'See what you can promote', onPress: () => router.push('/monetization/promote') },
             }}
           >

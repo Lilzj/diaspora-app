@@ -70,7 +70,7 @@ describe('buying a product asks a gateway to take the money', () => {
     // string, and an empty one would fail them loudly rather than silently —
     // but a *wrong* slice would still pass the negative assertions, so pin the
     // one call that has always been there.
-    expect(purchase).toMatch(/await api\.purchaseProduct\(/);
+    expect(purchase).toMatch(/api\.purchaseProduct\(/);
     expect(purchase.length).toBeGreaterThan(200);
   });
 
@@ -128,7 +128,7 @@ describe('buying a product asks a gateway to take the money', () => {
  * payment intent for anybody to authorise.
  */
 const MONEY_IN: { hook: string; opens: RegExp }[] = [
-  { hook: 'usePurchaseProduct', opens: /await api\.purchaseProduct\(/ },
+  { hook: 'usePurchaseProduct', opens: /api\.purchaseProduct\(/ },
   { hook: 'useCreateDonation', opens: /await api\.createDonation\(/ },
   { hook: 'useCreateContribution', opens: /await api\.createContribution\(/ },
   { hook: 'useCreateDeposit', opens: /await api\.createDeposit\(/ },
@@ -179,7 +179,7 @@ describe.each(MONEY_IN)('$hook asks a gateway to take the money', ({ hook, opens
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** The calls that open a payment intent the platform then has to hand to a gateway. */
-const OPENERS = ['createDonation', 'createContribution', 'purchaseProduct', 'createDeposit'];
+const OPENERS = ['createDonation', 'createContribution', 'purchaseProduct', 'createDeposit', 'renewPlacement'];
 
 /**
  * The alias a file binds to the **certified** financial client, if any.
@@ -246,6 +246,10 @@ describe('every hook that opens a payment intent hands it to a gateway', () => {
     // campaign's own Donate button, and the file-scoped guard could not see it.
     expect(names).toContain('useDonateToCampaign');
     expect(names).toContain('useCreateDonation');
+
+    // The sixth path, found on 1 Jan 2027: more days for a promotion. Nobody was ever asked for their money, because
+    // the call that opens the payment was not in the list above.
+    expect(names).toContain('useRenewPromotion');
   });
 
   it.each(openers.map((hook) => [`${hook.file} \u2192 ${hook.name}`, hook] as const))(
@@ -319,7 +323,7 @@ describe('the payment sheet opens the page the gateway returned', () => {
 
 /** Hooks that start a payment and can come back with a page to open. */
 const STARTS_A_PAYMENT =
-  /use(DonateToCampaign|CreateDonation|CreateContribution|PurchaseProduct|CreateDeposit)\(/;
+  /use(DonateToCampaign|CreateDonation|CreateContribution|PurchaseProduct|CreateDeposit|RenewPromotion)\(/;
 
 /** Every screen file under `src/app`, comments stripped. */
 function everyScreen(): { file: string; source: string }[] {

@@ -7,22 +7,24 @@
 // Real: the placement, its status and dates, the purchase behind it, the payment
 // and the cancellation (`DELETE /placements/{id}`).
 //
-// Real since B15.1, and the reason this header shrank: pause, resume, the
-// auto-renew preference (MON-GAP-005, MON-GAP-004) and the renewal itself.
+// Real since B15.1, and the reason this header shrank: pause, resume
+// (MON-GAP-005) and the renewal itself (MON-GAP-004).
 //
 //   · Pause and resume call `POST /placements/{id}/pause` and `/resume`. They
 //     move no money, so their answer is authoritative the moment it arrives.
 //     The paused days are banked and handed back on resume — which is why this
 //     screen shows no countdown while a promotion is paused: `endsAt` is a date
 //     that is going to move.
-//   · Auto-renew calls `PUT /placements/{id}/auto-renew`. A stored preference,
-//     not a subscription: the renewal still buys the product again at whatever
-//     it costs then, and the hint says so rather than implying a fixed price.
 //   · Renewal calls `POST /placements/{id}/renew`, which **extends this
-//     placement** rather than queueing a second one behind it. It answers a
-//     purchase whose payment intent has been created and not captured, so this
-//     screen reports "renewal started" and sends the member to the payment —
-//     never "renewed".
+//     placement** rather than queueing a second one behind it. It is paid for in
+//     the same sheet as a first purchase, which shows the price first and says
+//     what became of the payment (1 Jan 2027). Until then a press ordered the
+//     days at once, and no provider was ever asked for the money.
+//
+// There is no switch for renewing by itself. The backend stores that wish
+// (`PUT /placements/{id}/auto-renew`) and nothing acts on it, so the switch that
+// stood here promised days that nobody bought. It comes back with the thing that
+// does it.
 //
 // Still not real, and marked: the performance panel (MON-GAP-002).
 // ─────────────────────────────────────────────────────────────────────────────
@@ -34,7 +36,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
-import { FinancialErrorInline, FinancialErrorView, StatusBadge } from '@/components/financial';
+import { FinancialErrorInline, FinancialErrorView, PaymentSheet, StatusBadge } from '@/components/financial';
 import {
   MonetizationEmpty,
   MonetizationSection,
@@ -44,22 +46,25 @@ import {
 import {
   usePausePromotion,
   usePromotion,
+  usePromotionPackages,
   useRenewPromotion,
   useResumePromotion,
-  useSetPromotionAutoRenew,
 } from '@/hooks/monetization';
 import { usePlacementPerformance } from '@/hooks/monetization-gaps';
 import { useCancelPlacement } from '@/hooks/financial';
 import { usePricing } from '@/providers/pricing-provider';
 import { presentPlacementStatus, presentPurchaseStatus } from '@/lib/domain/financial-status';
-import { describePlacementKind } from '@/lib/domain/monetization-catalog';
+import { describePlacementKind, promotionDates, stopWords } from '@/lib/domain/monetization-catalog';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
+import { useLocationStore } from '@/store/location';
+import type { PaymentIntent, PaymentMethodKind } from '@/types/financial';
 import { useNotification } from '@/providers/notification-provider';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 import { dateWords } from '@/lib/domain/date-words';
+import { countNoun } from '@/lib/domain/value-words';
 
 export default function PromotionDetailScreen() {
   const gutter = useScreenGutter();
@@ -76,7 +81,17 @@ export default function PromotionDetailScreen() {
   const renew = useRenewPromotion();
   const pause = usePausePromotion();
   const resume = useResumePromotion();
-  const autoRenew = useSetPromotionAutoRenew();
+  const country = useLocationStore((state) => state.currentLocation?.countryCode);
+
+  // What the same days cost now. They are bought again, at today's price.
+  const offer = usePromotionPackages(promotion?.target ?? null, promotion?.subjectId);
+  const product = offer.products.find((candidate) => candidate.code === promotion?.productCode) ?? null;
+  const price = pricing.resolve({
+    price: product?.price,
+    isAvailable: product?.isAvailable ?? true,
+    unavailableReason: product?.unavailableReason,
+  });
+  const [isAddingDays, setIsAddingDays] = useState(false);
 
   // One error slot for every management action. They are mutually exclusive in
   // practice — each sits behind a confirmation and each disables its row while it
@@ -89,63 +104,40 @@ export default function PromotionDetailScreen() {
   );
 
   /**
-   * Extending this promotion.
+   * Ordering more days for this promotion, from the payment sheet.
    *
    * `POST /placements/{id}/renew` moves the end of the placement that already
-   * exists, rather than queueing a second one behind it. It answers a
-   * `MonetizationPurchase` whose payment intent is created and **not captured**,
-   * so nothing here says "renewed": the toast says the renewal has been started
-   * and the member is sent to the payment, which is the only thing that can tell
-   * them whether it went through.
-   *
-   * A promotion that has already finished cannot be extended — the backend has
-   * nothing left to move — so that case still goes to the purchase flow, which
-   * buys a fresh one and says so.
+   * exists, rather than queueing a second one behind it. The sheet sends the
+   * member to the payment and says what became of it, so nothing here says
+   * "extended".
    */
-  const handleRenew = useCallback(async () => {
+  const addDays = useCallback(
+    async (methodKind: PaymentMethodKind): Promise<PaymentIntent | null> => {
+      if (!promotion) return null;
+
+      const purchase = await renew.mutateAsync({ promotion, methodKind, countryCode: country ?? undefined });
+      refetch();
+      return purchase.payment ?? null;
+    },
+    [promotion, renew, country, refetch]
+  );
+
+  /**
+   * A promotion that has finished has no end left to move, so that one goes to
+   * the purchase flow, which buys a fresh one and says so.
+   */
+  const handlePromoteAgain = useCallback(() => {
     if (!promotion) return;
 
-    const isExtendable =
-      promotion.isActive || promotion.status === 'Scheduled' || promotion.status === 'Paused';
-
-    if (!isExtendable) {
-      router.push({
-        pathname: '/monetization/promote',
-        params: {
-          subjectType: String(promotion.subjectType),
-          subjectId: promotion.subjectId,
-          productCode: promotion.productCode,
-        },
-      });
-      return;
-    }
-
-    setActionError(null);
-    try {
-      const purchase = await renew.mutateAsync({ promotion });
-
-      if (purchase.payment) {
-        showToast({
-          type: 'info',
-          title: 'Renewal started',
-          message: 'Finish the payment and the promotion will run for longer.',
-        });
-        router.push(`/wallet/payments/${purchase.payment.paymentIntentId}`);
-        return;
-      }
-
-      // No payment at all means the product was free. That is the only case in
-      // which the extension has actually happened by the time this returns.
-      showToast({
-        type: 'success',
-        title: 'Promotion extended',
-        message: 'It will keep running.',
-      });
-      refetch();
-    } catch (cause) {
-      setActionError(toFinancialError(cause, 'mutating'));
-    }
-  }, [promotion, renew, showToast, refetch]);
+    router.push({
+      pathname: '/monetization/promote',
+      params: {
+        subjectType: String(promotion.subjectType),
+        subjectId: promotion.subjectId,
+        productCode: promotion.productCode,
+      },
+    });
+  }, [promotion]);
 
   /**
    * Pausing and resuming.
@@ -202,49 +194,16 @@ export default function PromotionDetailScreen() {
     }
   }, [promotion, resume, showToast, refetch]);
 
-  /**
-   * The auto-renew preference.
-   *
-   * Deliberately not described as a subscription. Renewal buys the product again
-   * at whatever it costs then, and the hint says so — a member who read "renews
-   * automatically" and was later charged a higher price would have been told
-   * something untrue by this screen.
-   */
-  const handleToggleAutoRenew = useCallback(async () => {
-    if (!promotion) return;
-
-    setActionError(null);
-    try {
-      await autoRenew.mutateAsync({
-        placementId: promotion.placementId,
-        enabled: !promotion.autoRenewEnabled,
-      });
-      refetch();
-    } catch (cause) {
-      setActionError(toFinancialError(cause, 'mutating'));
-    }
-  }, [promotion, autoRenew, refetch]);
-
-  /**
-   * Stopping a promotion.
-   *
-   * Whether money comes back is the refund-window policy's decision and is not
-   * this client's to predict — so the confirmation says the truth ("we cannot
-   * promise a refund") rather than either promising one or implying there is
-   * none.
-   */
+  /** Stopping a promotion, or an order that is not paid for yet. */
   const handleCancel = useCallback(() => {
     if (!promotion) return;
 
     showAlert({
       type: 'warning',
       title: 'Stop this promotion?',
-      message:
-        'Your ' +
-        (promotion.target?.noun ?? 'item') +
-        ' goes back to its normal position straight away. Whether any of the money comes back depends on how long it has been running — we cannot promise a refund.',
+      message: stopWords(promotion),
       buttons: [
-        { text: 'Keep it running', style: 'cancel' },
+        { text: promotion.isActive ? 'Keep it running' : 'Keep it', style: 'cancel' },
         {
           text: 'Stop it',
           style: 'destructive',
@@ -255,7 +214,7 @@ export default function PromotionDetailScreen() {
               showToast({
                 type: 'success',
                 title: 'Promotion stopped',
-                message: 'It is no longer being shown.',
+                message: promotion.isActive ? 'It is no longer being shown.' : 'It will not be shown.',
               });
               refetch();
             } catch (cause) {
@@ -307,9 +266,14 @@ export default function PromotionDetailScreen() {
   // `pausedAt` is the authoritative signal and `status` is the readable one; a
   // deployment that sets one without the other is still paused, so both count.
   const isPaused = promotion.pausedAt != null || promotion.status === 'Paused';
-  // What the renew route can actually act on. A finished placement has no window
-  // left to extend, and asking the backend to extend one answers a conflict.
-  const isExtendable = promotion.isActive || promotion.status === 'Scheduled' || isPaused;
+  const isScheduled = promotion.status === 'Scheduled';
+  const waitsForPayment = isScheduled && promotion.isPaid === false;
+  const isOver = !promotion.isActive && !isScheduled && !isPaused;
+  // What the renew route can actually act on. One that is not paid for yet gets no more days, and neither does one
+  // whose product has no days to add or cannot be bought now.
+  const days = product?.isRenewable ? product.durationDays : null;
+  const canAddDays = !isOver && !waitsForPayment && Boolean(days && price.isActionable && price.effective);
+  const openPayment = waitsForPayment ? promotion.purchase?.payment?.paymentIntentId : null;
 
   const status = presentPlacementStatus(promotion.status);
   const timing = describeTiming(promotion);
@@ -350,8 +314,9 @@ export default function PromotionDetailScreen() {
             className="border-t mt-4 pt-3.5"
           >
             <DetailRow label="Status" value={status.label} />
-            <DetailRow label="Starts" value={dateWords(promotion.startsAt)} />
-            <DetailRow label="Ends" value={dateWords(promotion.endsAt) || 'No end date'} />
+            {promotionDates(promotion).map(({ label, at }) => (
+              <DetailRow key={label} label={label} value={dateWords(at)} />
+            ))}
             <DetailRow label={timing.label.includes('left') ? 'Time left' : 'Timing'} value={timing.label} />
             <DetailRow label="Visibility" value={`${promotion.priorityWeight}× normal`} />
             {promotion.paid ? (
@@ -427,17 +392,31 @@ export default function PromotionDetailScreen() {
         {/* Actions. */}
         <MonetizationSection title="Manage">
           <View style={{ gap: 8 }}>
-            {promotion.isRenewable ? (
+            {openPayment ? (
+              <ActionButton
+                icon="card-outline"
+                label="Finish the payment"
+                hint="It starts as soon as the payment comes in, and has all its days from then."
+                onPress={() => router.push(`/wallet/payments/${openPayment}`)}
+              />
+            ) : null}
+
+            {canAddDays ? (
               <ActionButton
                 icon="refresh-outline"
-                label={isExtendable ? 'Run it for longer' : 'Promote it again'}
-                hint={
-                  isExtendable
-                    ? 'Extends this promotion rather than starting a second one. You pay for the extra time.'
-                    : 'This one has finished, so this buys a new promotion.'
-                }
-                onPress={handleRenew}
+                label="Run it for longer"
+                hint={`Adds ${days} ${countNoun(days ?? 0, 'day')} for ${price.formatted}. They are added when the payment comes in.`}
+                onPress={() => setIsAddingDays(true)}
                 isBusy={renew.isPending}
+              />
+            ) : null}
+
+            {isOver && promotion.isRenewable ? (
+              <ActionButton
+                icon="refresh-outline"
+                label="Promote it again"
+                hint="This one has finished, so this buys a new promotion."
+                onPress={handlePromoteAgain}
               />
             ) : null}
 
@@ -462,30 +441,15 @@ export default function PromotionDetailScreen() {
               />
             ) : null}
 
-            {/* The auto-renew preference. A toggle rather than a button, because
-                it is state the backend stores rather than an action, and the
-                hint refuses to imply a fixed future price. */}
-            {promotion.isActive || isPaused || promotion.status === 'Scheduled' ? (
-              <ActionButton
-                icon={promotion.autoRenewEnabled ? 'repeat' : 'repeat-outline'}
-                label={
-                  promotion.autoRenewEnabled ? 'Renew it automatically: on' : 'Renew it automatically: off'
-                }
-                hint={
-                  promotion.autoRenewEnabled
-                    ? 'When it runs out, Diaspora buys it again at whatever it costs then. Tap to switch off.'
-                    : 'Tap to have Diaspora buy it again when it runs out, at whatever it costs then.'
-                }
-                onPress={handleToggleAutoRenew}
-                isBusy={autoRenew.isPending}
-              />
-            ) : null}
-
-            {promotion.isActive || isPaused || promotion.status === 'Scheduled' ? (
+            {!isOver ? (
               <ActionButton
                 icon="stop-circle-outline"
                 label="Stop this promotion"
-                hint="It stops being shown for good, and the days you have left are not kept. A refund is not guaranteed."
+                hint={
+                  waitsForPayment
+                    ? 'It will not start, and you are not asked to pay for it any more.'
+                    : 'It stops being shown for good, and the days you have left are not kept. A refund is not guaranteed.'
+                }
                 tone="destructive"
                 onPress={handleCancel}
                 isBusy={cancel.isPending}
@@ -517,6 +481,24 @@ export default function PromotionDetailScreen() {
           ) : null}
         </MonetizationSection>
       </ScrollEndScrollView>
+
+      {(canAddDays || isAddingDays) && product && price.original && price.effective ? (
+        <PaymentSheet
+          visible={isAddingDays}
+          onClose={() => setIsAddingDays(false)}
+          title={product.name}
+          description={`${days} more ${countNoun(days ?? 0, 'day')} for your ${promotion.target?.noun ?? 'item'}.`}
+          subjectLabel={`more days for your ${promotion.target?.noun ?? 'item'}`}
+          listPrice={price.original}
+          payable={price.effective}
+          details={[
+            { label: 'Adds', value: `${days} ${countNoun(days ?? 0, 'day')}` },
+            { label: 'From', value: promotion.endsAt && !isPaused ? dateWords(promotion.endsAt) : 'The end of this one' },
+          ]}
+          execute={addDays}
+          onCompleted={refetch}
+        />
+      ) : null}
     </Shell>
   );
 }

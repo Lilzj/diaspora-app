@@ -61,12 +61,14 @@ import {
   useSetGuideBookmark,
 } from '@/hooks/guides';
 import { GUIDE_WORDS_PER_MINUTE, deleteGuide, guideErrorMessage } from '@/lib/api/guides-api';
+import { canBeFound } from '@/lib/domain/can-be-found';
 import { checkWordsFor, saveControlFor, viewerStateOf } from '@/lib/domain/guide-viewer';
 import { trustBadgeLabel } from '@/config/badges';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { backOr } from '@/lib/platform/navigation';
 import { readableKey } from '@/lib/platform/readable-key';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
+import { PromoteEntry } from '@/components/monetization/PromoteEntry';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
@@ -796,19 +798,17 @@ export default function GuideReaderScreen() {
 
             {/* The author corrects their guide where they read it (14 Oct): outline, as "Edit listing" is. */}
             {isAuthor ? (
-              <Button
-                label="Edit guide"
-                variant="outline"
-                icon="create-outline"
-                onPress={() => router.push(`/guide/edit/${guide.guideId}`)}
-                className="mt-4"
-              />
-            ) : null}
-            {isAuthor ? (
-              <OwnerRemoveButton
-                noun="guide"
-                onRemove={() => deleteGuide(guide.guideId)}
-              />
+              <View className="mt-4">
+                <PromoteEntry target="guide" subjectId={guide.guideId} title={guide.title} isOwner={canBeFound(guide)} />
+                <Button
+                  label="Edit guide"
+                  variant="outline"
+                  icon="create-outline"
+                  onPress={() => router.push(`/guide/edit/${guide.guideId}`)}
+                  className="mt-4"
+                />
+                <OwnerRemoveButton noun="guide" onRemove={() => deleteGuide(guide.guideId)} />
+              </View>
             ) : null}
           </Gutter>
         }

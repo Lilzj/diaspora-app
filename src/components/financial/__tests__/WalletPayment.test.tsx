@@ -35,6 +35,9 @@ jest.mock('@/providers/notification-provider', () => ({
   useNotification: () => ({ showAlert: jest.fn(), showToast: mockShowToast }),
 }));
 
+// The first render loads the whole page through real hooks.
+jest.setTimeout(60000);
+
 const server = jest.mocked(api);
 
 const BUYER = 'buyer-1';

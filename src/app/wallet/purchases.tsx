@@ -28,13 +28,16 @@ import {
   StatusBadge,
   TransactionListSkeleton,
 } from '@/components/financial';
+import { describeTiming } from '@/components/monetization';
 import { useMyPlacements, usePurchases } from '@/hooks/financial';
+import { useMonetizationCatalog } from '@/hooks/monetization';
 import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
 import {
   describeSubjectType,
   presentPlacementStatus,
   presentPurchaseStatus,
 } from '@/lib/domain/financial-status';
+import { purchaseName, toPromotion } from '@/lib/domain/monetization-catalog';
 import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
@@ -53,6 +56,8 @@ export default function PurchasesScreen() {
 
   const purchasesQuery = usePurchases();
   const placementsQuery = useMyPlacements();
+  // Only for the names of what was bought.
+  const { data: products } = useMonetizationCatalog();
   const [isRefreshing, setRefreshing] = useState(false);
 
   const refusal = useMemo(
@@ -77,7 +82,11 @@ export default function PurchasesScreen() {
 
   const purchases = purchasesQuery.data ?? [];
   const placements = placementsQuery.data ?? [];
-  const running = placements.filter((placement) => placement.isActive || placement.status === 'Scheduled');
+  const running = placements.filter((placement) => placement.isActive);
+  const waiting = placements.filter(
+    (placement) => !placement.isActive && (placement.status === 'Scheduled' || placement.status === 'Paused')
+  );
+  const finished = placements.filter((placement) => !running.includes(placement) && !waiting.includes(placement));
 
   const isEmpty = purchases.length === 0 && placements.length === 0;
   const readError = (purchasesQuery.error ?? placementsQuery.error) as FinancialError | null;
@@ -140,26 +149,42 @@ export default function PurchasesScreen() {
               </>
             ) : null}
 
+            {waiting.length > 0 ? (
+              <>
+                <SectionHeading title="Not running at the moment" spacedAbove={running.length > 0} />
+                <ListGroup>
+                  {waiting.map((placement) => (
+                    <PlacementCard key={placement.placementId} placement={placement} />
+                  ))}
+                </ListGroup>
+              </>
+            ) : null}
+
             {purchases.length > 0 ? (
               <>
-                <SectionHeading title="Everything you have bought" spacedAbove={running.length > 0} />
+                <SectionHeading
+                  title="Everything you have bought"
+                  spacedAbove={running.length > 0 || waiting.length > 0}
+                />
                 <Card padding="none" className="overflow-hidden">
                   {purchases.map((purchase) => (
-                    <PurchaseRow key={purchase.purchaseId} purchase={purchase} />
+                    <PurchaseRow
+                      key={purchase.purchaseId}
+                      purchase={purchase}
+                      name={purchaseName(purchase, products)}
+                    />
                   ))}
                 </Card>
               </>
             ) : null}
 
-            {placements.length > running.length ? (
+            {finished.length > 0 ? (
               <>
                 <SectionHeading title="Finished" spacedAbove />
                 <ListGroup>
-                  {placements
-                    .filter((placement) => !placement.isActive && placement.status !== 'Scheduled')
-                    .map((placement) => (
-                      <PlacementCard key={placement.placementId} placement={placement} />
-                    ))}
+                  {finished.map((placement) => (
+                    <PlacementCard key={placement.placementId} placement={placement} />
+                  ))}
                 </ListGroup>
               </>
             ) : null}
@@ -186,39 +211,34 @@ function SectionHeading({ title, spacedAbove }: { title: string; spacedAbove?: b
 
 function PlacementCard({ placement }: { placement: Placement }) {
   const status = presentPlacementStatus(placement.status);
+  const timing = describeTiming(toPromotion(placement));
 
   return (
     <ListRow
       icon="flash-outline"
       title={`${placement.kind} · ${describeSubjectType(placement.subjectType)}`}
-      subtitle={
-        placement.endsAt
-          ? placement.isActive
-            ? `Ends ${formatRelativeTime(placement.endsAt)}`
-            : `Ended ${formatRelativeTime(placement.endsAt)}`
-          : 'No end date'
-      }
+      subtitle={timing.label}
       trailing={<StatusBadge status={status} size="sm" />}
       onPress={() => router.push(`/wallet/placements/${placement.placementId}`)}
-      accessibilityLabel={`${placement.kind} on ${describeSubjectType(placement.subjectType)}. ${status.description}${placement.endsAt ? ` Ends ${formatRelativeTime(placement.endsAt)}.` : ''}`}
+      accessibilityLabel={`${placement.kind} on ${describeSubjectType(placement.subjectType)}. ${status.description} ${timing.spoken}.`}
     />
   );
 }
 
-function PurchaseRow({ purchase }: { purchase: MonetizationPurchase }) {
+function PurchaseRow({ purchase, name }: { purchase: MonetizationPurchase; name: string }) {
   const { tokens } = useTheme();
   const status = presentPurchaseStatus(purchase.status);
 
   return (
     <View
       accessible
-      accessibilityLabel={`${purchase.productCode}. ${status.description} ${formatRelativeTime(purchase.createdAt)}.`}
+      accessibilityLabel={`${name}. ${status.description} ${formatRelativeTime(purchase.createdAt)}.`}
       style={{ borderBottomColor: tokens.color.border.default }}
       className="flex-row items-center border-b px-4 py-3.5"
     >
       <View className="flex-1 mr-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-          {purchase.productCode}
+          {name}
         </Text>
         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-0.5">
           {describeSubjectType(purchase.subjectType)} · {formatRelativeTime(purchase.createdAt)}

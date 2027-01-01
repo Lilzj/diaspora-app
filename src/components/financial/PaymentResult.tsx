@@ -21,7 +21,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
@@ -31,6 +31,7 @@ import { AmountDisplay } from './AmountDisplay';
 import { StatusBadge } from './StatusBadge';
 import { presentPaymentStatus, presentRefundStatus, describeRefundReason } from '@/lib/domain/financial-status';
 import { describeMoney, isZero } from '@/lib/domain/money';
+import { parseNextAction } from '@/lib/integrations/payments';
 import { formatRelativeTime } from '@/utils/format';
 import type { PaymentIntent, Refund } from '@/types/financial';
 import { Card } from '@/components/Card';
@@ -58,22 +59,39 @@ export function PaymentPendingView({
 }) {
   const { tokens } = useTheme();
 
+  // The provider's page is there for as long as the payment is open, and cannot be paid on twice. Somebody who closed
+  // it before paying is not waiting for an answer: they need the page again (1 Jan 2027).
+  const page = parseNextAction(payment.nextAction)?.url ?? null;
+
+  const title = page
+    ? 'Waiting for your payment'
+    : hasTimedOut
+      ? 'This is taking longer than usual'
+      : 'Confirming your payment';
+  const explanation = page
+    ? 'If you have not paid yet, you can still do that on the payment page. If you have paid, there is nothing more to do: this changes as soon as the payment is confirmed.'
+    : hasTimedOut
+      ? 'Your payment has not been confirmed yet. We will send you a notification the moment it is — you do not need to stay on this screen, and you should not pay again.'
+      : 'We are checking with the payment provider. This usually takes a few seconds. Please do not pay again.';
+
   // The whole of the payment screen, or of the payment sheet's full-screen page:
   // on the screen gutter (Wave 2l).
   return (
     <Gutter>
       <View
         className="items-center py-10"
-        accessible
+        accessible={!page}
         accessibilityLiveRegion="polite"
         accessibilityLabel={
-          hasTimedOut
-            ? `This is taking longer than usual. Your payment of ${describeMoney(payment.amount)} has not been confirmed yet. We will notify you when it is.`
-            : `Confirming your payment of ${describeMoney(payment.amount)}. Please do not pay again.`
+          page
+            ? undefined
+            : hasTimedOut
+              ? `This is taking longer than usual. Your payment of ${describeMoney(payment.amount)} has not been confirmed yet. We will notify you when it is.`
+              : `Confirming your payment of ${describeMoney(payment.amount)}. Please do not pay again.`
         }
       >
         <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-6">
-          {hasTimedOut ? (
+          {hasTimedOut || page ? (
             <Icon name="hourglass-outline" size="lg" tone={STATUS_ICON_TONE.pending} />
           ) : (
             <ActivityIndicator size="large" color={tokens.color.info.default} />
@@ -85,16 +103,14 @@ export function PaymentPendingView({
           className="text-xl font-bold text-center tracking-tight mb-2"
           accessibilityRole="header"
         >
-          {hasTimedOut ? 'This is taking longer than usual' : 'Confirming your payment'}
+          {title}
         </Text>
 
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-sm font-medium text-center leading-relaxed mb-6"
         >
-          {hasTimedOut
-            ? 'Your payment has not been confirmed yet. We will send you a notification the moment it is — you do not need to stay on this screen, and you should not pay again.'
-            : 'We are checking with the payment provider. This usually takes a few seconds. Please do not pay again.'}
+          {explanation}
         </Text>
 
         <Card className="w-full mb-6">
@@ -105,6 +121,16 @@ export function PaymentPendingView({
             <AmountDisplay value={payment.amount} size="medium" />
           </View>
         </Card>
+
+        {page ? (
+          <Button
+            label="Go to the payment page"
+            size="lg"
+            className="mb-3"
+            accessibilityHint="Opens the payment provider's page in your browser"
+            onPress={() => void Linking.openURL(page)}
+          />
+        ) : null}
 
         <TouchableOpacity
           onPress={onCheckNow}

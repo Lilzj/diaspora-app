@@ -60,6 +60,7 @@ import { ProviderNotificationModal } from '@/components/ProviderNotificationModa
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { useNotification } from '@/providers/notification-provider';
 import { PromoteEntry } from '@/components/monetization';
+import { canBeFound } from '@/lib/domain/can-be-found';
 import { useProvider, useProviderReviews } from '@/hooks/providers';
 import { providerHoursWords, setProviderBookmark, type Provider } from '@/lib/api/providers-api';
 import { trackContentViewed } from '@/lib/analytics/content-events';
@@ -328,7 +329,7 @@ export default function ProviderDetailScreen() {
                 target="provider"
                 subjectId={provider.providerId}
                 title={provider.name}
-                isOwner={isOwner}
+                isOwner={canBeFound(provider)}
               />
               {/* The provider dashboard — `GET /analytics/providers/me`. Until
                   13 Sep 2026 nothing in the app led to it; a provider's own

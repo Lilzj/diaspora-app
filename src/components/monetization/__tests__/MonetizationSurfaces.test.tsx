@@ -514,6 +514,33 @@ describe('a promotion row', () => {
     expect(describeTiming(promotion).spoken).toContain('has not started');
   });
 
+  describe('before its first day', () => {
+    const inTwoDays = new Date(Date.now() + 2 * 86_400_000).toISOString();
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString();
+    const label = (startsAt: string, isPaid: boolean | null) =>
+      describeTiming(toPromotion(placement({ isActive: false, status: 'Scheduled', startsAt, isPaid }))).label;
+
+    it('says that it waits for its payment, whatever its day was to be', () => {
+      expect(label(yesterday, false)).toBe('Waiting for its payment');
+      expect(label(inTwoDays, false)).toBe('Waiting for its payment');
+    });
+
+    it('names the day of one that is paid for, until that day has come', () => {
+      expect(label(inTwoDays, true)).toMatch(/^Starts /);
+      expect(label(yesterday, true)).toBe('Not started yet');
+    });
+
+    it('claims nothing about the payment when the platform does not say', () => {
+      expect(label(inTwoDays, null)).toMatch(/^Starts /);
+      expect(label(yesterday, null)).toBe('Not started yet');
+    });
+  });
+
+  it('says that a paused promotion keeps its days', () => {
+    const paused = toPromotion(placement({ isActive: false, status: 'Paused', pausedAt: new Date().toISOString() }));
+    expect(describeTiming(paused).label).toBe('Paused, and your days are kept');
+  });
+
   it('says an open-ended promotion has no end date rather than showing nothing', () => {
     const promotion = toPromotion(placement({ endsAt: null }));
     expect(describeTiming(promotion).label).toContain('no end date');
@@ -521,9 +548,7 @@ describe('a promotion row', () => {
 });
 
 describe('the expiring warning', () => {
-  it('is announced as an alert, because it is the only warning a member gets', () => {
-    // B15 emits no `placement.expiring` event — MON-GAP-004 — so this card is
-    // the whole early-warning system.
+  it('is announced as an alert, for whoever did not see the notice', () => {
     const promotion = toPromotion(
       placement({ endsAt: new Date(Date.now() + 86_400_000).toISOString() })
     );

@@ -170,8 +170,25 @@ export function setupFinancialMocks(mock: MockAdapter): () => void {
     }, CAPTURE_DELAY_MS);
   }
 
-  /** Writes the ledger entry and transaction a capture produces. */
+  /** A purchase completes and its placement starts when the money is in, and only then. */
+  function completePurchase(payment: PaymentIntent) {
+    const purchase = purchases.find((item) => item.paymentIntentId === payment.paymentIntentId);
+    if (purchase?.status !== 'Pending') return;
+
+    purchase.status = 'Completed';
+    purchase.completedAt = nowIso();
+
+    if (purchase.placement) {
+      purchase.placement.status = 'Active';
+      purchase.placement.isActive = true;
+      purchase.placement.isPaid = true;
+    }
+  }
+
+  /** Completes what was bought, and writes the ledger entry and transaction a capture produces. */
   function postCapture(payment: PaymentIntent) {
+    completePurchase(payment);
+
     const primary = wallets.find((wallet) => wallet.walletId === MOCK_WALLET_ID);
     if (!primary || payment.amount.currency !== primary.currency) return;
 
@@ -495,22 +512,6 @@ export function setupFinancialMocks(mock: MockAdapter): () => void {
       );
     }
 
-    // A placement that overlaps a running one is refused, exactly as the
-    // aggregate does — otherwise a member buys a second boost that does nothing.
-    const overlapping = placements.find(
-      (placement) =>
-        placement.isActive &&
-        placement.subjectId === body.subjectId &&
-        placement.kind === product.placementKind
-    );
-    if (overlapping) {
-      return problem(
-        409,
-        'financial.placement.overlaps',
-        'This item already has a promotion running. Wait for it to finish, or cancel it first.'
-      );
-    }
-
     const listPrice = product.price ?? money(0);
     const discount = evaluatePromotion(body.promotionCode, listPrice.minorUnits);
     const paid = money(Math.max(0, listPrice.minorUnits - discount), listPrice.currency);
@@ -531,11 +532,9 @@ export function setupFinancialMocks(mock: MockAdapter): () => void {
           placementId: newId('pl'),
           subjectType: body.subjectType ?? product.subjectType,
           subjectId: body.subjectId ?? 'self',
-          // A fresh purchase never auto-renews: the preference is stored by
-          // `PUT /placements/{id}/auto-renew` and defaults off, so nothing has
-          // asked for it yet.
           autoRenewEnabled: false,
           pausedAt: null,
+          isPaid: payment === null,
           kind: product.placementKind,
           // Scheduled, not Active. B15 activates on capture and only on capture.
           status: 'Scheduled',
@@ -575,25 +574,7 @@ export function setupFinancialMocks(mock: MockAdapter): () => void {
     purchases = [purchase, ...purchases];
     if (body.idempotencyKey) idempotency.set(body.idempotencyKey, purchase);
 
-    if (payment) {
-      schedulePaymentProgression(payment.paymentIntentId);
-
-      // The purchase completes and the placement activates on capture — and
-      // only on capture. That ordering is the whole of B15's one-paragraph
-      // summary and the mock reproduces it rather than shortcutting it.
-      schedule(() => {
-        const settled = payments.find((item) => item.paymentIntentId === payment.paymentIntentId);
-        if (settled?.status !== 'Captured') return;
-
-        purchase.status = 'Completed';
-        purchase.completedAt = nowIso();
-
-        if (placement) {
-          placement.status = 'Active';
-          placement.isActive = true;
-        }
-      }, CAPTURE_DELAY_MS + 500);
-    }
+    if (payment) schedulePaymentProgression(payment.paymentIntentId);
 
     return ok(purchase);
   });
@@ -695,6 +676,14 @@ export function setupFinancialMocks(mock: MockAdapter): () => void {
       return ok(idempotency.get(body.idempotencyKey));
     }
 
+    if (placement.isPaid === false) {
+      return problem(
+        409,
+        'financial.placement.not_renewable',
+        'That placement is not paid for yet. More days can be added once it is.'
+      );
+    }
+
     // Omitting `productCode` means "the same product again", which is what the
     // server does with a null and what this client relies on.
     const code = (body.productCode as string | undefined) ?? placement.productCode;
@@ -771,7 +760,7 @@ export function setupFinancialMocks(mock: MockAdapter): () => void {
       return problem(404, 'financial.placement.not_found', 'That promotion could not be found.');
     }
     if (!placement.isActive) {
-      return problem(409, 'financial.placement.not_active', 'That promotion is not running.');
+      return problem(409, 'financial.placement.not_pausable', 'Only a placement that is running can be paused.');
     }
 
     placement.status = 'Paused';
