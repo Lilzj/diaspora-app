@@ -49,37 +49,51 @@ export function roleDoesNotInclude(form: OrganizationForm): { title: string; mes
   };
 }
 
+/** What the server takes nothing new in (1 Jan 2027). */
+const AWAY = ['Suspended', 'Archived'];
+
 /**
- * Why nobody can host an event for an organisation now, and what somebody can do about it.
+ * Whether the organisation itself stops something new of this kind, whatever somebody's role.
  *
- * The server takes an event only for one that is published. It wants that of nothing else here: a
- * draft can have a poll, an opportunity and a campaign.
+ * The server takes an event only for one that is published, and says what stops it. Everything else
+ * is stopped while it is suspended or archived, and by nothing more: a draft can have a poll, an
+ * opportunity, a campaign and an announcement.
  */
-export function whyNoEvents({
-  name,
-  role,
-  eventsBlockedBy,
-}: {
-  name: string;
-  role: OrganizationMembershipRole;
-  eventsBlockedBy: string | null;
-}): { title: string; message: string; canPublish?: boolean } {
+export const isStoppedBy = (flag: CapabilityKey, eventsBlockedBy: string | null): boolean =>
+  eventsBlockedBy !== null && (flag === 'canManageEvents' || AWAY.includes(eventsBlockedBy));
+
+/**
+ * Why nobody can make something for an organisation now, and what somebody can do about it. `can` is
+ * what they would do, as `ORGANIZATION_FORMS` says it.
+ */
+export function whyNotNow(
+  {
+    name,
+    role,
+    eventsBlockedBy,
+  }: {
+    name: string;
+    role: OrganizationMembershipRole;
+    eventsBlockedBy: string | null;
+  },
+  can: string
+): { title: string; message: string; canPublish?: boolean } {
   switch (eventsBlockedBy) {
     case 'Draft': {
       const title = `${name} is still a draft`;
       // Its page, where it is published, opens to nobody else while it is one.
       return role === 'Owner' || role === 'Administrator'
-        ? { title, message: 'Publish it before you host an event for it.', canPublish: true }
-        : { title, message: 'Its owner or an administrator has to publish it before you can host an event for it.' };
+        ? { title, message: `Publish it before you ${can} for it.`, canPublish: true }
+        : { title, message: `Its owner or an administrator has to publish it before you can ${can} for it.` };
     }
     case 'Submitted':
-      return { title: `${name} is waiting for review`, message: 'You can host an event for it once it is published.' };
+      return { title: `${name} is waiting for review`, message: `You can ${can} for it once it is published.` };
     case 'Suspended':
-      return { title: `${name} is suspended`, message: 'You cannot host an event for it for now.' };
+      return { title: `${name} is suspended`, message: `You cannot ${can} for it for now.` };
     case 'Archived':
-      return { title: `${name} is archived`, message: 'You cannot host an event for it.' };
+      return { title: `${name} is archived`, message: `You cannot ${can} for it.` };
     default:
       // A reason that a later server gives.
-      return { title: `${name} cannot have events now`, message: 'You cannot host an event for it for now.' };
+      return { title: `${name} cannot have events now`, message: `You cannot ${can} for it for now.` };
   }
 }

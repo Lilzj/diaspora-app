@@ -32,9 +32,11 @@ import {
   SecondaryButton,
 } from '@/components/community';
 import { Input } from '@/components/Input';
+import { Notice } from '@/components/Notice';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
-import { useAnnouncements, usePublishAnnouncement } from '@/hooks/community-life';
+import { useAnnouncements, usePublishAnnouncement, useWhyNotAnnounced } from '@/hooks/community-life';
+import { refusalReason } from '@/lib/api/community-life-api';
 import type { OrganizationCapabilities } from '@/types/community-advanced';
 
 import {
@@ -96,7 +98,8 @@ export function usePostsTab({
 
   const publish = usePublishAnnouncement();
 
-  const canPublish = capabilities.canPublishAnnouncements;
+  const whyNot = useWhyNotAnnounced(organizationId);
+  const canPublish = capabilities.canPublishAnnouncements && !whyNot;
   const isValid = title.trim().length > 2 && body.trim().length > 10;
 
   const submit = () => {
@@ -125,11 +128,12 @@ export function usePostsTab({
             message: `Published as ${organizationName}.`,
           });
         },
-        onError: () => {
+        onError: (cause) => {
           showToast({
             type: 'error',
             title: 'Not published',
-            message: 'The organisation refused this post. Your permissions may have changed.',
+            message:
+              refusalReason(cause) ?? 'The organisation refused this post. Your permissions may have changed.',
           });
         },
       },
@@ -178,6 +182,12 @@ export function usePostsTab({
           action={canPublish && !isComposing ? '+ New post' : undefined}
           onAction={canPublish ? () => setComposing(true) : undefined}
         />
+
+        {whyNot ? (
+          <Notice tone="info" title={whyNot.title} className="mb-3">
+            {whyNot.message}
+          </Notice>
+        ) : null}
 
         {/* ── Composer ─────────────────────────────────────────────────────── */}
         {isComposing ? (

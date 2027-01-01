@@ -11,6 +11,9 @@
  * verified, and of an organisation that cannot have an event yet. And somebody who had just
  * registered an organisation was still told that they need one.
  *
+ * One that is suspended or archived takes nothing new of any kind since 1 Jan 2027: an announcement
+ * neither.
+ *
  * The real screens and hooks, on the real API client. Only the network is stubbed.
  */
 import { onlineManager, type QueryClient } from '@tanstack/react-query';
@@ -41,6 +44,7 @@ jest.mock('expo-router', () => ({
 }));
 
 /* eslint-disable import/first */
+import AnnouncementsScreen from '../community-life/announcements';
 import CreateCampaignScreen from '../community-life/campaign/create';
 import OrgProfileScreen from '../community-life/org/[id]';
 import CreateOrgScreen from '../community-life/org/create';
@@ -705,6 +709,108 @@ describe('a series for an organisation that cannot have events yet', () => {
 
     expect(chipsIn(form.chips)).toContain('Owner here');
     expect(screen.queryByText('Owner here is still a draft')).toBeNull();
+  });
+});
+
+describe('an organisation that is suspended or archived', () => {
+  const away = (by: string, role: OrganizationMembershipRole = 'Owner') =>
+    belonging(idOf(role), `${role} here`, role, by);
+
+  const EACH = ALL.flatMap((form) => [
+    { ...form, by: 'Suspended', title: 'Owner here is suspended', message: `You cannot ${form.can} for it for now.` },
+    { ...form, by: 'Archived', title: 'Owner here is archived', message: `You cannot ${form.can} for it.` },
+  ]);
+
+  it.each(EACH)('is not offered for $form, and why is said: $by', async ({ Screen, chips, by, title, message }) => {
+    lists(away(by), here('Administrator'));
+    await settled(open(Screen));
+
+    expect(chipsIn(chips)).not.toContain('Owner here');
+    expect(chipsIn(chips)).toContain('Administrator here');
+    expect(screen.getByText(title)).toBeTruthy();
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: OPEN_ITS_PAGE })).toBeNull();
+  });
+
+  it.each(FOR_ORGANISATIONS)('leaves no form to fill in for $form, when they have no other', async (form) => {
+    lists(away('Archived'));
+    await settled(open(form.Screen));
+
+    expect(screen.getByText('Owner here is archived')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: form.save })).toBeNull();
+    // They have one. Registering another would not be the answer.
+    expect(screen.queryByText(NEEDS_ONE)).toBeNull();
+    expect(screen.queryByText(/Your role does not/)).toBeNull();
+  });
+
+  it('is said on the list of polls, where the button would be', async () => {
+    lists(away('Suspended', 'Moderator'));
+    await settled(open(PollListScreen));
+
+    expect(screen.queryByRole('button', { name: 'Ask a question' })).toBeNull();
+    expect(screen.getByText('Moderator here is suspended')).toBeTruthy();
+    expect(screen.getByText('You cannot create a poll for it for now.')).toBeTruthy();
+  });
+
+  // It went away after the list was read, so the form was filled in. The server says why.
+  it.each([
+    {
+      form: FOR_ORGANISATIONS[0],
+      code: 'communities.organization.archived',
+      why: 'This organization is archived. Restore it before you add anything new to it.',
+    },
+    {
+      form: CAMPAIGN,
+      code: 'financial.campaign.organization_closed',
+      why: 'That organisation is suspended or archived, so no fundraiser can start for it.',
+    },
+  ])('is refused in the server’s words for $form.form, when it went away meanwhile', async ({ form, code, why }) => {
+    lists(here('Owner'));
+    mock.onPost(form.to).reply(409, refusal(code, why));
+    await settled(open(form.Screen));
+    form.fill();
+    press(form.save);
+
+    expect(await screen.findByText(why)).toBeTruthy();
+    expect(screen.queryByText(/already been handled/)).toBeNull();
+  });
+
+  describe('and its announcements', () => {
+    const WRITE = 'Write an announcement';
+    const id = idOf('Owner');
+
+    beforeEach(() => {
+      mockParams = { scope: 'Organization', scopeId: id };
+      mock.onGet('/communities/announcements').reply(200, { data: { items: [], nextCursor: null, hasMore: false } });
+      mock
+        .onGet(`/communities/organizations/${id}/capabilities`)
+        .reply(200, { data: belonging(id, 'Owner here', 'Owner').capabilities });
+    });
+
+    it.each(['Suspended', 'Archived'])('takes no new one, and says why: %s', async (by) => {
+      lists(away(by));
+      await settled(open(AnnouncementsScreen));
+
+      expect(screen.queryByRole('button', { name: WRITE })).toBeNull();
+      expect(screen.getByText(`Owner here is ${by.toLowerCase()}`)).toBeTruthy();
+      expect(screen.getByText(/^You cannot publish an announcement for it/)).toBeTruthy();
+    });
+
+    it.each(['Draft', null])('takes one as before otherwise: %s', async (by) => {
+      lists(belonging(id, 'Owner here', 'Owner', by));
+      await settled(open(AnnouncementsScreen));
+
+      expect(screen.getByRole('button', { name: WRITE })).toBeTruthy();
+      expect(screen.queryByText(/^You cannot publish an announcement/)).toBeNull();
+    });
+
+    it('says nothing of it to somebody who could not publish one anyway', async () => {
+      // The server does not tell them what became of it. If it did, the app would not pass it on.
+      lists({ ...away('Archived'), capabilities: belonging(id, 'Owner here', 'Member').capabilities });
+      await settled(open(AnnouncementsScreen));
+
+      expect(screen.queryByText('Owner here is archived')).toBeNull();
+    });
   });
 });
 

@@ -32,10 +32,12 @@ import {
 } from '@/components/community';
 import { FinancialErrorInline } from '@/components/financial';
 import { ListState } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
 import {
   useAnnouncements,
   useOrganizationCapabilities,
   usePublishAnnouncement,
+  useWhyNotAnnounced,
 } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { AnnouncementScope, CommunityAnnouncement } from '@/types/community-advanced';
@@ -83,7 +85,8 @@ export default function AnnouncementsScreen() {
     refetch,
   } = useAnnouncements({ scope: filter || undefined, scopeId });
 
-  const canPublish = Boolean(scopeId) && capabilities.canPublishAnnouncements;
+  const whyNot = useWhyNotAnnounced(scopeId);
+  const canPublish = Boolean(scopeId) && capabilities.canPublishAnnouncements && !whyNot;
 
   return (
     <CommunityScreen
@@ -255,6 +258,11 @@ export default function AnnouncementsScreen() {
             value={filter}
             onChange={setFilter}
           />
+          {whyNot ? (
+            <Notice tone="info" title={whyNot.title} className="mt-4">
+              {whyNot.message}
+            </Notice>
+          ) : null}
         </Gutter>
       )}
     </CommunityScreen>

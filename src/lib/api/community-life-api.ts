@@ -313,8 +313,16 @@ export function toWriteError(cause: unknown): FinancialError {
   return withOwnReason(cause, toFinancialError(cause, 'mutating'));
 }
 
-/** Every refusal this module writes starts here. Any other code is the platform's. */
-const OWN_CODES = 'community-life.';
+/** Why an organisation takes nothing new, which the modules beside this one say in words of their own. */
+const ORGANISATION_IS_AWAY = [
+  'communities.organization.suspended',
+  'communities.organization.archived',
+  'financial.campaign.organization_closed',
+];
+
+/** Every refusal this module writes starts like this. Any other code is the platform's, but for those above. */
+const hasOwnWords = (code: string | undefined): boolean =>
+  code !== undefined && (code.startsWith('community-life.') || ORGANISATION_IS_AWAY.includes(code));
 
 /**
  * Keeps the module's own sentence when it refuses.
@@ -327,7 +335,7 @@ const OWN_CODES = 'community-life.';
  */
 function withOwnReason(cause: unknown, error: FinancialError): FinancialError {
   const detail = (cause as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
-  if (!error.code?.startsWith(OWN_CODES) || typeof detail !== 'string' || !detail.trim()) return error;
+  if (!hasOwnWords(error.code) || typeof detail !== 'string' || !detail.trim()) return error;
 
   return new FinancialError({ ...error, message: detail.trim(), hint: undefined });
 }
@@ -337,7 +345,7 @@ function withOwnReason(cause: unknown, error: FinancialError): FinancialError {
  * on: nobody answered, or the answer was the platform's and not this module's.
  */
 export function refusalReason(cause: unknown): string | null {
-  return cause instanceof FinancialError && cause.code?.startsWith(OWN_CODES) ? cause.message : null;
+  return cause instanceof FinancialError && hasOwnWords(cause.code) ? cause.message : null;
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
