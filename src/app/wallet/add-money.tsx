@@ -27,7 +27,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
@@ -140,11 +140,14 @@ export default function AddMoneyScreen() {
   const { canTransact, blockedBy } = useCanTransact();
   const capabilities = useFinancialCapabilities();
 
-  const currency = wallet?.currency ?? memberCurrency.code;
+  // Whoever is short of something they want to pay for comes with how much, and in which currency: a
+  // wallet holds each currency by itself, and nothing here converts one into another.
+  const asked = useLocalSearchParams<{ currency?: string; amount?: string }>();
+  const currency = asked.currency ?? wallet?.currency ?? memberCurrency.code;
   const limitsQuery = useDepositLimits(currency);
   const createDeposit = useCreateDeposit();
 
-  const [amountText, setAmountText] = useState('');
+  const [amountText, setAmountText] = useState(asked.amount ?? '');
   const [method, setMethod] = useState<PaymentMethodKind | null>(null);
   const [paymentIntentId, setPaymentIntentId] = useState<string | undefined>();
   const [error, setError] = useState<FinancialError | null>(null);

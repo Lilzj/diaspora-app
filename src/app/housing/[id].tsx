@@ -753,10 +753,11 @@ export default function HousingDetailScreen() {
                 subjectTitle={listing.title}
                 amount={listing.deposit}
                 currency={listing.currency}
-                description={`Deposit — ${listing.title}`}
-                label={`Pay ${getCurrencySymbol()}${listing.deposit} deposit`}
+                payeeName={listing.host.name}
+                what="deposit"
+                nextStep={`Agree with ${listing.host.name} on when you move in.`}
+                onMessage={() => void handleMessage()}
                 details={[
-                  { label: 'Property', value: listing.title },
                   { label: 'Monthly rent', value: `${getCurrencySymbol()}${listing.rent}` },
                   ...(listing.leaseDuration ? [{ label: 'Lease', value: listing.leaseDuration }] : []),
                 ]}

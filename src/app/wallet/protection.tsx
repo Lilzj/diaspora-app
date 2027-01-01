@@ -62,9 +62,9 @@ const REAL_PROTECTIONS = [
   },
   {
     icon: 'flag-outline',
-    title: 'Reporting and refunds',
-    body: 'If you paid in the app for something you did not receive, report it. Diaspora staff review every report and can refund a payment made through the app. Cash handed over in person cannot be recovered by Diaspora.',
-    action: { label: 'Get help', route: '/settings/help' },
+    title: 'Asking for your money back',
+    body: 'If you paid from your wallet for something you did not receive, open the payment and ask for your money back. Whoever you paid can give it back at once, and if the two of you do not agree, Diaspora decides. It can only be taken back while it is still in their wallet. Cash handed over in person cannot be recovered by Diaspora.',
+    action: { label: 'Your payments', route: '/wallet/payments' },
   },
 ];
 

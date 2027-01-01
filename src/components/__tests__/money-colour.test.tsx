@@ -156,7 +156,7 @@ describe('green on money', () => {
 describe('paying', () => {
   it('is the shared Button, never teal, and outline beside the screen’s own primary', () => {
     const payment = code('components/financial/SubjectPayment.tsx');
-    expect(payment).toMatch(/<Button\b[\s\S]*?icon="lock-closed"/);
+    expect(payment).toMatch(/<Button\b[\s\S]*?icon="wallet-outline"/);
     expect(payment).not.toMatch(/secondary\[\d+\]|color\.money/);
 
     // Outline unless a screen asks otherwise, and none does: each leads with talking.

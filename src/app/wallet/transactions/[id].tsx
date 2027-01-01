@@ -45,6 +45,7 @@ import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
@@ -186,7 +187,7 @@ export default function TransactionDetailScreen() {
   }
 
   const status = presentTransactionStatus(transaction.status);
-  const { label: typeLabel } = describeTransactionType(transaction.transactionType);
+  const { label: typeLabel } = describeTransactionType(transaction.transactionType, transaction.direction);
 
   return (
     <SafeAreaView
@@ -241,6 +242,16 @@ export default function TransactionDetailScreen() {
             <DetailRow label="Priced under" value={transaction.policyVersion} mono />
           ) : null}
         </Card>
+
+        {/* Whom it went to or came from, and giving it back or asking for it back, are on the payment. */}
+        {transaction.paymentIntentId ? (
+          <Button
+            label="See the payment"
+            variant="outline"
+            className="mt-4"
+            onPress={() => router.push(`/wallet/payments/${transaction.paymentIntentId}`)}
+          />
+        ) : null}
 
         {/* Where the money went, entry by entry */}
         {entries.length > 0 ? (

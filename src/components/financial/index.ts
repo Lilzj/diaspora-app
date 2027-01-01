@@ -56,6 +56,11 @@ export type { PaymentSheetProps } from './PaymentSheet';
 export { QuickAction, QuickActionRow } from './QuickActions';
 export { AccessGate } from './AccessGate';
 
+export { DirectPaymentPanel, useReaderOfPayment } from './DirectPaymentPanel';
+
+export { WalletPaymentSheet } from './WalletPaymentSheet';
+export type { WalletPaymentSheetProps } from './WalletPaymentSheet';
+
 export { SubjectPaymentButton, NoEscrowDisclosure } from './SubjectPayment';
 export type { SubjectPaymentProps } from './SubjectPayment';
 

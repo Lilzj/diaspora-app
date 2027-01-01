@@ -67,18 +67,16 @@ const GROUPS: Group[] = [
     questions: [
       {
         q: 'Does Diaspora hold my money?',
-        a: 'No. When you pay another member, in cash or with a Pay button in the app, the money goes straight to them. Diaspora does not hold it for you and does not release it when the item arrives, so only pay someone you know or trust. If a payment made in the app goes wrong, report it and Diaspora staff will review it. The money Diaspora keeps is only what you pay Diaspora itself: a subscription, or promoting a listing.',
+        a: 'Not between you and another member. When you pay somebody, in cash or from your wallet, the money goes straight to them. Diaspora does not hold it for you and does not release it when the item arrives, so only pay someone you know or trust. Diaspora takes no part of it. What Diaspora earns is only what you pay Diaspora itself: a subscription, or promoting a listing.',
       },
       {
         q: 'Then what is the Wallet for?',
-        // It said "a record, not a balance", while the convert screen said credit
-        // "can be spent on the platform". The wallet does hold credit; what that
-        // credit can be used for is decision D-7, so this does not say.
-        a: `What you have paid Diaspora, what you have given to causes through it, any credit you hold, your points, and your statement. It is not a balance you can pay other members with. ${CREDIT_IS_ONE_WAY}`,
+        // Since 1 Jan 2027 members pay each other from it.
+        a: `Money you have added or been paid. With a Pay button you can pay another member from it, for something they sell or the deposit for a home, and what others pay you arrives there. It also shows what you have paid Diaspora, what you have given to causes, your points and your statement. ${CREDIT_IS_ONE_WAY}`,
       },
       {
         q: 'Can I get a refund?',
-        a: 'For a subscription or a promotion, yes, within the refund window shown on the payment itself. Open the payment from your statement and it will tell you what is still refundable.',
+        a: 'If you paid another member from your wallet, open the payment and ask for your money back. They can give it back at any time, and if the two of you do not agree, Diaspora decides. It can only be taken back while it is still in their wallet. For a subscription or a promotion, the payment shows what is still refundable.',
       },
       {
         q: 'How do I stop paying for a plan?',

@@ -435,9 +435,8 @@ export function setupFinancialMocks(mock: MockAdapter): () => void {
 
   /**
    * Refunds are staff-only on the wire — `financial:payments:manage:any`, Admin
-   * role. The mock enforces that, so the member-facing refund UI is developed
-   * against the 403 it will actually receive rather than against a success it
-   * will never see. GAP-05.
+   * role. The mock enforces that, so nothing is built against a success that a
+   * member will never see. They ask at `/refund-requests` instead.
    */
   mock.onPost(new RegExp(`${ROOT}/payment-intents/[^/]+/refunds$`)).reply(() =>
     problem(

@@ -29,7 +29,7 @@ import {
   StatusBadge,
   TransactionListSkeleton,
 } from '@/components/financial';
-import { usePaymentHistory } from '@/hooks/financial';
+import { usePaymentHistory, useReceivedPayments } from '@/hooks/financial';
 import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
 import { describePaymentMethod, presentPaymentStatus } from '@/lib/domain/financial-status';
 import { describeMoney, isZero } from '@/lib/domain/money';
@@ -39,8 +39,12 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { PaymentIntent } from '@/types/financial';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
+/** What other members paid this one. A list of its own on the server, and no status of a payment. */
+const RECEIVED = 'received';
+
 const FILTERS: { key: string | undefined; label: string }[] = [
   { key: undefined, label: 'All' },
+  { key: RECEIVED, label: 'Paid to you' },
   { key: 'Captured', label: 'Paid' },
   { key: 'Pending', label: 'In progress' },
   { key: 'Failed', label: 'Failed' },
@@ -60,7 +64,10 @@ export default function PaymentHistoryScreen() {
   const [status, setStatus] = useState<string | undefined>(undefined);
   const [isRefreshing, setRefreshing] = useState(false);
 
-  const query = usePaymentHistory(status, TAKE);
+  const isReceived = status === RECEIVED;
+  const own = usePaymentHistory(isReceived ? undefined : status, TAKE);
+  const received = useReceivedPayments(TAKE, isReceived);
+  const query = isReceived ? received : own;
 
   const refusal = useMemo(
     () => checkAccess(FinancialPermissions.PaymentsRead, accountState, isAuthenticated),
@@ -82,7 +89,9 @@ export default function PaymentHistoryScreen() {
     );
   }
 
-  const payments = query.data ?? [];
+  const payments: { payment: PaymentIntent; from?: string }[] = isReceived
+    ? (received.data ?? []).map(({ payment, otherParty }) => ({ payment, from: otherParty?.name ?? 'Another member' }))
+    : (own.data ?? []).map((payment) => ({ payment }));
 
   return (
     <SafeAreaView
@@ -124,7 +133,7 @@ export default function PaymentHistoryScreen() {
         {/* Mounted when empty too, so pulling still refreshes an empty list. */}
         <ScrollEndFlatList
           data={payments}
-          keyExtractor={(item) => item.paymentIntentId}
+          keyExtractor={(item) => item.payment.paymentIntentId}
           initialNumToRender={12}
           maxToRenderPerBatch={10}
           windowSize={7}
@@ -137,13 +146,15 @@ export default function PaymentHistoryScreen() {
               tintColor={tokens.color.primary[500]}
             />
           }
-          renderItem={({ item }) => <PaymentRow payment={item} />}
+          renderItem={({ item }) => <PaymentRow payment={item.payment} from={item.from} />}
           ListEmptyComponent={
             <ListEmpty
               icon="card-outline"
-              title={status ? 'Nothing here' : 'No payments yet'}
+              title={isReceived ? 'Nobody has paid you yet' : status ? 'Nothing here' : 'No payments yet'}
               message={
-                status
+                isReceived
+                  ? 'When somebody pays you from their wallet for something you offer, it is listed here.'
+                  : status
                   ? 'Try another filter to see your other payments.'
                   : 'Anything you pay for on Diaspora will be listed here, including attempts that did not go through.'
               }
@@ -167,13 +178,16 @@ export default function PaymentHistoryScreen() {
   );
 }
 
-function PaymentRow({ payment }: { payment: PaymentIntent }) {
+/** `from` is who paid, for a payment that came in. */
+function PaymentRow({ payment, from }: { payment: PaymentIntent; from?: string }) {
   const gutter = useScreenGutter();
   const { tokens, colorScheme } = useTheme();
   const isDark = colorScheme === 'dark';
 
   const status = presentPaymentStatus(payment.status);
-  const method = describePaymentMethod(payment.methodKind);
+  const method = from
+    ? { label: `From ${from}`, icon: 'arrow-down-circle-outline' }
+    : describePaymentMethod(payment.methodKind);
   const partiallyRefunded = !isZero(payment.refunded) && !isZero(payment.refundableRemaining);
 
   return (
@@ -181,7 +195,7 @@ function PaymentRow({ payment }: { payment: PaymentIntent }) {
       onPress={() => router.push(`/wallet/payments/${payment.paymentIntentId}`)}
       activeOpacity={0.6}
       accessibilityRole="button"
-      accessibilityLabel={`${payment.description}. ${describeMoney(payment.amount)}. ${status.description} ${formatRelativeTime(payment.createdAt)}.`}
+      accessibilityLabel={`${payment.description}. ${from ? `From ${from}. ` : ''}${describeMoney(payment.amount)}. ${status.description} ${formatRelativeTime(payment.createdAt)}.`}
       accessibilityHint="Opens the full details of this payment"
       style={{ borderBottomColor: tokens.color.border.default, paddingHorizontal: gutter }}
       className="flex-row items-center border-b py-3.5"
@@ -206,14 +220,17 @@ function PaymentRow({ payment }: { payment: PaymentIntent }) {
         </Text>
         <View className="mt-1.5 flex-row" style={{ gap: 6 }}>
           <StatusBadge status={status} size="sm" />
-          {partiallyRefunded ? <StatusPill tone="warning" label="Part refunded" size="sm" /> : null}
+          {partiallyRefunded ? (
+            <StatusPill tone="warning" label={from ? 'Part given back' : 'Part refunded'} size="sm" />
+          ) : null}
         </View>
       </View>
 
       <AmountDisplay
         value={payment.amount}
         size="medium"
-        tone={status.isSettled ? 'default' : 'muted'}
+        tone={!status.isSettled ? 'muted' : from ? 'credit' : 'default'}
+        signed={status.isSettled && from !== undefined}
       />
     </TouchableOpacity>
   );

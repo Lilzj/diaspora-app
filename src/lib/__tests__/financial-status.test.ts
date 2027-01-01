@@ -144,6 +144,18 @@ describe('vocabulary translation', () => {
     expect(describeRefundReason('RequestedByPayer')).toMatch(/you asked/i);
   });
 
+  it('tells each of the two people of a payment their own side of it', () => {
+    expect(describeTransactionType('DirectPayment', 'Debit').label).toBe('Paid from your wallet');
+    expect(describeTransactionType('DirectPayment', 'Credit').label).toBe('Paid to you');
+    expect(describeTransactionType('DirectPaymentRefund', 'Credit').label).toBe('Money back');
+    expect(describeTransactionType('DirectPaymentRefund', 'Debit').label).toBe('Given back');
+
+    expect(describeRefundReason('GivenBack')).toBe('Whoever you paid gave it back');
+    expect(describeRefundReason('GivenBack', 'payee')).toBe('You gave it back');
+    expect(describeRefundReason('NotDelivered', 'payee')).toBe('They did not get what they paid for');
+    expect(describeRefundReason('RequestedByPayer', 'payee')).not.toMatch(/you asked/i);
+  });
+
   it('translates transaction types out of camel case', () => {
     expect(describeTransactionType('CommunityContribution').label).toBe('Community contribution');
     expect(describeTransactionType('Payout').label).toBe('Payout');

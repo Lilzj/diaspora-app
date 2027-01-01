@@ -194,6 +194,22 @@ describe('TransactionRow', () => {
     expect(screen.queryByText('Out')).toBeNull();
   });
 
+  it('goes by the direction the server gives, and only without one by the type', () => {
+    const { rerender } = renderWithTheme(
+      <TransactionRow transaction={transaction({ transactionType: 'DirectPayment', direction: 'Credit' })} />
+    );
+    expect(screen.queryByText('Out')).toBeNull();
+    expect(screen.getByLabelText(/paid to you/i)).toBeTruthy();
+
+    rerender(
+      <ThemeProvider>
+        <TransactionRow transaction={transaction({ transactionType: 'DirectPayment', direction: 'Debit' })} />
+      </ThemeProvider>
+    );
+    expect(screen.getByText('Out')).toBeTruthy();
+    expect(screen.getByLabelText(/paid from your wallet/i)).toBeTruthy();
+  });
+
   it('does not imply a balance change on a failed transaction', () => {
     renderWithTheme(<TransactionRow transaction={transaction({ status: 'Failed' })} />);
 

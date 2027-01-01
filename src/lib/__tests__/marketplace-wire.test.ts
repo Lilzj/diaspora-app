@@ -11,6 +11,7 @@
 import {
   describeSwapTopUp,
   describeSwapWants,
+  hasPrice,
   isPurchasable,
   listingIntent,
   swapTermsOf,
@@ -188,6 +189,12 @@ describe('whether it can be bought', () => {
   it('does not offer to buy a listing that is not active', () => {
     expect(isPurchasable({ ...base, status: 'Sold' })).toBe(false);
     expect(isPurchasable({ ...base, status: 'Reserved' })).toBe(false);
+  });
+
+  it('still knows what a sold listing cost, for whoever paid for it', () => {
+    expect(hasPrice({ ...base, status: 'Sold' })).toBe(true);
+    expect(hasPrice({ ...base, status: 'Sold', intent: 'Exchange / Swap' })).toBe(false);
+    expect(hasPrice({ ...base, status: 'Sold', price: 0 })).toBe(false);
   });
 
   it('does not offer to buy something with no price to pay', () => {

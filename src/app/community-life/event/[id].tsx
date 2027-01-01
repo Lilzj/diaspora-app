@@ -910,10 +910,9 @@ export default function EventDetailScreen() {
                 subjectTitle={event.title}
                 amount={event.price ?? 0}
                 currency={event.currency ?? memberCurrency.code}
-                description={`${event.title} — entry`}
-                label={`Pay ${formatPrice(event.price ?? 0, event.currency ?? memberCurrency.code)} for entry`}
+                payeeName={host?.name ?? 'the organiser'}
+                what="entry"
                 details={[
-                  { label: 'Event', value: event.title },
                   {
                     label: 'Date',
                     value: dateRangeWords(event.date, event.endDate, { weekday: true }),
@@ -929,7 +928,7 @@ export default function EventDetailScreen() {
             <View className="mt-5 pt-5 border-t border-faint">
               <Text className="text-[11px] font-semibold text-content-muted text-center leading-relaxed">
                 Mark yourself as Going to pay the{' '}
-                {formatPrice(event.price ?? 0, event.currency ?? memberCurrency.code)} entry with Diaspora.
+                {formatPrice(event.price ?? 0, event.currency ?? memberCurrency.code)} entry from your wallet.
               </Text>
             </View>
           ) : null}

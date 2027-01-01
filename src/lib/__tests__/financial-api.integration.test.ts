@@ -279,7 +279,7 @@ describe('payment lifecycle', () => {
   });
 
   it('refuses a member-initiated refund with 403 — refunds are staff-only', async () => {
-    // GAP-05. The member-facing refund UI is read-only because of this.
+    // A member asks with `requestRefund` instead.
     await expect(
       api.issueRefund('pi-partial-0003', { reason: 'RequestedByPayer' })
     ).rejects.toMatchObject({ kind: 'forbidden', code: 'financial.forbidden' });
