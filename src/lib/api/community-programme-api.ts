@@ -107,6 +107,7 @@
 import { apiClient } from '../transport/apiClient';
 import { toFinancialError } from '../transport/financial-errors';
 import { readPage, unwrapEnvelope } from '../transport/platform-envelope';
+import { entryCostToSend } from '@/lib/community/entry-cost';
 import { partsInZone } from './event-wire';
 import { coordinatesOf } from '../platform/place-coordinates';
 import { toWriteError, type ContactDetailsWire } from './community-life-api';
@@ -2284,6 +2285,10 @@ interface OccurrenceWire {
   location: CommunityLifeLocationWire;
   venueName?: string | null;
   capacity: CapacityWire;
+  /** Of this date, which can cost something else than the rest of the series. */
+  isFree?: boolean;
+  entryPrice?: number | null;
+  entryCurrency?: string | null;
   viewerRsvpStatus?: string | null;
   isNext: boolean;
   revision: number;
@@ -2314,6 +2319,8 @@ export interface SeriesWire {
   contact: ContactDetailsWire;
   capacity?: number | null;
   isFree?: boolean;
+  entryPrice?: number | null;
+  entryCurrency?: string | null;
   status: string;
   visibility: string;
   nextOccurrence?: OccurrenceWire | null;
@@ -2389,6 +2396,9 @@ function toOccurrence(wire: OccurrenceWire) {
     // set for one that only ends at another time.
     originalTime: original && isSameDay && original.time !== start.time ? original.time : null,
     cancellationReason: wire.cancellationReason ?? null,
+    isFree: wire.isFree,
+    entryPrice: wire.entryPrice ?? null,
+    entryCurrency: wire.entryCurrency ?? null,
     capacity: wire.capacity.maximum ?? null,
     registeredCount: wire.capacity.goingCount,
     isFull: wire.capacity.isFull,
@@ -2430,6 +2440,8 @@ function toSeries(wire: SeriesWire) {
     location: toEventLocation(wire.location, wire.venue),
     timezone: wire.timeZoneId,
     isFree: wire.isFree ?? true,
+    entryPrice: wire.entryPrice ?? null,
+    entryCurrency: wire.entryCurrency ?? null,
     organizerId: wire.organizationId ?? wire.organizerUserId,
     organizerName: wire.organizationName ?? wire.hostName ?? '',
     organizerType: wire.organizationId ? ('Organization' as const) : ('User' as const),
@@ -2572,7 +2584,7 @@ export async function createEventSeries(request: CreateEventSeriesRequest) {
         ...coordinatesPair(request),
       },
       capacity: request.capacity,
-      isFree: request.isFree,
+      ...entryCostToSend(request.cost),
       publish: request.publish,
     },
     { idempotencyKey: request.idempotencyKey }

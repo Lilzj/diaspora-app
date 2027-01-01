@@ -118,6 +118,15 @@ describe('parseAmountInput', () => {
     expect(parseAmountInput(' 42 ', 'GBP', 2)?.minorUnits).toBe(4200);
   });
 
+  it('reads a comma before the last one or two digits as a decimal one', () => {
+    expect(parseAmountInput('12,50', 'MUR', 2)?.minorUnits).toBe(1250);
+    expect(parseAmountInput('1 250,5', 'MUR', 2)?.minorUnits).toBe(125050);
+    expect(parseAmountInput('1,250', 'MUR', 2)?.minorUnits).toBe(125000);
+    expect(parseAmountInput('1,250,000', 'MUR', 2)?.minorUnits).toBe(125000000);
+    // Neither way of writing it, so nobody guesses.
+    expect(parseAmountInput('1.250,50', 'MUR', 2)).toBeNull();
+  });
+
   it('returns null for empty input', () => {
     expect(parseAmountInput('', 'GBP', 2)).toBeNull();
   });

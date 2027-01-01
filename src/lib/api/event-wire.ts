@@ -16,7 +16,7 @@
 //   coverImage / gallery  coverMediaId / media[] — ids, not URLs. `gallery`
 //                         stays ids: a page signs those not open to everybody
 //   category              categoryKey + categoryName
-//   price / currency      isFree, and no amount anywhere
+//   price / currency      isFree, entryPrice / entryCurrency
 //   rsvpStatus            viewerRsvpStatus
 //   host.*                hostName / organizerUserId / organizationId / …
 //
@@ -125,6 +125,9 @@ export interface EventWire {
   coverMediaId?: string | null;
   media?: Array<{ mediaId?: string; role?: string; order?: number }> | null;
   isFree?: boolean;
+  /** What one person pays here to come. Null when it is free or paid for at the door. */
+  entryPrice?: number | null;
+  entryCurrency?: string | null;
   status?: string;
   visibility?: string | null;
   /** The series it is one date of. Null on an event that happens once. */
@@ -287,7 +290,7 @@ function offsetFromStart(minutes?: number | null, startTime?: string): string | 
  * Every field the platform does not send resolves to something a screen can
  * draw without lying: an empty cover rather than a broken image, `null` rather
  * than an invented RSVP, and — where the platform genuinely has no answer, as
- * with a paid event's amount — `undefined`, so `describeEventPrice` can say
+ * with what is paid at the door — `undefined`, so `describeEventPrice` can say
  * "paid" instead of a number nobody supplied.
  */
 export function toEvent(wire: EventWire): Event {
@@ -384,17 +387,15 @@ export function toEvent(wire: EventWire): Event {
     // `EventVenueResponse.Name`, not `venueName`. A list summary is the only
     // shape that spells it flat.
     venueName: wire.venue?.name ?? wire.venueName ?? null,
-    // `isFree` is the whole of what the platform says about money on an event.
-    // There is no amount anywhere in `EventResponse`, so a number here would be
-    // invented. Zero when it is free, and nothing when it is not.
-    price: wire.isFree === false ? undefined : 0,
+    // Zero when it is free, and nothing when it is paid for at the door.
+    price: wire.isFree === false ? (wire.entryPrice ?? undefined) : 0,
     // The platform's own word for where the event is in its life. Both list
     // and detail send it, and until now nothing read it — so an organiser
     // could not tell that their event was still a draft nobody could see.
     status: (wire.status ?? undefined) as Event['status'],
     visibility: wire.visibility ?? null,
     isFree: wire.isFree ?? true,
-    currency: undefined,
+    currency: wire.entryCurrency ?? undefined,
     hostName: wire.hostName ?? null,
     organizerUserId: wire.organizerUserId ?? null,
     organizationId: wire.organizationId ?? null,
@@ -413,8 +414,8 @@ export function toEvent(wire: EventWire): Event {
 /**
  * What the price badge should say.
  *
- * The badge used to read `!event.price ? 'FREE' : …`, and since the platform
- * sends no amount, **every paid event was labelled FREE** — the one wrong
+ * The badge used to read `!event.price ? 'FREE' : …`, and an event that is paid
+ * for at the door has no amount, so **it was labelled FREE** — the one wrong
  * answer that costs somebody money at the door.
  */
 export function describeEventPrice(event: Pick<Event, 'price' | 'currency' | 'isFree'>): string {

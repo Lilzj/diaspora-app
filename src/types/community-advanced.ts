@@ -30,6 +30,7 @@
 // type on this platform.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { EntryCost } from '@/lib/community/entry-cost';
 import type {
   BeneficiaryType,
   ContributionKind,
@@ -421,6 +422,10 @@ export interface EventOccurrence {
   /** What the start used to be, on a date that has a new one on the same day. */
   originalTime?: string | null;
   cancellationReason?: string | null;
+  /** What this date costs. An older server leaves it out, and then only the series says. */
+  isFree?: boolean;
+  entryPrice?: number | null;
+  entryCurrency?: string | null;
   /** Null where the series does not cap attendance. */
   capacity?: number | null;
   registeredCount: number;
@@ -441,8 +446,10 @@ export interface EventSeries {
   recurrence: RecurrenceRule;
   location: EventLocation;
   timezone: string;
-  /** The server keeps no amount. Whoever organises it says what it costs in the description. */
   isFree: boolean;
+  /** What one person pays here to come to one date. Null when it is free or paid for at the door. */
+  entryPrice?: number | null;
+  entryCurrency?: string | null;
   organizerId: string;
   organizerName: string;
   organizerType: 'Organization' | 'User';
@@ -527,7 +534,7 @@ export interface CreateEventSeriesRequest {
   latitude?: number;
   longitude?: number;
   organizationId?: string;
-  isFree: boolean;
+  cost: EntryCost;
   capacity?: number;
   publish: boolean;
   idempotencyKey?: string;

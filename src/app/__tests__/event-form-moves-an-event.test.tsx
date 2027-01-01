@@ -851,11 +851,11 @@ describe('one date of a repeating event', () => {
 
   it('saves the price, and is not held up by a change to what it does not show', async () => {
     await open(DATE);
-    fireEvent.press(screen.getByRole('switch', { name: /Free to attend/ }));
+    fireEvent(screen.getByRole('switch', { name: 'People pay to come' }), 'valueChange', true);
     server.change({ title: 'Another title' });
     save();
 
     await isSaved();
-    expect(server.sent).toEqual([{ request: CONTENT, body: { isFree: false, baseRevision: 5 } }]);
+    expect(server.sent).toEqual([{ request: CONTENT, body: { isFree: false, entryPrice: 0, baseRevision: 5 } }]);
   });
 });

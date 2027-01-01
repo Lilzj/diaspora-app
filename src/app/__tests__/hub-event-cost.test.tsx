@@ -1,8 +1,8 @@
 /**
  * The hub says what an event costs as its own page does (25 Dec 2026).
  *
- * The server sends no amount, only free or not free. The cards under "Near you" took a missing
- * amount for free, so a screen reader said "Free" of an event people pay for at the door.
+ * An event that is paid for at the door has no amount. The cards under "Near you" took a missing
+ * amount for free, so a screen reader said "Free" of one. Since 1 Jan 2027 an event can have a price.
  */
 import 'react-native-reanimated';
 import type { QueryClient } from '@tanstack/react-query';
@@ -18,7 +18,7 @@ import CommunityLifeHub from '../community-life/index';
 // The first render draws a whole screen through real hooks.
 jest.setTimeout(60000);
 
-const anEvent = (eventId: string, title: string, isFree: boolean) => ({
+const anEvent = (eventId: string, title: string, isFree: boolean, entryPrice: number | null = null) => ({
   eventId,
   title,
   categoryKey: 'workshop',
@@ -27,6 +27,8 @@ const anEvent = (eventId: string, title: string, isFree: boolean) => ({
   timeZoneId: 'Europe/London',
   location: { countryCode: 'GB', regionName: 'Holbeck', cityName: 'Leeds', displayName: 'Leeds' },
   isFree,
+  entryPrice,
+  entryCurrency: entryPrice === null ? null : 'GBP',
   status: 'Published',
 });
 
@@ -46,6 +48,7 @@ beforeEach(() => {
       items: [
         anEvent('01a2f3c4-7b1e-7c52-9d10-3f5a6b7c8d11', 'Dance class', false),
         anEvent('01a2f3c4-7b1e-7c52-9d10-3f5a6b7c8d12', 'Tea morning', true),
+        anEvent('01a2f3c4-7b1e-7c52-9d10-3f5a6b7c8d13', 'Quiz night', false, 12),
       ],
       nextCursor: null,
       hasMore: false,
@@ -73,4 +76,6 @@ it('says "Free" only of an event that is', async () => {
   expect(paid.props.accessibilityLabel).toMatch(/Holbeck\. PAID ENTRY\.$/);
   const free = screen.getByRole('button', { name: /^Tea morning\./ });
   expect(free.props.accessibilityLabel).toMatch(/Holbeck\. FREE\.$/);
+  const priced = screen.getByRole('button', { name: /^Quiz night\./ });
+  expect(priced.props.accessibilityLabel).toMatch(/Holbeck\. £12\.$/);
 });

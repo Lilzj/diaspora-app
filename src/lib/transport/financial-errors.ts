@@ -80,6 +80,7 @@ export const FinancialErrorCodes = {
   DirectPaymentOwnSubject: 'financial.direct_payment.own_subject',
   DirectPaymentNoPrice: 'financial.direct_payment.no_price',
   DirectPaymentNotNow: 'financial.direct_payment.not_now',
+  DirectPaymentPlaceFirst: 'financial.direct_payment.place_first',
   DirectPaymentSubjectOver: 'financial.direct_payment.subject_over',
   DirectPaymentNoPlacesLeft: 'financial.direct_payment.no_places_left',
   DirectPaymentAlreadyPaid: 'financial.direct_payment.already_paid',
@@ -428,6 +429,11 @@ const CODE_COPY: Record<string, CodeCopy> = {
   [FinancialErrorCodes.DirectPaymentNotNow]: {
     message: 'This cannot be paid for at the moment.',
     hint: 'You have not been charged. Try again later.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentPlaceFirst]: {
+    message: 'You need a place first.',
+    hint: 'You have not been charged. Say that you are going, then pay.',
     terminal: true,
   },
   [FinancialErrorCodes.DirectPaymentSubjectOver]: {

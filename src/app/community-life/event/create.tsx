@@ -17,6 +17,7 @@ import { defaultScheduleDate } from '@/utils/calendar-date';
 import { createEventSeries, type CreateEventSeriesRequest } from '@/lib/api/community-life-api';
 import { saveAsSeries, seriesCreated, seriesNotCreated, type NotSaved } from '@/lib/community/form-draft-words';
 import { isDraftGone, removeEventDraft, type EventDraft } from '@/lib/community/form-drafts';
+import { entryCostProblem, entryCostToSend, entryCostWords, FREE_ENTRY } from '@/lib/community/entry-cost';
 import { clock, minutesLong, minutesOf, timesProblem, toInstants } from '@/lib/community/event-times';
 import { useEventDraft } from '@/hooks/community-life';
 import { backOr, openCreatedButton } from '@/lib/platform/navigation';
@@ -130,8 +131,7 @@ export default function CreateEventScreen() {
     whatsapp: '',
     website: '',
     email: '',
-    // The server has no price field — a flag, not an amount. See EventFormState.
-    isFree: true,
+    cost: FREE_ENTRY,
     isRecurring: false,
     recurrencePattern: 'Weekly'
   });
@@ -213,8 +213,7 @@ export default function CreateEventScreen() {
    *   `startsAt`/    composed from date + time in the event's IANA zone. `date`,
    *   `endsAt`       `time`, `endTime` and an abbreviation are all gone.
    *   `countryCode`  new required field, defaulted from residence, editable.
-   *   `isFree`       replaces `price`/`currency` — the server has no price
-   *                  field, so an amount typed here published as free.
+   *   `cost`         free, or what one person pays here, or paid at the door.
    *   `venue`        `addressLine`/`landmark` nested where the DTO puts them.
    *   `contact`      phone/whatsapp/website/email likewise.
    *
@@ -255,7 +254,7 @@ export default function CreateEventScreen() {
       cityName: formData.cityName.trim() || undefined,
       regionName: formData.areaName.trim() || undefined,
       hostName: formData.organizerName.trim() || undefined,
-      isFree: formData.isFree,
+      ...entryCostToSend(formData.cost),
       venue: {
         addressLine1: formData.addressLine.trim() || undefined,
         landmark: formData.landmark?.trim() || undefined,
@@ -326,7 +325,7 @@ export default function CreateEventScreen() {
         email: formData.email?.trim() || undefined,
         website: formData.website?.trim() || undefined,
       },
-      isFree: formData.isFree,
+      ...entryCostToSend(formData.cost),
       isFamilyFriendly: false,
       isChildFriendly: false,
       isStudentFocused: false,
@@ -345,7 +344,7 @@ export default function CreateEventScreen() {
     if (!formData.title.trim()) return 'Give the event a title.';
     if (!formData.summary.trim()) return 'Add a one-line summary — it is what people see in a list.';
     if (!formData.countryCode.trim()) return 'Your profile has no country of residence. Set it on your profile first.';
-    return timesProblem(formData);
+    return timesProblem(formData) ?? entryCostProblem(formData.cost);
   };
 
   /**
@@ -393,8 +392,8 @@ export default function CreateEventScreen() {
   /**
    * What is wrong with a step whose fields are all filled in.
    *
-   * The times are the only ones: they are typed, so they can be present and
-   * unreadable. At the last step this is `missingRequired`, which reads every
+   * The times and the price are the only ones: they are typed, so they can be
+   * present and unreadable. At the last step this is `missingRequired`, which reads every
    * step at once — a member can walk back, empty the title and walk forward.
    */
   const valueProblem =
@@ -402,9 +401,11 @@ export default function CreateEventScreen() {
       ? null
       : step === 3
         ? timesProblem(formData)
-        : step === 6
-          ? missingRequired()
-          : null;
+        : step === 5
+          ? entryCostProblem(formData.cost)
+          : step === 6
+            ? missingRequired()
+            : null;
 
   /** To its own page, where it is published. A draft that nothing leads to is lost. */
   const openIt = (eventId: string) =>
@@ -741,8 +742,8 @@ export default function CreateEventScreen() {
               </View>
 
               <EntryCostField
-                isFree={formData.isFree}
-                onChange={(isFree) => updateField('isFree', isFree)}
+                cost={formData.cost}
+                onChange={(cost) => updateField('cost', cost)}
                 labelClassName={LABEL}
               />
 
@@ -815,7 +816,7 @@ export default function CreateEventScreen() {
                       <Text className="text-xs text-content-muted font-bold">Repeats {(formData.recurrencePattern ?? 'Weekly').toLowerCase()} from this date</Text>
                     </View>
                   ) : null}
-                  <Text className="text-[11px] font-bold text-content-primary uppercase mt-2">{formData.isFree ? 'FREE ENTRY' : 'PAY ON THE DOOR'}</Text>
+                  <Text className="text-[11px] font-bold text-content-primary uppercase mt-2">{entryCostWords(entryCostToSend(formData.cost))}</Text>
                 </View>
               </Card>
             </View>

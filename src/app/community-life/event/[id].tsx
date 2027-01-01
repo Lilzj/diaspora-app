@@ -16,17 +16,12 @@ import { backOr } from '@/lib/platform/navigation';
 import { describeCapacity, describeDoor, rsvpActionLabel } from '@/lib/domain/event-capacity';
 import { eventHost, eventHostOrgId, eventOrganiserUserId } from '@/lib/api/event-host';
 import { describeEventPrice } from '@/lib/api/event-wire';
-import { formatPrice } from '@/lib/domain/money';
-import { useMemberCurrency } from '@/lib/domain/member-currency';
 import { parseCapacity } from '@/lib/platform/event-capacity-prompt';
 import { useEventOrganiser, usePublishEvent, useSetEventCapacity, useSetRsvp } from '@/hooks/community-life';
 import { useSavedStore } from '@/store/saved';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ReportModal } from '@/components/ReportModal';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
-
-// B15 — CommunityLife owns the event and the RSVP; Financial owns the money.
-import { SubjectPaymentButton } from '@/components/financial';
 
 // Frontend Phase 16 — §7's single calendar implementation and §10's
 // provider-neutral navigation. Neither is built here; both are called.
@@ -45,7 +40,7 @@ import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { deleteEvent, fetchEvent } from '@/lib/api/community-life-api';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { EventCommunityLink } from '@/components/EventCommunityLink';
-import { EventOrganiserUnchecked } from '@/components/community';
+import { EventEntryPayment, EventOrganiserUnchecked } from '@/components/community';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
@@ -143,7 +138,6 @@ export default function EventDetailScreen() {
   );
 
   // An entry fee with no currency on it is in the member's own, never GBP.
-  const memberCurrency = useMemberCurrency();
   const setCapacity = useSetEventCapacity();
   const setRsvp = useSetRsvp();
   const publish = usePublishEvent();
@@ -890,47 +884,28 @@ export default function EventDetailScreen() {
             ))}
           </View>
 
-          {/*
-            Paying for a ticket, never offered to the organiser on their own event.
-
-            B15 has no ticketing contract — no ticket aggregate, no seat, no
-            capacity — so this is an ordinary payment intent carrying
-            subjectType `Event`. GAP-10.
-
-            Which means the RSVP above and the payment below are genuinely
-            separate facts, and the copy says so rather than implying that
-            paying reserves a place. CommunityLife owns the RSVP; B15 owns the
-            money; neither knows about the other.
-          */}
-          {(event.price ?? 0) > 0 && rsvpStatus === 'Going' && !isOrganiser ? (
-            <View className="mt-5 pt-5 border-t border-faint">
-              <SubjectPaymentButton
-                subjectType="Event"
-                subjectId={String(id)}
-                subjectTitle={event.title}
-                amount={event.price ?? 0}
-                currency={event.currency ?? memberCurrency.code}
-                payeeName={host?.name ?? 'the organiser'}
-                what="entry"
-                details={[
-                  {
-                    label: 'Date',
-                    value: dateRangeWords(event.date, event.endDate, { weekday: true }),
-                  },
-                  ...(event.location?.areaName
-                    ? [{ label: 'Where', value: event.location.areaName }]
-                    : []),
-                ]}
-                disclosure="Paying records your payment with the organiser. It does not reserve a place on its own — your RSVP does that."
-              />
-            </View>
-          ) : (event.price ?? 0) > 0 ? (
-            <View className="mt-5 pt-5 border-t border-faint">
-              <Text className="text-[11px] font-semibold text-content-muted text-center leading-relaxed">
-                Mark yourself as Going to pay the{' '}
-                {formatPrice(event.price ?? 0, event.currency ?? memberCurrency.code)} entry from your wallet.
-              </Text>
-            </View>
+          {/* Paying to come, never offered to the organiser. The answer above is what holds a place, and
+              the server takes money only from somebody who has one. */}
+          {!isOrganiser ? (
+            <EventEntryPayment
+              eventId={String(id)}
+              title={event.title}
+              price={event.price}
+              currency={event.currency}
+              payeeName={host?.name ?? 'the organiser'}
+              details={[
+                {
+                  label: 'Date',
+                  value: dateRangeWords(event.date, event.endDate, { weekday: true }),
+                },
+                ...(event.location?.areaName
+                  ? [{ label: 'Where', value: event.location.areaName }]
+                  : []),
+              ]}
+              isForOrganisation={Boolean(event.organizationId)}
+              isWaiting={rsvpStatus === 'Waitlisted'}
+              onMessage={() => void handleMessage()}
+            />
           ) : null}
         </Gutter>
 

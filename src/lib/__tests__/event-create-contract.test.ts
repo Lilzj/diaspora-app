@@ -97,14 +97,10 @@ describe('the event create payload', () => {
     }
   });
 
-  it('sends no price, because the server has no field for one', () => {
-    // "Paid events and ticketing are explicitly out of scope, and a price field
-    // would be the first half of a payment system." The two inputs that were
-    // here collected an amount, showed it back on the confirm step, and dropped
-    // it — so an event advertised at £15 published as free.
-    expect(SOURCE).not.toContain("updateField('price'");
-    expect(SOURCE).not.toContain("updateField('currency'");
-    expect(SOURCE).toContain('isFree: formData.isFree');
+  it('sends what it costs, on an event and on a series', () => {
+    // Until 1 Jan 2027 the server had nowhere for an amount, and an event
+    // advertised at £15 published as free.
+    expect(SOURCE.match(/\.\.\.entryCostToSend\(formData\.cost\)/g)).toHaveLength(2);
   });
 
   it('does not send a status the DTO has no member for', () => {
