@@ -872,15 +872,14 @@ export default function EventDetailScreen() {
             ))}
           </View>
 
-          {/* Paying to come, never offered to the organiser. The answer above is what holds a place, and
-              the server takes money only from somebody who has one. */}
+          {/* Paying to come, never offered to the organiser. The server takes money only from somebody who has a
+              place. The payee is whoever is really paid, who need not be the person that fronts the event. */}
           {!isOrganiser ? (
             <EventEntryPayment
               eventId={String(id)}
               title={event.title}
               price={event.price}
               currency={event.currency}
-              // Whoever is paid, who need not be the person that fronts it.
               payeeName={event.organizationName ?? host?.name ?? 'the organiser'}
               details={[
                 {
