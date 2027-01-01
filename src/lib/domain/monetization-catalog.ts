@@ -35,9 +35,8 @@ import type { CampaignStatus } from '@/types/monetization-gaps';
  *
  * Three days. Long enough that somebody who opens the app twice a week sees the
  * warning; short enough that it is not permanently on screen for a 30-day
- * placement. B15 has no `placement.expiring` event (MON-GAP-004), so this
- * window is the only warning a member gets, which is an argument for the longer
- * end of a reasonable range rather than the shorter.
+ * placement. The platform sends its notice at the same distance
+ * (`ExpiryNoticeLeadDays`), so the two never disagree about what "soon" means.
  */
 export const EXPIRY_WINDOW_DAYS = 3;
 
@@ -238,12 +237,11 @@ export function daysUntil(iso: string | null | undefined, now = Date.now()): num
  * Joins a placement to the purchase that paid for it and the product it came
  * from.
  *
- * The join is by `productCode` and subject, because B15 gives a `Placement` no
- * purchase identifier — `MonetizationPurchase` points at the placement and not
- * the other way round. Where the purchase list does not contain a match the
- * promotion still renders, with `paid` null and the price line absent, rather
- * than showing a figure taken from the catalogue that may not be what was
- * actually charged after a discount.
+ * B15 gives a `Placement` no purchase identifier — `MonetizationPurchase` points
+ * at the placement and not the other way round. Where the purchase list does not
+ * contain a match the promotion still renders, with `paid` null and the price
+ * line absent, rather than showing a figure taken from the catalogue that may
+ * not be what was actually charged after a discount.
  */
 export function toPromotion(
   placement: Placement,
@@ -251,14 +249,7 @@ export function toPromotion(
   products: MonetizationProduct[] = [],
   now = Date.now()
 ): Promotion {
-  const purchase =
-    purchases.find(
-      (candidate) =>
-        candidate.placement?.placementId === placement.placementId ||
-        (candidate.productCode === placement.productCode &&
-          candidate.subjectId === placement.subjectId &&
-          candidate.subjectType === placement.subjectType)
-    ) ?? null;
+  const purchase = purchaseBehind(placement, purchases);
 
   const product = products.find((candidate) => candidate.code === placement.productCode) ?? null;
 
@@ -276,17 +267,12 @@ export function toPromotion(
     priorityWeight: placement.priorityWeight,
     productCode: placement.productCode,
     countryCode: placement.countryCode ?? null,
-    // `autoRenewEnabled` is required on `PlacementResponse`, so `?? false` only
-    // catches a placement mapped by something older than B15.1 — the honest
-    // default there is "not asked for", because presenting an unknown preference
-    // as "on" would tell a member their promotion renews itself when nothing
-    // recorded that it should.
-    autoRenewEnabled: placement.autoRenewEnabled ?? false,
     pausedAt: placement.pausedAt ?? null,
     startsAt: placement.startsAt,
     endsAt: placement.endsAt ?? null,
+    isPaid: placement.isPaid ?? null,
     purchase,
-    paid: purchase?.paid ?? null,
+    paid: purchase && moneyCameIn(purchase) ? purchase.paid : null,
     // A paused placement has a stale `endsAt`: the clock is stopped and resuming
     // extends the window by exactly the paused duration, so counting down to the
     // stored date would show a member a deadline that is not going to arrive.
@@ -304,6 +290,118 @@ export function toPromotion(
     // better than hiding one that would have worked.
     isRenewable: product?.isRenewable ?? true,
   };
+}
+
+/** What a purchase is called once its product is no longer sold, and the catalogue has no name for it. */
+const CATEGORY_NAMES: Record<string, string> = {
+  PremiumListing: 'Premium listing',
+  FeaturedListing: 'Featured listing',
+  BoostedListing: 'Boosted listing',
+  PremiumProvider: 'Premium business page',
+  FeaturedProvider: 'Featured business page',
+  PremiumOrganization: 'Premium organisation page',
+  FeaturedOrganization: 'Featured organisation',
+  FeaturedEvent: 'Featured event',
+  BoostedJob: 'Boosted job',
+  HousingHighlight: 'Highlighted home',
+  CreatorPromotion: 'Creator promotion',
+  DonationPackage: 'Donation',
+  ContributionPackage: 'Contribution',
+  SubscriptionPlan: 'Plan',
+  CreditBundle: 'Credit',
+  Campaign: 'Advertising campaign',
+};
+
+/** What was bought, in words. The product's code is for the platform, and nobody is shown it. */
+export function purchaseName(
+  purchase: Pick<MonetizationPurchase, 'productCode' | 'category'>,
+  products: MonetizationProduct[] = []
+): string {
+  return (
+    products.find((candidate) => candidate.code === purchase.productCode)?.name ??
+    CATEGORY_NAMES[purchase.category] ??
+    'Purchase'
+  );
+}
+
+const moneyCameIn = (purchase: MonetizationPurchase): boolean =>
+  purchase.status === 'Completed' || purchase.status === 'Refunded';
+
+/**
+ * The purchase to show with a placement.
+ *
+ * Its own, as far as the purchases name their placement. One that was paid for before one that was not: more days
+ * that somebody ordered and has not paid for yet are a purchase of the same placement, and showed as what they paid.
+ */
+function purchaseBehind(placement: Placement, purchases: MonetizationPurchase[]): MonetizationPurchase | null {
+  const own = purchases.filter((candidate) => candidate.placement?.placementId === placement.placementId);
+  const alike = purchases.filter(
+    (candidate) =>
+      !candidate.placement &&
+      candidate.productCode === placement.productCode &&
+      candidate.subjectId === placement.subjectId &&
+      candidate.subjectType === placement.subjectType
+  );
+  const candidates = own.length > 0 ? own : alike;
+
+  return candidates.find(moneyCameIn) ?? candidates[0] ?? null;
+}
+
+/** What stopping a promotion does, for the question before it. Money goes back only when our team decides that. */
+export const stopWords = ({ status, isPaid }: Pick<Placement, 'status' | 'isPaid'>): string =>
+  status === 'Scheduled' && isPaid === false
+    ? 'It has not been paid for, so it will not start and you will not be charged.'
+    : 'It ends now, and the days it has left are gone. What you paid does not come back by itself: contact support if you think a refund is due.';
+
+/**
+ * The days of a promotion that can be named, each under its own word.
+ *
+ * None for one that waits for its payment, which gets all its days from then, and none for one that ended before it
+ * began. No end for a paused one, because that moves by as long as the pause lasts.
+ */
+export function promotionDates(
+  { status, isActive, isPaid, startsAt, endsAt }: Pick<Placement, 'status' | 'isActive' | 'isPaid' | 'startsAt' | 'endsAt'>,
+  now = Date.now()
+): { label: string; at: string }[] {
+  const start = Date.parse(startsAt);
+  const ends = (label: string) => (endsAt ? [{ label, at: endsAt }] : []);
+
+  if (isActive) return [{ label: 'Started', at: startsAt }, ...ends('Ends')];
+  if (status === 'Paused') return [{ label: 'Started', at: startsAt }];
+  if (isPaid === false) return [];
+  if (status === 'Scheduled') return start > now ? [{ label: 'Starts', at: startsAt }, ...ends('Ends')] : [];
+
+  const hasRun = start < Math.min(now, endsAt ? Date.parse(endsAt) : now);
+  return hasRun ? [{ label: 'Started', at: startsAt }, ...ends('Ended')] : [];
+}
+
+/** Whether one that has not started is going to: it is paid for, or its day is still to come and nobody says it is not. */
+const willStart = (placement: Placement, now: number): boolean =>
+  placement.status === 'Scheduled' && (placement.isPaid ?? Date.parse(placement.startsAt) > now);
+
+/**
+ * When something that is bought now for a subject starts, or null for as soon as it is paid for.
+ *
+ * After the last of what runs on it or waits for its day there. Several can run at the same time and only the strongest
+ * counts then, so days bought on top of others would be days that somebody pays for twice.
+ */
+export function startsAfter(
+  placements: Placement[],
+  subjectType: string,
+  subjectId: string,
+  now = Date.now()
+): string | null {
+  const ends = placements
+    .filter(
+      (placement) =>
+        placement.subjectType === subjectType &&
+        placement.subjectId === subjectId &&
+        (placement.isActive || willStart(placement, now))
+    )
+    .flatMap((placement) => (placement.endsAt && Date.parse(placement.endsAt) > now ? [placement.endsAt] : []))
+    .sort((a, b) => Date.parse(b) - Date.parse(a));
+
+  return ends[0] ?? null;
 }
 
 /** Every placement as a promotion, newest first. */

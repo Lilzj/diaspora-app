@@ -37,6 +37,8 @@ export interface OwnerOffer {
   note?: string;
   /** Set for a buying request, which is a listing with nothing on offer. */
   noun?: 'request';
+  /** Set while it is on offer, which is when it can be promoted. A buying request never is. */
+  isOnOffer?: true;
 }
 
 const NOUN: Record<OfferKind, string> = { Marketplace: 'item', Housing: 'home' };
@@ -126,9 +128,9 @@ export function listingOffer(listing: ListingStanding, now: Date = new Date()): 
 
   switch (listing.status) {
     case 'Active':
-      return { standing: `On offer ${until}.`, move: null };
+      return { standing: `On offer ${until}.`, move: null, isOnOffer: true };
     case 'Reserved':
-      return { standing: `Held for a buyer, and shown ${until}.`, move: null };
+      return { standing: `Held for a buyer, and shown ${until}.`, move: null, isOnOffer: true };
     case 'Published':
       return { standing: 'It is shown, but nobody can buy it yet.', move: 'publish' };
     default:
@@ -174,11 +176,13 @@ export function homeOffer(
     case 'Active':
     case 'Published':
     case 'Available':
-      return hasPassed(last, now) ? { ...ranOut(last, now), note } : { standing: `On offer ${until}.`, move: null };
+      return hasPassed(last, now)
+        ? { ...ranOut(last, now), note }
+        : { standing: `On offer ${until}.`, move: null, isOnOffer: true };
     case 'Reserved':
       return hasPassed(last, now)
         ? { ...ranOut(last, now), note }
-        : { standing: `Somebody has asked for it. It is shown ${until}.`, move: null };
+        : { standing: `Somebody has asked for it. It is shown ${until}.`, move: null, isOnOffer: true };
     default:
       return unknown('home');
   }

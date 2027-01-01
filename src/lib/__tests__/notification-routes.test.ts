@@ -28,7 +28,7 @@ describe("the backend's declared billing deep links all resolve", () => {
     ['/wallet', 'billing.wallet.status'],
     ['/wallet/payments/pi-3f81q', 'billing.payment.failed · billing.refund.issued'],
     ['/wallet/subscription', 'billing.subscription.activated · .ended'],
-    ['/wallet/placements/pl-0001', 'billing.placement.activated · .ended'],
+    ['/wallet/placements/pl-0001', 'billing.placement.activated · .ending · .ended'],
     ['/wallet/receipts/DN-84K2P', 'billing.donation.receipt · .contribution.receipt'],
   ])('resolves %s (%s)', (route) => {
     expect(isResolvableRoute(route)).toBe(true);

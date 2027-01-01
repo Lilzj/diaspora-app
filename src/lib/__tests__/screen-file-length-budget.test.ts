@@ -32,7 +32,7 @@ const BUDGET = 600;
 const OVER_BUDGET: Record<string, number> = {
   'marketplace/create.tsx': 1253,
   'community-life/org/[id].tsx': 1094,
-  'community-life/event/[id].tsx': 1217,
+  'community-life/event/[id].tsx': 1205,
   'post.tsx': 1220,
   'community-life/event/create.tsx': 838,
   'housing/[id].tsx': 1148,
@@ -51,7 +51,6 @@ const OVER_BUDGET: Record<string, number> = {
   'search.tsx': 708,
   'creator/profile.tsx': 639,
   'job/create.tsx': 676,
-  'monetization/promotions/[id].tsx': 612,
 };
 
 /** The routes that compose their screen from `src/components/screens`. */

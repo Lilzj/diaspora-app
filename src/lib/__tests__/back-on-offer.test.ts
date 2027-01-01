@@ -21,13 +21,34 @@ const home = (overrides: Partial<HousingListing>) =>
   ({ status: 'Available', availability: { totalUnits: 1 }, moderationState: 'Clear', ...overrides }) as HousingListing;
 
 describe('a listing', () => {
-  it('on offer says until when, and offers nothing', () => {
-    expect(listingOffer(listing({}), NOW)).toEqual({ standing: 'On offer until 22 Feb 2027.', move: null });
-    expect(listingOffer(listing({ expiresAt: null }), NOW)).toEqual({ standing: 'On offer until you remove it.', move: null });
+  it('on offer says until when, and has nothing to press', () => {
+    expect(listingOffer(listing({}), NOW)).toEqual({
+      standing: 'On offer until 22 Feb 2027.',
+      move: null,
+      isOnOffer: true,
+    });
+    expect(listingOffer(listing({ expiresAt: null }), NOW)).toEqual({
+      standing: 'On offer until you remove it.',
+      move: null,
+      isOnOffer: true,
+    });
     expect(listingOffer(listing({ status: 'Reserved' }), NOW)).toEqual({
       standing: 'Held for a buyer, and shown until 22 Feb 2027.',
       move: null,
+      isOnOffer: true,
     });
+  });
+
+  it('can be promoted only while it is on offer', () => {
+    const isOnOffer = (overrides: Partial<MarketplaceListing>) => Boolean(listingOffer(listing(overrides), NOW).isOnOffer);
+
+    expect(isOnOffer({ moderationState: 'Flagged' })).toBe(true);
+    for (const status of ['Draft', 'Published', 'Expired', 'Archived', 'Sold'] as const) {
+      expect(isOnOffer({ status })).toBe(false);
+    }
+    expect(isOnOffer({ moderationState: 'Hidden' })).toBe(false);
+    expect(isOnOffer({ status: 'Paused' as never })).toBe(false);
+    expect(isOnOffer({ intent: 'Wanted' })).toBe(false);
   });
 
   it('that ran out can be put back, whether or not the server has noticed the date', () => {
@@ -126,10 +147,31 @@ describe('a buying request', () => {
 });
 
 describe('a home', () => {
-  it('on offer says until when, and offers nothing', () => {
+  it('can be promoted only while it is on offer', () => {
+    const isOnOffer = (overrides: Partial<HousingListing>) => Boolean(homeOffer(home(overrides), NOW).isOnOffer);
+
+    for (const status of ['Available', 'Active', 'Published', 'Reserved'] as const) {
+      expect(isOnOffer({ status })).toBe(true);
+    }
+    for (const status of ['Draft', 'Occupied', 'Unavailable', 'Archived'] as const) {
+      expect(isOnOffer({ status })).toBe(false);
+    }
+    expect(isOnOffer({ moderationState: 'Suspended' })).toBe(false);
+    expect(isOnOffer({ availability: { totalUnits: 1, availableUntil: '2026-12-03' } } as never)).toBe(false);
+  });
+
+  it('on offer says until when, and has nothing to press', () => {
     const until = { totalUnits: 1, availableUntil: '2027-03-31' };
-    expect(homeOffer(home({ availability: until }), NOW)).toEqual({ standing: 'On offer until 31 Mar 2027.', move: null });
-    expect(homeOffer(home({}), NOW)).toEqual({ standing: 'On offer until you mark it as rented or remove it.', move: null });
+    expect(homeOffer(home({ availability: until }), NOW)).toEqual({
+      standing: 'On offer until 31 Mar 2027.',
+      move: null,
+      isOnOffer: true,
+    });
+    expect(homeOffer(home({}), NOW)).toEqual({
+      standing: 'On offer until you mark it as rented or remove it.',
+      move: null,
+      isOnOffer: true,
+    });
     expect(homeOffer(home({ status: 'Reserved', availability: until }), NOW).standing).toBe(
       'Somebody has asked for it. It is shown until 31 Mar 2027.'
     );
