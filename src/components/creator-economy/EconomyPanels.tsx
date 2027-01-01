@@ -502,6 +502,7 @@ export function EarningRow({
         earning.description,
         `${earning.netAmount.currency} ${earning.netAmount.amount.toFixed(2)}.`,
         presentation.description,
+        earning.stateReason,
         earning.availableAt && earning.state === 'Pending'
           ? `Available ${formatRelativeTime(earning.availableAt)}.`
           : null,
@@ -544,6 +545,16 @@ export function EarningRow({
             className="text-[11px] font-semibold mt-0.5"
           >
             Clears {formatRelativeTime(earning.availableAt)}
+          </Text>
+        ) : null}
+
+        {/* A sum that is smaller than it was says why. */}
+        {earning.stateReason ? (
+          <Text
+            style={{ color: tokens.color.text.secondary }}
+            className="text-[11px] font-semibold mt-0.5 leading-relaxed"
+          >
+            {earning.stateReason}
           </Text>
         ) : null}
       </View>

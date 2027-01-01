@@ -179,6 +179,7 @@ function toEarning(wire: EarningWire): CreatorEarning {
     // posting behind it, which is what the revenue screen reads to decide the
     // row is not tappable.
 
+    stateReason: wire.stateReason ?? null,
     availableAt: wire.availableAt ?? null,
     occurredAt: wire.occurredAt,
     settledAt: wire.settledAt ?? null,

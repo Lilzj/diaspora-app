@@ -916,6 +916,8 @@ export interface CreatorEarning {
    */
   subjectType?: string | null;
   subjectId?: string | null;
+  /** Why it is less than it was, or not payable. The server's sentence, shown as it is. */
+  stateReason?: string | null;
   /** When the money becomes available, for a pending earning. */
   availableAt?: string | null;
   occurredAt: string;

@@ -1716,6 +1716,7 @@ export const MOCK_EARNINGS: CreatorEarning[] = [
     fee: money(0),
     netAmount: money(1_000),
     description: 'Donation refunded at the donor’s request',
+    stateReason: 'The person who paid got their money back.',
     occurredAt: isoDaysAgo(70),
     settledAt: isoDaysAgo(68),
   },
