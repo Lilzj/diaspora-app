@@ -285,7 +285,12 @@ export function RefundStatusList({ refunds }: { refunds: Refund[] }) {
           >
             <View className="flex-row items-center justify-between mb-2">
               <StatusBadge status={status} size="sm" />
-              <AmountDisplay value={refund.amount} size="medium" tone="credit" signed />
+              {/* Green with its "+" once the money is back, and plain while it is not. */}
+              {status.isSettled ? (
+                <AmountDisplay value={refund.amount} size="medium" tone="credit" signed />
+              ) : (
+                <AmountDisplay value={refund.amount} size="medium" />
+              )}
             </View>
 
             <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold">

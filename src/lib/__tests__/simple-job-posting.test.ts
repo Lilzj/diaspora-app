@@ -36,6 +36,10 @@ const path: { join(...parts: string[]): string } = require('path');
 
 const TODAY = '2026-11-05';
 
+// A date says its year once that year is over, so "12 Nov" needs a day in 2026.
+beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(Date.parse(`${TODAY}T09:00:00Z`)));
+afterEach(() => jest.spyOn(Date, 'now').mockRestore());
+
 function cleaners(overrides: Partial<SimpleJobForm> = {}): SimpleJobForm {
   return {
     ...emptySimpleJobForm('MU', 'MUR', TODAY),
