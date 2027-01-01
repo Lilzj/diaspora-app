@@ -40,12 +40,17 @@ import { formatMoney, isGreaterThan, isZero } from '@/lib/domain/money';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
-import type { Money, OrganizationTransaction, Wallet } from '@/types/financial';
+import type { Money, OrganizationTransaction, Transaction, Wallet } from '@/types/financial';
 
 /** Who changed it, as the row says it. Nothing for what staff or the platform did. */
 function whoWords({ by, transaction }: OrganizationTransaction): string | undefined {
   if (!by) return undefined;
-  return transaction.direction === 'Debit' ? `Taken out by ${by.name}` : `From ${by.name}`;
+  return transaction.direction === 'Debit' ? `By ${by.name}` : `From ${by.name}`;
+}
+
+/** An owner reads the same entry in their own wallet, where it says which organisation it came from. */
+function asReadHere({ transaction }: OrganizationTransaction): Transaction {
+  return transaction.transactionType === 'InternalTransfer' ? { ...transaction, description: 'Taken out' } : transaction;
 }
 
 export default function OrganizationWalletScreen() {
@@ -69,7 +74,7 @@ export default function OrganizationWalletScreen() {
 
     return (
       <TransactionRow
-        transaction={item.transaction}
+        transaction={asReadHere(item)}
         who={whoWords(item)}
         spansScreen
         onPress={payment ? () => router.push(`/wallet/payments/${payment}`) : undefined}
@@ -253,8 +258,8 @@ function TakeOutSheet({
       }
     >
       <Text className="text-sm text-content-secondary mb-5 leading-relaxed">
-        It goes from the wallet of {name} into your own at once. Everybody else who runs the organisation is told, and
-        the wallet shows that it was you.
+        There is {formatMoney(available)} in the wallet of {name}. What you take out is in your own wallet at once.
+        Everybody else who runs the organisation is told, and its wallet shows that it was you.
       </Text>
 
       <AmountInput

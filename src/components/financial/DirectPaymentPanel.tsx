@@ -73,7 +73,7 @@ export function DirectPaymentPanel({ payment }: { payment: PaymentIntent }) {
         <ReviewDetailRow label={reader === 'payee' ? 'From' : 'To'} value={name} />
         {other?.organizationId ? (
           <Button
-            label={`Go to ${other.name}`}
+            label="See the organisation"
             variant="outline"
             icon="people-outline"
             className="mt-2"
@@ -82,6 +82,7 @@ export function DirectPaymentPanel({ payment }: { payment: PaymentIntent }) {
         ) : other?.userId && !other.isErased ? (
           <Button
             label={`Message ${other.name}`}
+            wrapLabel
             variant="outline"
             icon="chatbubble-outline"
             className="mt-2"

@@ -198,7 +198,10 @@ describe.each(PAGES)('the page of $name', ({ Screen, serve }) => {
     mock.onGet(QUOTE).reply(200, quote({ payeeUserId: null, payeeOrganizationId: ORG_ID }));
     await open(Screen);
 
-    expect(await screen.findByRole('button', { name: PAY })).toBeTruthy();
+    // Kwame Mensah fronts it, and gets none of it.
+    fireEvent.press(await screen.findByRole('button', { name: PAY }));
+    expect(await screen.findByLabelText('To, Mauritian Association of Leeds')).toBeTruthy();
+    expect(screen.getByText(/^It goes straight into the wallet of Mauritian Association of Leeds\./)).toBeTruthy();
   });
 
   it.each([

@@ -148,7 +148,8 @@ describe('the page of a payment to an organisation', () => {
     other({ userId: null, organizationId: 'club-1', name: 'Supper Club', isErased: false });
     open(<PaymentDetailScreen />, 'buyer', { id: 'payment-1' });
 
-    fireEvent.press(await screen.findByRole('button', { name: 'Go to Supper Club' }));
+    expect(await screen.findByLabelText('To, Supper Club')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'See the organisation' }));
     expect(router.push).toHaveBeenCalledWith('/community-life/org/club-1');
     expect(screen.queryByText(/^Message /)).toBeNull();
     expect(screen.getByText('Ask for your money back')).toBeTruthy();

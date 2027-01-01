@@ -103,14 +103,13 @@ export function TransactionRow({ transaction, who, onPress, spansScreen = false 
           {transaction.description}
         </Text>
 
-        <View className="flex-row items-center mt-1">
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-semibold"
-          >
-            {typeLabel} · {formatRelativeTime(transaction.occurredAt)}
-          </Text>
-        </View>
+        {/* Directly in the column, so that a long name wraps. In a row of its own it ran on under the amount. */}
+        <Text
+          style={{ color: tokens.color.text.placeholder }}
+          className="text-[11px] font-semibold mt-1"
+        >
+          {typeLabel} · {formatRelativeTime(transaction.occurredAt)}
+        </Text>
 
         {/* The badge only appears when the state is worth interrupting for.
             A completed transaction in a list of completed transactions is

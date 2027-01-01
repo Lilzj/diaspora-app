@@ -97,13 +97,13 @@ it('says who took money out, and names nobody for what staff did', async () => {
   server.onGet(HISTORY).reply(200, {
     data: [
       change('two', { transactionType: 'InternalTransfer', direction: 'Debit', paymentIntentId: null }, 'Amara'),
-      change('three', { transactionType: 'Refund', direction: 'Debit', paymentIntentId: null, description: 'Given back' }, null),
+      change('three', { transactionType: 'DirectPaymentRefund', direction: 'Debit', description: 'Refund: Entry to Supper' }, null),
     ],
   });
   await open();
 
-  expect(await screen.findByText(/^Taken out by Amara/)).toBeTruthy();
-  expect(screen.getByText(/^Refund/)).toBeTruthy();
+  expect(await screen.findByLabelText(/^Taken out\. By Amara\./)).toBeTruthy();
+  expect(screen.getByText(/^Given back/)).toBeTruthy();
 });
 
 it('takes money out once, also when the answer was lost', async () => {

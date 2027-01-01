@@ -880,7 +880,8 @@ export default function EventDetailScreen() {
               title={event.title}
               price={event.price}
               currency={event.currency}
-              payeeName={host?.name ?? 'the organiser'}
+              // Whoever is paid, who need not be the person that fronts it.
+              payeeName={event.organizationName ?? host?.name ?? 'the organiser'}
               details={[
                 {
                   label: 'Date',
