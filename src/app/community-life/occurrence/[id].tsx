@@ -274,7 +274,6 @@ export default function OccurrenceScreen() {
                 currency={cost.entryCurrency}
                 payeeName={series.organizerName || 'the organiser'}
                 details={[{ label: 'Date', value: readableDate(occurrence.date) }]}
-                isForOrganisation={Boolean(series.organizationId)}
                 isWaiting={registrationStatus === 'Waitlisted'}
               />
             </Gutter>

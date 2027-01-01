@@ -32,6 +32,9 @@ import AddMoneyScreen from '../wallet/add-money';
 import TransactionDetailScreen from '../wallet/transactions/[id]';
 /* eslint-enable import/first */
 
+// The first render loads a whole screen through real hooks.
+jest.setTimeout(60000);
+
 const METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
@@ -121,15 +124,44 @@ describe('the page of a payment', () => {
     expect(screen.queryByText(/still with Diaspora|contact support/i)).toBeNull();
   });
 
-  it('tells whoever was paid that they gave it back, and never as a gain', async () => {
+  it('tells whoever was paid that it was given back, and never as a gain', async () => {
     between('Ben', 'buyer');
     open(<PaymentDetailScreen />, 'seller', { id: 'payment-1' });
 
-    expect(await screen.findByText('You have given a part of this payment back.')).toBeTruthy();
+    expect(await screen.findByText('A part of this payment was given back.')).toBeTruthy();
     expect(await screen.findByText('Ben')).toBeTruthy();
-    expect(screen.getByText('You gave it back')).toBeTruthy();
+    expect(screen.getByText('It was given back')).toBeTruthy();
     expect(screen.queryByText(new RegExp(`^\\+\\s*${formatMoney(rupees(2_500)).replace('.', '\\.')}`))).toBeNull();
     expect(screen.getByText('Give money back')).toBeTruthy();
+    expect(screen.queryByText('Ask for your money back')).toBeNull();
+  });
+});
+
+describe('the page of a payment to an organisation', () => {
+  const TO_CLUB = { ...PAYMENT, subjectType: 'Event', subjectId: 'event-1', payeeUserId: null, payeeOrganizationId: 'club-1' };
+  const other = (otherParty: object) => {
+    server.onGet('/financial/payment-intents/payment-1').reply(200, { data: TO_CLUB });
+    server.onGet('/financial/direct-payments/payment-1').reply(200, { data: { payment: TO_CLUB, otherParty, refundRequest: null } });
+  };
+
+  it('leads whoever paid to the organisation, which nobody can write to', async () => {
+    other({ userId: null, organizationId: 'club-1', name: 'Supper Club', isErased: false });
+    open(<PaymentDetailScreen />, 'buyer', { id: 'payment-1' });
+
+    fireEvent.press(await screen.findByRole('button', { name: 'Go to Supper Club' }));
+    expect(router.push).toHaveBeenCalledWith('/community-life/org/club-1');
+    expect(screen.queryByText(/^Message /)).toBeNull();
+    expect(screen.getByText('Ask for your money back')).toBeTruthy();
+  });
+
+  it('lets somebody who runs it give the money back, and says from which wallet', async () => {
+    other({ userId: 'buyer', organizationId: null, name: 'Ben', isErased: false });
+    open(<PaymentDetailScreen />, 'seller', { id: 'payment-1' });
+
+    fireEvent.press(await screen.findByText('Give money back'));
+    expect(
+      await screen.findByText('It goes from the wallet of your organisation into the wallet of Ben at once, and you cannot undo it.')
+    ).toBeTruthy();
     expect(screen.queryByText('Ask for your money back')).toBeNull();
   });
 });

@@ -357,6 +357,23 @@ describe('AmountInput', () => {
     expect(screen.getByLabelText('Set amount to Rs 25')).toBeTruthy();
   });
 
+  it('takes the comma of a French keyboard for a point', () => {
+    const onChangeText = jest.fn();
+    renderWithTheme(
+      <AmountInput value="12" onChangeText={onChangeText} currency="GBP" currencies={CURRENCIES} />
+    );
+    const field = screen.getByLabelText(/amount in gbp/i);
+
+    fireEvent.changeText(field, '12,');
+    fireEvent.changeText(field, '12,50');
+    expect(onChangeText.mock.calls).toEqual([['12.'], ['12.50']]);
+
+    // Pasted with a comma between thousands, it is not read as something else.
+    fireEvent.changeText(field, '1,250');
+    fireEvent.changeText(field, '1,250.00');
+    expect(onChangeText).toHaveBeenCalledTimes(2);
+  });
+
   it('strips characters that are not part of a number', () => {
     const onChangeText = jest.fn();
 

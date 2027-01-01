@@ -33,7 +33,8 @@ import { FinancialErrorCodes, toFinancialError, withHint, type FinancialError } 
 import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
-import type { AskableRefundReason, Money, PaymentIntent, PaymentParty, RefundRequest } from '@/types/financial';
+import type { ConversationContextType } from '@/types/conversation';
+import type { AskableRefundReason, Money, PaymentIntent, RefundRequest } from '@/types/financial';
 import { FinancialErrorInline } from './FinancialError';
 import { AmountInput, useParsedAmount } from './PaymentInputs';
 import { PaymentConfirmButton, ReviewDetailRow } from './PaymentReview';
@@ -44,7 +45,10 @@ const MAX_NOTE = 512;
 /** Which of the two is reading it. */
 export function useReaderOfPayment(payment: PaymentIntent | undefined): 'payer' | 'payee' {
   const memberId = useAuthStore((state) => state.user?.userId);
-  return payment?.payeeUserId && payment.payeeUserId === memberId ? 'payee' : 'payer';
+  if (!payment || !memberId) return 'payer';
+  // Nobody but whoever paid and the people who run the organisation can open a payment to one.
+  if (payment.payeeOrganizationId) return payment.payerUserId === memberId ? 'payer' : 'payee';
+  return payment.payeeUserId === memberId ? 'payee' : 'payer';
 }
 
 /** What an amount in the field is, as the field writes it. */
@@ -67,13 +71,21 @@ export function DirectPaymentPanel({ payment }: { payment: PaymentIntent }) {
     <View className="mt-4" style={{ gap: 16 }}>
       <Card>
         <ReviewDetailRow label={reader === 'payee' ? 'From' : 'To'} value={name} />
-        {other && !other.isErased ? (
+        {other?.organizationId ? (
+          <Button
+            label={`Go to ${other.name}`}
+            variant="outline"
+            icon="people-outline"
+            className="mt-2"
+            onPress={() => router.push(`/community-life/org/${other.organizationId}`)}
+          />
+        ) : other?.userId && !other.isErased ? (
           <Button
             label={`Message ${other.name}`}
             variant="outline"
             icon="chatbubble-outline"
             className="mt-2"
-            onPress={() => void openChat(payment, other)}
+            onPress={() => void openChat(payment, other.userId!, other.name)}
           />
         ) : null}
       </Card>
@@ -113,18 +125,31 @@ export function DirectPaymentPanel({ payment }: { payment: PaymentIntent }) {
   );
 }
 
-function openChat(payment: PaymentIntent, other: PaymentParty) {
+/** What each thing that can be paid for is called in a conversation, and where its page is. */
+const PAID_FOR: Record<string, { contextType: ConversationContextType; page: string }> = {
+  MarketplaceListing: { contextType: 'MarketplaceListing', page: '/marketplace' },
+  HousingListing: { contextType: 'HousingListing', page: '/housing' },
+  Event: { contextType: 'CommunityEvent', page: '/community-life/event' },
+};
+
+function openChat(payment: PaymentIntent, recipientId: string, recipientName: string) {
+  const { contextType, page } = PAID_FOR[payment.subjectType ?? ''] ?? PAID_FOR.MarketplaceListing;
+
   return ConversationHub.openOrCreateConversation({
-    recipientId: other.userId,
-    recipientName: other.name,
-    contextType: payment.subjectType === 'HousingListing' ? 'HousingListing' : 'MarketplaceListing',
+    recipientId,
+    recipientName,
+    contextType,
     entityId: payment.subjectId ?? '',
     entityTitle: payment.description,
     entityPrice: formatMoney(payment.amount),
-    deepLink: payment.subjectType === 'HousingListing' ? `/housing/${payment.subjectId}` : `/marketplace/${payment.subjectId}`,
+    deepLink: `${page}/${payment.subjectId}`,
     campaignSource: 'payment',
   });
 }
+
+/** Whose money it was paid into, for the one who reads it there. */
+const paidInto = (payment: PaymentIntent) =>
+  payment.payeeOrganizationId ? 'the wallet of your organisation' : 'your wallet';
 
 // ── Where a request stands ───────────────────────────────────────────────────
 
@@ -183,8 +208,8 @@ function RefundRequestNotice({
 
   if (request.status === 'Rejected') {
     return reader === 'payee' ? (
-      <Notice tone="info" title="You keep this money">
-        {name} asked for {amount} back, and Diaspora decided that it stays with you.
+      <Notice tone="info" title="The money stays where it is">
+        {name} asked for {amount} back, and Diaspora decided against it.
       </Notice>
     ) : (
       <Notice
@@ -264,7 +289,7 @@ function GiveBackSheet({ visible, onClose, payment, name, suggested }: SheetProp
       }
     >
       <Text className="text-sm text-content-secondary mb-5 leading-relaxed">
-        It goes from your wallet into the wallet of {name} at once, and you cannot undo it.
+        It goes from {paidInto(payment)} into the wallet of {name} at once, and you cannot undo it.
       </Text>
 
       <AmountInput
@@ -358,7 +383,8 @@ function AskBackSheet({ visible, onClose, payment, name }: SheetProps) {
       }
     >
       <Text className="text-sm text-content-secondary mb-5 leading-relaxed">
-        {name} sees this request and can give the money back at once. If the two of you do not agree, Diaspora decides.
+        {name} {payment.payeeOrganizationId ? 'can read this request and give' : 'sees this request and can give'} the
+        money back at once. If the two of you do not agree, Diaspora decides.
         Diaspora can only take back what is still in their wallet.
       </Text>
 

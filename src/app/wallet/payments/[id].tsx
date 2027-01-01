@@ -174,7 +174,7 @@ export default function PaymentDetailScreen() {
             (partiallyRefunded
               ? isDirect
                 ? reader === 'payee'
-                  ? 'You have given a part of this payment back.'
+                  ? 'A part of this payment was given back.'
                   : 'A part of this payment is back in your wallet.'
                 : 'Part of this payment has been returned. The rest is still with Diaspora.'
               : null)

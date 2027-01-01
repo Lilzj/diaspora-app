@@ -108,6 +108,14 @@ export default function OrganizationDashboardScreen() {
       allowed: capabilities.canManageTiers,
     },
     {
+      key: 'wallet',
+      label: 'Wallet',
+      hint: 'What people paid, and taking it out',
+      icon: 'wallet-outline',
+      route: `/community-life/org/wallet/${id}`,
+      allowed: capabilities.canViewFinancials,
+    },
+    {
       key: 'events',
       label: 'Events',
       hint: 'Series, occurrences and attendees',

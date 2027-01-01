@@ -193,12 +193,12 @@ describe.each(PAGES)('the page of $name', ({ Screen, serve }) => {
     expect(screen.queryByRole('button', { name: PAY })).toBeNull();
   });
 
-  it('asks nobody to pay an organisation here, which has no wallet', async () => {
+  it('offers to pay an organisation like anybody else', async () => {
     serve(organisers.organisation, PRICE, 'Going');
+    mock.onGet(QUOTE).reply(200, quote({ payeeUserId: null, payeeOrganizationId: ORG_ID }));
     await open(Screen);
 
-    expect(await screen.findByText('£12 per person, paid at the door.')).toBeTruthy();
-    expect(asked()).toEqual([]);
+    expect(await screen.findByRole('button', { name: PAY })).toBeTruthy();
   });
 
   it.each([
@@ -227,7 +227,7 @@ it('asks the server again once somebody has answered', async () => {
   fireEvent.press(await screen.findByRole('button', { name: 'OK' }));
 
   expect(await screen.findByRole('button', { name: PAY })).toBeTruthy();
-  await waitFor(() => expect(screen.queryByText(PLACE_FIRST)).toBeNull());
+  await waitFor(() => expect(screen.queryByText(PLACE_FIRST)).not.toBeOnTheScreen());
 });
 
 it('tells whoever waits for a place when they can pay', async () => {

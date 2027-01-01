@@ -50,18 +50,21 @@ const OUTGOING = new Set([
 
 interface TransactionRowProps {
   transaction: Transaction;
+  /** Who paid or took it, said in place of what kind of transaction it was. */
+  who?: string;
   onPress?: () => void;
   /** The row spans the screen, in a page's list: its content starts on the screen gutter. */
   spansScreen?: boolean;
 }
 
-export function TransactionRow({ transaction, onPress, spansScreen = false }: TransactionRowProps) {
+export function TransactionRow({ transaction, who, onPress, spansScreen = false }: TransactionRowProps) {
   const { tokens, colorScheme } = useTheme();
   const isDark = colorScheme === 'dark';
   const gutter = useScreenGutter();
 
   const status = presentTransactionStatus(transaction.status);
-  const { label: typeLabel, icon } = describeTransactionType(transaction.transactionType, transaction.direction);
+  const { label, icon } = describeTransactionType(transaction.transactionType, transaction.direction);
+  const typeLabel = who ?? label;
   const outgoing = transaction.direction
     ? transaction.direction === 'Debit'
     : OUTGOING.has(transaction.transactionType);

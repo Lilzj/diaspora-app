@@ -611,9 +611,8 @@ export async function fetchEvent(eventId: string): Promise<Event> {
  * `DateTimeOffset` members, composed by `convertToInstant`, and `date`/`time`/
  * `endTime` are gone because no field ever bound them.
  *
- * There is no `price`: paid events are out of scope and the DTO has no member
- * for one. There is no `status`: the route lands a private draft whatever the
- * body says. There is no `id`: `POST /events` does not upsert — editing is
+ * There is no `status`: the route lands a private draft whatever the body says.
+ * There is no `id`: `POST /events` does not upsert — editing is
  * `PATCH /events/{eventId}`.
  */
 export interface CreateEventRequest {

@@ -23,7 +23,7 @@ export function EntryCostField({
   onChange: (cost: EntryCost) => void;
   /** The look of the labels around it, which is not the same on every form. */
   labelClassName: string;
-  /** An organisation has no wallet, so its price is shown and paid at the door. */
+  /** What people pay goes to the organisation, and not to whoever makes the event. */
   isForOrganisation?: boolean;
   /** Says under the price what is wrong with it, on a form that says so once somebody tries to save. */
   isChecked?: boolean;
@@ -57,7 +57,7 @@ export function EntryCostField({
           />
           <Text className="text-[11px] text-content-muted font-medium mt-1.5 leading-relaxed">
             {isForOrganisation
-              ? 'The page shows it, and people pay it at the door. Leave it empty to say what it costs in the description.'
+              ? 'People who are going pay it from their Diaspora wallet into the wallet of the organisation. Leave it empty if they pay at the door.'
               : 'People who are going pay it from their Diaspora wallet into yours. Leave it empty if they pay at the door.'}
           </Text>
         </>

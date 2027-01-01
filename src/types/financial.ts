@@ -223,8 +223,10 @@ export interface PaymentIntent {
   /** Where the money goes: to Diaspora, into the member's own wallet, or to another member. */
   purpose?: 'Purchase' | 'Deposit' | 'DirectPayment' | (string & {});
   payerUserId?: string;
-  /** The member a direct payment went to. Null for any other payment. */
+  /** The member a direct payment went to. Null for any other payment, and when an organisation was paid. */
   payeeUserId?: string | null;
+  /** The organisation that was paid, when it was one. */
+  payeeOrganizationId?: string | null;
   description: string;
   subjectType?: string | null;
   subjectId?: string | null;
@@ -276,7 +278,9 @@ export interface DirectPaymentQuote {
   subjectId: string;
   /** What is paid for, as it will read on both statements. */
   description: string;
-  payeeUserId: string;
+  /** Null when an organisation is paid. */
+  payeeUserId?: string | null;
+  payeeOrganizationId?: string | null;
   /** Null when it has no price that is paid here. */
   price?: Money | null;
   /** What the member has in that currency. */
@@ -345,7 +349,10 @@ export interface CreateRefundRequestRequest {
 
 /** `PaymentPartyResponse`. Whom somebody paid, or who paid them. */
 export interface PaymentParty {
-  userId: string;
+  /** Null when it is an organisation. */
+  userId?: string | null;
+  /** Whoever paid it reads this. The people who run it read the name of whoever paid. */
+  organizationId?: string | null;
   name: string;
   /** Their account is gone, so nobody can write to them. */
   isErased: boolean;
@@ -358,6 +365,35 @@ export interface DirectPayment {
   otherParty?: PaymentParty | null;
   /** The last time whoever paid asked for their money back. */
   refundRequest?: RefundRequest | null;
+}
+
+// ── What an organisation has (1 Jan 2027) ────────────────────────────────────
+
+/** `OrganizationWalletResponse`. Only the people who run the organisation get one. */
+export interface OrganizationWallet {
+  organizationId: string;
+  name: string;
+  /** One for each currency that it was paid in. Empty when nobody has paid it yet. */
+  wallets: Wallet[];
+  /** Whether the reader may move money into their own wallet now. */
+  canTakeOut: boolean;
+  /** Why they may not, in words for them. */
+  refusalMessage?: string | null;
+}
+
+/** `OrganizationTransactionResponse`. Something that changed what an organisation has. */
+export interface OrganizationTransaction {
+  transaction: Transaction;
+  /** Who paid it, or who took money out. Null for the rest. */
+  by?: PaymentParty | null;
+}
+
+/** `TakeOutOfOrganizationWalletRequest`. */
+export interface TakeOutRequest {
+  /** Major units. */
+  amount: number;
+  currency: string;
+  idempotencyKey: string;
 }
 
 // ── Monetization catalogue ───────────────────────────────────────────────────

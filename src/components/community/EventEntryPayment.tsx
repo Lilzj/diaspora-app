@@ -14,8 +14,6 @@ export interface EventEntryPaymentProps {
   currency: string | null | undefined;
   payeeName: string;
   details?: { label: string; value: string }[];
-  /** An organisation has no wallet, so its price is paid at the door. */
-  isForOrganisation: boolean;
   /** Whoever waits for a place has answered already, and is not told to. */
   isWaiting?: boolean;
   onMessage?: () => void;
@@ -37,23 +35,13 @@ export function EventEntryPayment({
   currency,
   payeeName,
   details,
-  isForOrganisation,
   isWaiting = false,
   onMessage,
 }: EventEntryPaymentProps) {
-  const isPaidHere = Boolean(price) && !isForOrganisation;
-  const { data: quote, isLoading } = useDirectPaymentQuote('Event', isPaidHere ? eventId : undefined);
+  const { data: quote, isLoading } = useDirectPaymentQuote('Event', price ? eventId : undefined);
 
   if (!price) return null;
   const words = formatPrice(price, currency);
-
-  if (isForOrganisation) {
-    return (
-      <View className={SEPARATE}>
-        <Text className={NOTE}>{words} per person, paid at the door.</Text>
-      </View>
-    );
-  }
 
   const needsPlace = quote?.refusalCode === FinancialErrorCodes.DirectPaymentPlaceFirst;
 

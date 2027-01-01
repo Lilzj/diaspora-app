@@ -88,6 +88,12 @@ export const FinancialErrorCodes = {
   DirectPaymentPayeeUnavailable: 'financial.direct_payment.payee_unavailable',
   DirectPaymentKeyReused: 'financial.direct_payment.key_reused',
 
+  // What an organisation has
+  OrganizationWalletNotFound: 'financial.organization_wallet.not_found',
+  OrganizationWalletOwnerOnly: 'financial.organization_wallet.owner_only',
+  OrganizationWalletSuspended: 'financial.organization_wallet.suspended',
+  OrganizationWalletKeyReused: 'financial.organization_wallet.key_reused',
+
   // Refunds
   RefundNotAllowed: 'financial.refund.not_allowed',
   RefundExceedsCaptured: 'financial.refund.exceeds_captured',
@@ -422,6 +428,26 @@ const CODE_COPY: Record<string, CodeCopy> = {
   [FinancialErrorCodes.DirectPaymentSubjectNotFound]: {
     message: 'This is not here any more.',
     hint: 'You have not been charged.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.OrganizationWalletNotFound]: {
+    message: 'There is nothing here for you to see.',
+    hint: 'Only the owners and administrators of an organisation see its wallet.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.OrganizationWalletOwnerOnly]: {
+    message: 'Only an owner can take money out of this wallet.',
+    hint: 'Nothing was moved.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.OrganizationWalletSuspended]: {
+    message: 'Money cannot be taken out while the organisation is suspended.',
+    hint: 'Nothing was moved. The money stays in the wallet.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.OrganizationWalletKeyReused]: {
+    message: 'This could not be sent.',
+    hint: 'Nothing was moved. Go back and start again.',
     terminal: true,
   },
   [FinancialErrorCodes.DirectPaymentOwnSubject]: {

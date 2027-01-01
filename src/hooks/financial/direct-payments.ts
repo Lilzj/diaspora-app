@@ -51,7 +51,7 @@ async function sendOnceMoreAfterALostRace<T>(send: () => Promise<T>): Promise<T>
  * An answer ends the key, whether it was yes or no: a refused payment was not made, so the next one is
  * another. Only a request without an answer keeps it, because that one may have been made.
  */
-async function withKey<T>(scope: OperationScope, act: (idempotencyKey: string) => Promise<T>): Promise<T> {
+export async function withKey<T>(scope: OperationScope, act: (idempotencyKey: string) => Promise<T>): Promise<T> {
   const idempotencyKey = await acquireIdempotencyKey(scope);
 
   try {
