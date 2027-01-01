@@ -135,6 +135,16 @@ export function listingIntent(listingType?: string): ListingIntent {
 export function isPurchasable<
   T extends Pick<MarketplaceListing, 'price' | 'currency' | 'status' | 'intent'>,
 >(listing: T): listing is T & { price: number; currency: string } {
+  return listing.status === 'Active' && hasPrice(listing);
+}
+
+/**
+ * Whether its price is what somebody pays for it. True of a sold listing too: whoever paid for it
+ * finds their payment on its page.
+ */
+export function hasPrice<T extends Pick<MarketplaceListing, 'price' | 'currency' | 'intent'>>(
+  listing: T
+): listing is T & { price: number; currency: string } {
   return (
     typeof listing.price === 'number' &&
     listing.price > 0 &&
@@ -144,7 +154,6 @@ export function isPurchasable<
     // currency is not something anyone can be asked to pay.
     typeof listing.currency === 'string' &&
     listing.currency.length > 0 &&
-    listing.status === 'Active' &&
     // By both of its names: the card calls it "Buying Request".
     !isBuyingRequest(listing.intent) &&
     // A swap's price is the top-up somebody adds when the two things differ in

@@ -31,18 +31,23 @@ import type {
   ChangeSubscriptionPlanRequest,
   CreateDepositRequest,
   CreatePaymentIntentRequest,
+  CreateRefundRequestRequest,
   CreateWithdrawalRequest,
   CurrencyFact,
+  DirectPayment,
+  DirectPaymentQuote,
   Donation,
   DonationCause,
   EntitlementSnapshot,
   FinancialCapabilities,
+  GiveBackPaymentRequest,
   GivingHistory,
   Invoice,
   LedgerPage,
   MonetizationProduct,
   Money,
   MonetizationPurchase,
+  PayDirectlyRequest,
   PaymentIntent,
   PayoutDestination,
   PayoutOnboardingResponse,
@@ -54,6 +59,7 @@ import type {
   PromotionQuote,
   PurchaseProductRequest,
   RedeemPromotionRequest,
+  RefundRequest,
   RegisterPayoutDestinationRequest,
   RenewPlacementRequest,
   SavedPaymentMethod,
@@ -98,6 +104,11 @@ export const financialKeys = {
   payments: () => ['financial', 'payments'] as const,
   paymentHistory: (status?: string) => ['financial', 'payments', 'history', status ?? 'all'] as const,
   payment: (id: string) => ['financial', 'payments', id] as const,
+  /** All under `payments()`: a payment that is made or given back changes each of them. */
+  directPaymentQuote: (subjectType: string, subjectId: string) =>
+    ['financial', 'payments', 'quote', subjectType, subjectId] as const,
+  directPayment: (id: string) => ['financial', 'payments', 'direct', id] as const,
+  receivedPayments: () => ['financial', 'payments', 'received'] as const,
 
   catalog: (params?: CatalogParams) => ['financial', 'catalog', params ?? {}] as const,
   purchases: (status?: string) => ['financial', 'purchases', status ?? 'all'] as const,
@@ -297,8 +308,9 @@ export function cancelPayment(paymentIntentId: string): Promise<PaymentIntent> {
 
 /**
  * Gives money back. **Staff only** — the permission is
- * `financial:payments:manage:any`, Admin role. A member calling this gets a 403,
- * which is why the member-facing refund UI is read-only. GAP-05.
+ * `financial:payments:manage:any`, Admin role. A member calling this gets a 403.
+ * They ask with `requestRefund`, and whoever was paid by another member gives it
+ * back with `giveBackPayment`.
  */
 export function issueRefund(
   paymentIntentId: string,
@@ -319,6 +331,46 @@ export function fetchPaymentIntent(paymentIntentId: string): Promise<PaymentInte
 /** The caller's payments. `status` narrows to one `PaymentIntentStatus`. */
 export function fetchPaymentHistory(params: { status?: string; take?: number } = {}): Promise<PaymentIntent[]> {
   return read<PaymentIntent[]>('/payment-intents', params);
+}
+
+// ── From one member's wallet into another's ──────────────────────────────────
+
+/** What something costs, and whether the member can pay for it now. Moves nothing. */
+export function fetchDirectPaymentQuote(subjectType: string, subjectId: string): Promise<DirectPaymentQuote> {
+  return read<DirectPaymentQuote>('/direct-payments/quote', { subjectType, subjectId });
+}
+
+/**
+ * Pays another member from the wallet. The answer is the payment, made: nothing here waits for a
+ * payment provider. The same key pays once, however often it is sent.
+ */
+export function payDirectly(request: PayDirectlyRequest): Promise<PaymentIntent> {
+  return write<PaymentIntent>('post', '/direct-payments', request);
+}
+
+/** What other members paid the caller, newest first. */
+export function fetchReceivedPayments(params: { take?: number } = {}): Promise<DirectPayment[]> {
+  return read<DirectPayment[]>('/direct-payments/received', params);
+}
+
+/** One payment between two members, and whether its money is asked back. */
+export function fetchDirectPayment(paymentIntentId: string): Promise<DirectPayment> {
+  return read<DirectPayment>(`/direct-payments/${paymentIntentId}`);
+}
+
+/** Gives back what another member paid the caller. The same key gives back once. */
+export function giveBackPayment(paymentIntentId: string, request: GiveBackPaymentRequest): Promise<PaymentIntent> {
+  return write<PaymentIntent>('post', `/direct-payments/${paymentIntentId}/give-back`, request);
+}
+
+/** Asks for money back. Moves none: staff decide, or whoever was paid gives it back first. */
+export function requestRefund(paymentIntentId: string, request: CreateRefundRequestRequest): Promise<RefundRequest> {
+  return write<RefundRequest>('post', `/payment-intents/${paymentIntentId}/refund-requests`, request);
+}
+
+/** Takes back a request that nobody has answered. */
+export function withdrawRefundRequest(refundRequestId: string): Promise<RefundRequest> {
+  return write<RefundRequest>('post', `/refund-requests/${refundRequestId}/withdraw`);
 }
 
 // ── Catalogue, purchases and placements ──────────────────────────────────────

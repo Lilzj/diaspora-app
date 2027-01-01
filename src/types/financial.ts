@@ -140,7 +140,7 @@ export interface LedgerPage {
 export const TRANSACTION_TYPES = [
   'Payment', 'Withdrawal', 'Refund', 'Credit', 'Bonus', 'Subscription', 'Promotion',
   'InternalTransfer', 'Donation', 'CommunityContribution', 'Fee', 'Commission', 'Reversal',
-  'Adjustment', 'Purchase', 'Payout',
+  'Adjustment', 'Purchase', 'Payout', 'Deposit', 'RewardConversion', 'DirectPayment', 'DirectPaymentRefund',
 ] as const;
 export type TransactionType = (typeof TRANSACTION_TYPES)[number] | (string & {});
 
@@ -158,6 +158,14 @@ export interface Transaction {
   reason: string;
   subjectType?: string | null;
   subjectId?: string | null;
+  /**
+   * What it did to the member's own wallets. Null when it did neither, as for something paid for by
+   * card. The same payment from one member to another is `Debit` for one of them and `Credit` for
+   * the other, so the type alone cannot tell.
+   */
+  direction?: 'Credit' | 'Debit' | null;
+  /** The payment that this was the taking of. */
+  paymentIntentId?: string | null;
   countryCode?: string | null;
   policyVersion?: string | null;
   entryCount: number;
@@ -184,7 +192,7 @@ export type PaymentMethodKind = (typeof PAYMENT_METHOD_KINDS)[number] | (string 
 
 /** `RefundReason`. */
 export const REFUND_REASONS = [
-  'RequestedByPayer', 'Duplicate', 'Fraudulent', 'NotDelivered', 'PolicyRule', 'Goodwill',
+  'RequestedByPayer', 'Duplicate', 'Fraudulent', 'NotDelivered', 'PolicyRule', 'Goodwill', 'GivenBack',
 ] as const;
 export type RefundReason = (typeof REFUND_REASONS)[number] | (string & {});
 
@@ -212,6 +220,11 @@ export interface PaymentIntent {
   /** What is still refundable. */
   refundableRemaining: Money;
   methodKind: PaymentMethodKind;
+  /** Where the money goes: to Diaspora, into the member's own wallet, or to another member. */
+  purpose?: 'Purchase' | 'Deposit' | 'DirectPayment' | (string & {});
+  payerUserId?: string;
+  /** The member a direct payment went to. Null for any other payment. */
+  payeeUserId?: string | null;
   description: string;
   subjectType?: string | null;
   subjectId?: string | null;
@@ -253,6 +266,98 @@ export interface IssueRefundRequest {
   amount?: number;
   reason: RefundReason;
   note?: string;
+}
+
+// ── From one member's wallet into another's ──────────────────────────────────
+
+/** `DirectPaymentQuoteResponse`. What something costs, and whether the member can pay for it now. */
+export interface DirectPaymentQuote {
+  subjectType: string;
+  subjectId: string;
+  /** What is paid for, as it will read on both statements. */
+  description: string;
+  payeeUserId: string;
+  /** Null when it has no price that is paid here. */
+  price?: Money | null;
+  /** What the member has in that currency. */
+  balance?: Money | null;
+  /** How much is missing. Null when the balance covers it. */
+  shortfall?: Money | null;
+  /** Whether they can pay, as soon as their balance covers it. */
+  canPay: boolean;
+  refusalCode?: string | null;
+  refusalMessage?: string | null;
+  /** Their last payment for it, unless all of that went back. */
+  payment?: PaymentIntent | null;
+}
+
+/** `PayDirectlyRequest`. The price is what the member was shown: another price now is refused. */
+export interface PayDirectlyRequest {
+  subjectType: string;
+  subjectId: string;
+  /** Major units. */
+  amount: number;
+  currency: string;
+  idempotencyKey: string;
+}
+
+/** `GiveBackPaymentRequest`. No amount gives back all that is left. */
+export interface GiveBackPaymentRequest {
+  /** Major units. */
+  amount?: number;
+  /** Whoever paid reads it. */
+  note?: string;
+  idempotencyKey: string;
+}
+
+/** `RefundRequestResponse.Status`. */
+export type RefundRequestStatus = 'Requested' | 'Approved' | 'Rejected' | 'Withdrawn' | (string & {});
+
+/** `RefundRequestResponse`. A member asks for their money back, and staff decide. */
+export interface RefundRequest {
+  refundRequestId: string;
+  paymentIntentId: string;
+  status: RefundRequestStatus;
+  amount: Money;
+  reason: RefundReason;
+  /** What the member said when they asked. */
+  note: string;
+  /** Why it was decided so. Only for whoever asked. */
+  decisionNote?: string | null;
+  refundId?: string | null;
+  requestedAt: string;
+  decidedAt?: string | null;
+  /** When their appeal against a refusal reopened it. */
+  reopenedAt?: string | null;
+}
+
+/** The reasons a member may give. The others are for staff, and the server refuses them here. */
+export const ASKABLE_REFUND_REASONS = ['NotDelivered', 'Duplicate', 'RequestedByPayer'] as const;
+export type AskableRefundReason = (typeof ASKABLE_REFUND_REASONS)[number];
+
+/** `CreateRefundRequestRequest`. No amount asks for all that is left. */
+export interface CreateRefundRequestRequest {
+  /** Major units. */
+  amount?: number;
+  reason: AskableRefundReason;
+  note: string;
+}
+
+/** `PaymentPartyResponse`. Whom somebody paid, or who paid them. */
+export interface PaymentParty {
+  userId: string;
+  name: string;
+  /** Their account is gone, so nobody can write to them. */
+  isErased: boolean;
+}
+
+/** `DirectPaymentResponse`. One payment between two members, for either of them. */
+export interface DirectPayment {
+  payment: PaymentIntent;
+  /** The other of the two. Null when their name cannot be told. */
+  otherParty?: PaymentParty | null;
+  /** The last time whoever paid asked for their money back. */
+  refundRequest?: RefundRequest | null;
 }
 
 // ── Monetization catalogue ───────────────────────────────────────────────────

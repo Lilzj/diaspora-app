@@ -480,7 +480,8 @@ describe('refunds are read-only for a member', () => {
   });
 
   it('points at support rather than offering a button that returns 403', () => {
-    // GAP-05: `POST /payment-intents/{id}/refunds` is Admin-only.
+    // `POST /payment-intents/{id}/refunds` is for staff. This is a payment to
+    // Diaspora: one to another member has `DirectPaymentPanel`.
     renderWithTheme(<RefundEligibilityNote payment={payment('Captured')} />);
 
     expect(screen.getByText(/issued by the diaspora team/i)).toBeTruthy();

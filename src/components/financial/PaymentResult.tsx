@@ -157,6 +157,8 @@ interface PaymentResultProps {
   payment: PaymentIntent;
   /** What the payment bought, for the success line. */
   subjectLabel?: string;
+  /** What is left to do once it is paid, under the success line. */
+  nextStep?: string;
   primaryAction?: { label: string; onPress: () => void };
   secondaryAction?: { label: string; onPress: () => void };
 }
@@ -164,6 +166,7 @@ interface PaymentResultProps {
 export function PaymentResultView({
   payment,
   subjectLabel,
+  nextStep,
   primaryAction,
   secondaryAction,
 }: PaymentResultProps) {
@@ -182,10 +185,14 @@ export function PaymentResultView({
           ? 'Payment expired'
           : 'Payment could not be completed';
 
+  const recorded = subjectLabel
+    ? `You paid for ${subjectLabel}. A record of this is in your wallet.`
+    : 'A record of this is in your wallet.';
+
   const body = succeeded
-    ? subjectLabel
-      ? `You paid for ${subjectLabel}. A record of this is in your wallet.`
-      : 'A record of this is in your wallet.'
+    ? nextStep
+      ? `${recorded} ${nextStep}`
+      : recorded
     : payment.failureMessage
       ? payment.failureMessage
       : payment.status === 'Cancelled'
@@ -286,14 +293,18 @@ function ResultDetailRow({ label, value, mono }: { label: string; value: string;
 // ── Refunds ──────────────────────────────────────────────────────────────────
 
 /**
- * A refund against a payment.
+ * A refund against a payment: what has happened, for whoever paid and for whoever was paid.
  *
- * Read-only, and it has to be: `POST /payment-intents/{id}/refunds` is
- * `financial:payments:manage:any`, Admin role, so a member cannot request one
- * through the API at all. The UI therefore shows what has happened and points
- * at support, rather than offering a button that returns 403. GAP-05.
+ * Money that comes back is a gain for the one and a loss for the other, so only
+ * the payer sees it in green with its "+".
  */
-export function RefundStatusList({ refunds }: { refunds: Refund[] }) {
+export function RefundStatusList({
+  refunds,
+  reader = 'payer',
+}: {
+  refunds: Refund[];
+  reader?: 'payer' | 'payee';
+}) {
   const { tokens } = useTheme();
 
   if (refunds.length === 0) return null;
@@ -307,12 +318,12 @@ export function RefundStatusList({ refunds }: { refunds: Refund[] }) {
           <Card
             key={refund.refundId}
             accessible
-            accessibilityLabel={`${status.description} ${describeMoney(refund.amount)}. ${describeRefundReason(refund.reason)}. ${formatRelativeTime(refund.issuedAt)}.`}
+            accessibilityLabel={`${status.description} ${describeMoney(refund.amount)}. ${describeRefundReason(refund.reason, reader)}. ${formatRelativeTime(refund.issuedAt)}.`}
           >
             <View className="flex-row items-center justify-between mb-2">
               <StatusBadge status={status} size="sm" />
               {/* Green with its "+" once the money is back, and plain while it is not. */}
-              {status.isSettled ? (
+              {status.isSettled && reader === 'payer' ? (
                 <AmountDisplay value={refund.amount} size="medium" tone="credit" signed />
               ) : (
                 <AmountDisplay value={refund.amount} size="medium" />
@@ -320,7 +331,7 @@ export function RefundStatusList({ refunds }: { refunds: Refund[] }) {
             </View>
 
             <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold">
-              {describeRefundReason(refund.reason)}
+              {describeRefundReason(refund.reason, reader)}
             </Text>
 
             {refund.note ? (
@@ -343,11 +354,11 @@ export function RefundStatusList({ refunds }: { refunds: Refund[] }) {
 }
 
 /**
- * How much of a payment is still refundable, and how somebody asks.
+ * How much of a payment to Diaspora is still refundable, and how somebody asks.
  *
- * Rendered only where there is something to say. The "contact support" line is
- * not a fudge: it is the accurate description of the only route a member has,
- * because B15 gives refund authority to staff alone.
+ * Rendered only where there is something to say. A payment to another member has
+ * `DirectPaymentPanel` instead, where asking is a button. The server takes the
+ * same request for these payments too; the app has no form for it yet.
  */
 export function RefundEligibilityNote({ payment }: { payment: PaymentIntent }) {
   const status = presentPaymentStatus(payment.status);

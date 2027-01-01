@@ -22,6 +22,7 @@ import { useTheme } from '@/design-system';
 import {
   AccessGate,
   AmountDisplay,
+  DirectPaymentPanel,
   FinancialErrorView,
   PaymentPendingView,
   RefundEligibilityNote,
@@ -29,6 +30,7 @@ import {
   ReviewDetailRow,
   ReviewRow,
   StatusBanner,
+  useReaderOfPayment,
 } from '@/components/financial';
 import { usePaymentReconciliation } from '@/hooks/financial';
 import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
@@ -69,6 +71,9 @@ export default function PaymentDetailScreen() {
 
   const { payment, isReconciling, hasTimedOut, isLoading, error, checkNow } =
     usePaymentReconciliation(id);
+
+  const reader = useReaderOfPayment(payment);
+  const isDirect = payment?.purpose === 'DirectPayment';
 
   const { showToast } = useNotification();
   const [isSharing, setSharing] = useState(false);
@@ -167,7 +172,11 @@ export default function PaymentDetailScreen() {
           detail={
             payment.failureMessage ??
             (partiallyRefunded
-              ? 'Part of this payment has been returned. The rest is still with Diaspora.'
+              ? isDirect
+                ? reader === 'payee'
+                  ? 'You have given a part of this payment back.'
+                  : 'A part of this payment is back in your wallet.'
+                : 'Part of this payment has been returned. The rest is still with Diaspora.'
               : null)
           }
         />
@@ -176,9 +185,14 @@ export default function PaymentDetailScreen() {
             backend's — nothing is `amount - refunded`. */}
         <Card className="mt-4">
           <ReviewRow label="Amount" value={payment.amount} />
-          {!isZero(payment.captured) ? <ReviewRow label="Taken" value={payment.captured} /> : null}
-          {!isZero(payment.refunded) ? <ReviewRow label="Refunded" value={payment.refunded} /> : null}
+          {/* A payment from a wallet is taken whole, so there is no second figure to give. */}
+          {!isZero(payment.captured) && !isDirect ? <ReviewRow label="Taken" value={payment.captured} /> : null}
+          {!isZero(payment.refunded) ? (
+            <ReviewRow label={reader === 'payee' ? 'Given back' : 'Refunded'} value={payment.refunded} />
+          ) : null}
         </Card>
+
+        {isDirect ? <DirectPaymentPanel payment={payment} /> : null}
 
         <Card className="mt-4">
           <ReviewDetailRow
@@ -275,15 +289,17 @@ export default function PaymentDetailScreen() {
               className="text-base font-bold tracking-tight mt-8 mb-3"
               accessibilityRole="header"
             >
-              Refunds
+              {reader === 'payee' ? 'Given back' : 'Refunds'}
             </Text>
-            <RefundStatusList refunds={payment.refunds} />
+            <RefundStatusList refunds={payment.refunds} reader={reader} />
           </>
         ) : null}
 
-        <View className="mt-6">
-          <RefundEligibilityNote payment={payment} />
-        </View>
+        {isDirect ? null : (
+          <View className="mt-6">
+            <RefundEligibilityNote payment={payment} />
+          </View>
+        )}
 
         {payment.status === 'Failed' && payment.failureCode ? (
           <Notice tone="info" className="mt-6">

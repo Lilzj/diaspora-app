@@ -737,8 +737,7 @@ export default function HousingDetailScreen() {
             being held for them.
           */}
           {/*
-            * **And a currency.** The deposit button takes `currency` and sends
-            * it into a payment; `listing.currency` is absent whenever the
+            * **And a currency.** `listing.currency` is absent whenever the
             * landlord did not disclose a price. It used to be typed `string`
             * and reach here as `undefined`, so a deposit could be offered for
             * payment in no currency at all. Typing the mapping against the wire
@@ -753,10 +752,11 @@ export default function HousingDetailScreen() {
                 subjectTitle={listing.title}
                 amount={listing.deposit}
                 currency={listing.currency}
-                description={`Deposit — ${listing.title}`}
-                label={`Pay ${getCurrencySymbol()}${listing.deposit} deposit`}
+                payeeName={listing.host.name}
+                what="deposit"
+                nextStep={`Agree with ${listing.host.name} on when you move in.`}
+                onMessage={() => void handleMessage()}
                 details={[
-                  { label: 'Property', value: listing.title },
                   { label: 'Monthly rent', value: `${getCurrencySymbol()}${listing.rent}` },
                   ...(listing.leaseDuration ? [{ label: 'Lease', value: listing.leaseDuration }] : []),
                 ]}

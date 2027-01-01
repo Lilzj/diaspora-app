@@ -42,7 +42,7 @@ import { useScreenGutter } from '@/components/layout/gutter';
 // row spans the screen: `spansScreen` puts its content on the screen gutter,
 // and its divider still runs edge to edge.
 
-/** Which transaction types take money out of the member's wallet. */
+/** Which transaction types take money out of the member's wallet, when the server does not say which way it went. */
 const OUTGOING = new Set([
   'Payment', 'Withdrawal', 'Subscription', 'Donation', 'CommunityContribution',
   'Fee', 'Commission', 'Purchase', 'Payout',
@@ -61,8 +61,10 @@ export function TransactionRow({ transaction, onPress, spansScreen = false }: Tr
   const gutter = useScreenGutter();
 
   const status = presentTransactionStatus(transaction.status);
-  const { label: typeLabel, icon } = describeTransactionType(transaction.transactionType);
-  const outgoing = OUTGOING.has(transaction.transactionType);
+  const { label: typeLabel, icon } = describeTransactionType(transaction.transactionType, transaction.direction);
+  const outgoing = transaction.direction
+    ? transaction.direction === 'Debit'
+    : OUTGOING.has(transaction.transactionType);
 
   // A failed transaction moved nothing. Showing its amount in the same weight
   // as a completed one implies a balance change that did not occur, so it is

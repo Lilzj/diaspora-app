@@ -5,6 +5,7 @@ import { placeLabelOf, distanceKmOf } from '@/lib/platform/listing-place';
 import {
   listingPriceLine,
   describeSwapTopUp,
+  hasPrice,
   isPurchasable,
 } from '@/lib/api/marketplace-wire';
 import { deleteMarketplaceListing, fetchMarketplaceListingDetail } from '@/lib/api/marketplace-listings-api';
@@ -562,9 +563,9 @@ export default function ListingDetailScreen() {
             <PromotedBadge subjectType="MarketplaceListing" subjectId={String(id)} />
           </View>
 
-          {/* Pay the seller: a priced listing still on offer, and never offered to its seller,
-              like Message seller below. A free item, a swap or a sold listing has nothing to pay. */}
-          {isPurchasable(listing) && !canManage ? (
+          {/* Pay the seller, who is not offered it, like Message seller below. A free item or a swap has
+              nothing to pay. Nor has a sold one, but whoever paid for it still finds their payment here. */}
+          {hasPrice(listing) && !canManage ? (
             <View className="mt-4">
               <SubjectPaymentButton
                 subjectType="MarketplaceListing"
@@ -572,17 +573,16 @@ export default function ListingDetailScreen() {
                 subjectTitle={listing.title}
                 amount={listing.price}
                 currency={listing.currency}
-                description={listing.title}
-                label={`Pay ${getCurrencySymbol()}${listing.price} with Diaspora`}
-                details={[
-                  { label: 'Seller', value: listing.seller.name },
-                  { label: 'Item', value: listing.title },
-                  ...(listing.location?.areaName
-                    ? [{ label: 'Location', value: listing.location.areaName }]
-                    : []),
-                ]}
+                payeeName={listing.seller.name}
+                details={
+                  listing.location?.areaName ? [{ label: 'Location', value: listing.location.areaName }] : []
+                }
+                nextStep={`Agree with ${listing.seller.name} on how you get it.`}
+                onMessage={() => void handleMessage()}
+                isOffered={isPurchasable(listing)}
+                onPaid={readAgain}
               />
-              <NoEscrowDisclosure />
+              {isPurchasable(listing) ? <NoEscrowDisclosure /> : null}
             </View>
           ) : null}
 

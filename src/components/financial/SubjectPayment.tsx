@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Diaspora Platform — Paying for a vertical's subject (Frontend Phase 5)
+// Diaspora Platform — Paying a member for something (Frontend Phase 5)
 //
 // One component that lets Marketplace, Events and Housing take a payment
 // without any of them containing payment logic. §14's division, made concrete:
@@ -8,28 +8,27 @@
 //   B15 owns the money
 //   this composes the two, and belongs to neither
 //
-// It creates a `PaymentIntent` with the vertical's `subjectType`/`subjectId`
-// and hands the rest to `PaymentSheet`. **It does not change the subject.**
-// Nothing here marks a listing sold, an event booked or a property reserved,
-// because B15 exposes no order aggregate and the verticals expose no route that
-// a payment could drive — GAP-04. §14's own rule covers the same ground from
-// the other side: "Never make the Marketplace UI authoritative for payment
-// completion."
+// **The money goes from the member's wallet into the other member's (owner,
+// 1 Jan 2027).** Before that the button finished no payment. The server says what
+// the thing costs, whether it can be had and whether this member has paid for it
+// already, and one tap on the page that opens pays for it.
 //
-// So the honest contract is: this records that money moved, for that subject,
-// and says so on screen. Arranging the handover stays a conversation between
-// two people, which is what it was before this button existed.
+// The button says nothing about the thing itself: the server marks an item sold
+// when its last one is paid for, and the page shows that as it does any sale.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import React, { useCallback, useMemo, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
-import { PaymentSheet } from './PaymentSheet';
-import { useCanTransact, useCreatePaymentIntent, useCurrencies } from '@/hooks/financial';
-import { formatMoney, moneyFromMajor, toRequestAmount } from '@/lib/domain/money';
-import type { MonetizationSubjectType, PaymentIntent, PaymentMethodKind } from '@/types/financial';
+import { Notice } from '@/components/Notice';
+import { WalletPaymentSheet } from './WalletPaymentSheet';
+import { useCanTransact, useCurrencies, useDirectPaymentQuote } from '@/hooks/financial';
+import { formatMoney, isZero, moneyFromMajor } from '@/lib/domain/money';
+import { FinancialErrorCodes } from '@/lib/transport/financial-errors';
+import { formatRelativeTime } from '@/utils/format';
+import type { MonetizationSubjectType } from '@/types/financial';
 
 export interface SubjectPaymentProps {
   /** The vertical's own type name, in B15's vocabulary. */
@@ -37,17 +36,26 @@ export interface SubjectPaymentProps {
   subjectId: string;
   /** What is being paid for, in the member's words. */
   subjectTitle: string;
-  /** Major units, as every card in this client already holds a price. */
+  /** What the page shows, in major units. Only until the server has said what it costs. */
   amount: number;
   currency: string;
-  /** What appears on the statement. Kept short — it is a ledger reason. */
-  description: string;
-  /** Extra review rows: a date, a seller, a deposit period. */
+  /** Who gets the money, by name. */
+  payeeName: string;
+  /** What is paid, where that is not the whole price: "deposit", "entry". */
+  what?: string;
+  /** Extra review rows: a date, a place, a deposit period. */
   details?: { label: string; value: string; icon?: string }[];
-  /** Overrides the button text. */
-  label?: string;
-  /** A sentence under the button explaining what paying does and does not do. */
-  disclosure?: string;
+  /** What is left to agree on once it is paid. */
+  nextStep?: string;
+  /** Opens the chat with whoever gets the money. */
+  onMessage?: () => void;
+  /**
+   * Whether the page still offers it. A sold item cannot be paid for, but whoever
+   * paid for it still finds their payment here.
+   */
+  isOffered?: boolean;
+  /** Called once the page of a made payment closes: the screen's own copy of the thing is out of date. */
+  onPaid?: () => void;
   /**
    * Outline unless a screen's one action is paying. Every screen that sells
    * something already leads with talking: "Ask to view this property", "Message
@@ -59,103 +67,115 @@ export interface SubjectPaymentProps {
   variant?: 'primary' | 'secondary';
 }
 
+/** What the page says already, by itself: there is no price to pay, or it is sold. */
+const SAID_BY_THE_PAGE: readonly string[] = [
+  FinancialErrorCodes.DirectPaymentNoPrice,
+  FinancialErrorCodes.DirectPaymentOwnSubject,
+  FinancialErrorCodes.DirectPaymentSubjectOver,
+  FinancialErrorCodes.DirectPaymentAlreadyPaid,
+];
+
 export function SubjectPaymentButton({
   subjectType,
   subjectId,
   subjectTitle,
   amount,
   currency,
-  description,
+  payeeName,
+  what,
   details,
-  label,
-  disclosure,
+  nextStep,
+  onMessage,
+  isOffered = true,
+  onPaid,
   variant = 'secondary',
 }: SubjectPaymentProps) {
   const { tokens } = useTheme();
   const { data: currencies } = useCurrencies();
   const { canTransact, blockedBy } = useCanTransact();
+  const { data: quote } = useDirectPaymentQuote(subjectType, subjectId);
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  // What came of the last payment is never the first thing on a new one.
+  const [openings, setOpenings] = useState(0);
+  const openSheet = () => {
+    setOpenings((count) => count + 1);
+    setSheetOpen(true);
+  };
 
-  const payable = useMemo(
-    () => moneyFromMajor(amount, currency, currencies),
-    [amount, currency, currencies]
-  );
+  const shown = useMemo(() => moneyFromMajor(amount, currency, currencies), [amount, currency, currencies]);
+  const price = quote?.price ?? shown;
+  const payment = quote?.payment ?? null;
 
-  /**
-   * The idempotency scope is the subject.
-   *
-   * Two taps on "Pay" for the same listing within the key's window are one
-   * payment — which is the double-tap case. Genuinely paying the same seller
-   * twice for two different things means two different subjects, so the scope
-   * separates them without the member having to think about it.
-   */
-  const createIntent = useCreatePaymentIntent({
-    operation: 'payment',
-    subject: `${subjectType}:${subjectId}`,
-  });
+  const refusalCode = quote && !quote.canPay ? (quote.refusalCode ?? '') : null;
+  const isForSale = isOffered && !isZero(price) && !(refusalCode !== null && SAID_BY_THE_PAGE.includes(refusalCode));
 
-  const execute = useCallback(
-    async (methodKind: PaymentMethodKind): Promise<PaymentIntent | null> =>
-      createIntent.mutateAsync({
-        amount: toRequestAmount(payable),
-        currency: payable.currency,
-        methodKind,
-        description,
-        subjectType,
-        subjectId,
-      }),
-    [createIntent, payable, description, subjectType, subjectId]
-  );
+  const reason = blockedBy
+    ? (blockedBy.hint ?? blockedBy.message)
+    : !canTransact
+      ? 'Diaspora verification is needed before you can pay.'
+      : refusalCode !== null
+        ? (quote?.refusalMessage ?? 'You cannot pay for this at the moment.')
+        : null;
 
-  const isDisabled = !canTransact || payable.minorUnits <= 0;
+  const label = `Pay ${formatMoney(price)}${what ? ` ${what}` : ''} from your wallet`;
 
   return (
     <>
-      {/* The shared `Button`: outline beside the screen's own primary, or the
-          ordinary amber primary, near-black words (OD-1), where paying is the one
-          action. It was the app's one teal primary, white on teal (VI-072). */}
-      <Button
-        label={label ?? 'Pay with Diaspora'}
-        variant={variant === 'primary' ? 'primary' : 'outline'}
-        icon="lock-closed"
-        onPress={() => setSheetOpen(true)}
-        disabled={isDisabled}
-        accessibilityLabel={
-          isDisabled
-            ? `${label ?? 'Pay'}. ${blockedBy?.message ?? 'Not available on your account yet.'}`
-            : `${label ?? 'Pay'} ${formatMoney(payable)}`
-        }
-      />
-
-      {blockedBy || !canTransact ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-semibold text-center mt-2 leading-relaxed"
+      {payment ? (
+        <Notice
+          tone="success"
+          title={`You paid ${formatMoney(payment.amount)} for this`}
+          className={isForSale ? 'mb-3' : undefined}
+          actions={[
+            { label: 'See the payment', onPress: () => router.push(`/wallet/payments/${payment.paymentIntentId}`) },
+          ]}
         >
-          {blockedBy?.hint ?? 'Diaspora verification is needed before you can pay.'}
-        </Text>
-      ) : disclosure ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-medium text-center mt-2 leading-relaxed"
-        >
-          {disclosure}
-        </Text>
+          {formatRelativeTime(payment.capturedAt ?? payment.createdAt)}, to {payeeName}.
+        </Notice>
       ) : null}
 
-      <PaymentSheet
+      {isForSale ? (
+        <>
+          {/* The shared `Button`: outline beside the screen's own primary, or the
+              ordinary amber primary, near-black words (OD-1), where paying is the one
+              action. It was the app's one teal primary, white on teal (VI-072). */}
+          <Button
+            label={label}
+            variant={variant === 'primary' ? 'primary' : 'outline'}
+            icon="wallet-outline"
+            onPress={openSheet}
+            disabled={reason !== null}
+            accessibilityLabel={reason !== null ? `${label}. Unavailable: ${reason}` : label}
+          />
+
+          {reason !== null ? (
+            <Text
+              style={{ color: tokens.color.text.placeholder }}
+              className="text-[11px] font-medium text-center mt-2 leading-relaxed"
+            >
+              {reason}
+            </Text>
+          ) : null}
+        </>
+      ) : null}
+
+      {/* Mounted whether or not it is for sale: the last one is sold at the very moment it is paid
+          for, and the page that says so must not go away with the button. */}
+      <WalletPaymentSheet
+        key={openings}
         visible={sheetOpen}
-        onClose={() => setSheetOpen(false)}
+        onClose={(hasPaid) => {
+          setSheetOpen(false);
+          if (hasPaid) onPaid?.();
+        }}
+        subjectType={subjectType}
+        subjectId={subjectId}
         title={subjectTitle}
-        description={description}
-        subjectLabel={subjectTitle}
-        listPrice={payable}
-        payable={payable}
+        payeeName={payeeName}
         details={details}
-        execute={execute}
-        confirmLabel="Confirm and pay"
-        onCompleted={(payment) => router.push(`/wallet/payments/${payment.paymentIntentId}`)}
+        nextStep={nextStep}
+        onMessage={onMessage}
       />
     </>
   );

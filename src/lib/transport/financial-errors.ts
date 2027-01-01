@@ -75,9 +75,25 @@ export const FinancialErrorCodes = {
   WebhookSignatureInvalid: 'financial.webhook.signature_invalid',
   WebhookUnrecognized: 'financial.webhook.unrecognized',
 
+  // From one member's wallet into another's
+  DirectPaymentSubjectNotFound: 'financial.direct_payment.subject_not_found',
+  DirectPaymentOwnSubject: 'financial.direct_payment.own_subject',
+  DirectPaymentNoPrice: 'financial.direct_payment.no_price',
+  DirectPaymentNotNow: 'financial.direct_payment.not_now',
+  DirectPaymentSubjectOver: 'financial.direct_payment.subject_over',
+  DirectPaymentNoPlacesLeft: 'financial.direct_payment.no_places_left',
+  DirectPaymentAlreadyPaid: 'financial.direct_payment.already_paid',
+  DirectPaymentPriceChanged: 'financial.direct_payment.price_changed',
+  DirectPaymentPayeeUnavailable: 'financial.direct_payment.payee_unavailable',
+  DirectPaymentKeyReused: 'financial.direct_payment.key_reused',
+
   // Refunds
   RefundNotAllowed: 'financial.refund.not_allowed',
   RefundExceedsCaptured: 'financial.refund.exceeds_captured',
+  RefundRequestNotFound: 'financial.refund_request.not_found',
+  RefundRequestExists: 'financial.refund_request.already_open',
+  RefundRequestNotDecidable: 'financial.refund_request.not_decidable',
+  RefundWindowClosed: 'financial.refund_request.window_closed',
 
   // Policy
   PolicyNotFound: 'financial.policy.not_found',
@@ -169,6 +185,19 @@ export type FinancialErrorCode =
  */
 export function isMembershipPaymentRefusal(cause: unknown): cause is FinancialError {
   return cause instanceof FinancialError && MEMBERSHIP_PAYMENT_REFUSALS.has(cause.code ?? '');
+}
+
+/** A refusal, with what to do about it in the words of the page it is on. */
+export function withHint(error: FinancialError, code: FinancialErrorCode, hint: string): FinancialError {
+  return error.code === code ? new FinancialError({ ...error, message: error.message, hint }) : error;
+}
+
+/**
+ * Two requests touched one wallet at the same moment, and this one came second. Nothing was done for
+ * it, so the same request with the same key may be sent once more.
+ */
+export function isLostRace(cause: unknown): cause is FinancialError {
+  return cause instanceof FinancialError && cause.code === 'Platform.Resource.ConcurrencyConflict';
 }
 
 const MEMBERSHIP_PAYMENT_REFUSALS = new Set<string>([
@@ -386,6 +415,75 @@ const CODE_COPY: Record<string, CodeCopy> = {
   },
   [FinancialErrorCodes.RefundExceedsCaptured]: {
     message: 'That is more than was actually paid.',
+    terminal: true,
+  },
+  // Each of these is said before any money moves.
+  [FinancialErrorCodes.DirectPaymentSubjectNotFound]: {
+    message: 'This is not here any more.',
+    hint: 'You have not been charged.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentOwnSubject]: {
+    message: 'This is yours, so there is nobody to pay.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentNoPrice]: {
+    message: 'This has no price that you can pay here.',
+    hint: 'Message whoever offers it to agree on one.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentNotNow]: {
+    message: 'This cannot be paid for at the moment.',
+    hint: 'You have not been charged. Try again later.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentSubjectOver]: {
+    message: 'This is not on offer any more.',
+    hint: 'You have not been charged.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentNoPlacesLeft]: {
+    message: 'Somebody else has paid for this already.',
+    hint: 'You have not been charged.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentAlreadyPaid]: {
+    message: 'You have paid for this already.',
+    hint: 'You have not been charged again.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentPriceChanged]: {
+    message: 'The price has changed.',
+    hint: 'You have not been charged. Check the new price before you pay.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentPayeeUnavailable]: {
+    message: 'Whoever offers this cannot be paid here at the moment.',
+    hint: 'You have not been charged. Message them to agree on another way.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentKeyReused]: {
+    message: 'That did not go through.',
+    hint: 'You have not been charged. Close this page and try again.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.RefundRequestNotFound]: {
+    message: 'That request could not be found.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.RefundRequestExists]: {
+    message: 'You have asked for this money back already.',
+    hint: 'We will tell you as soon as it is decided.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.RefundRequestNotDecidable]: {
+    message: 'This request has been answered already.',
+    hint: 'Refresh to see the answer.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.RefundWindowClosed]: {
+    message: 'It is too late to ask for this money back here.',
+    hint: 'Contact support and tell them what happened.',
     terminal: true,
   },
   [FinancialErrorCodes.PolicyUnresolved]: {

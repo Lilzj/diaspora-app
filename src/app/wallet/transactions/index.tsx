@@ -43,12 +43,13 @@ import { Gutter, useScreenGutter } from '@/components/layout/gutter';
  * The filters worth offering.
  *
  * A chip per `TransactionType` would be sixteen chips, most of which a member
- * will never have. These five cover what actually appears on a personal
+ * will never have. These cover what actually appears on a personal
  * statement; anything else is reachable by scrolling.
  */
 const FILTERS: { key: string | undefined; label: string }[] = [
   { key: undefined, label: 'All' },
   { key: 'Payment', label: 'Payments' },
+  { key: 'DirectPayment', label: 'Between members' },
   { key: 'Refund', label: 'Refunds' },
   { key: 'Purchase', label: 'Purchases' },
   { key: 'Donation', label: 'Giving' },

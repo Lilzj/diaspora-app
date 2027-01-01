@@ -252,16 +252,18 @@ export function presentRefundStatus(status: RefundStatus): StatusPresentation {
  * "Fraudulent" against their own payment without an explanation of whose fraud
  * is meant.
  */
-export function describeRefundReason(reason: string): string {
+export function describeRefundReason(reason: string, reader: 'payer' | 'payee' = 'payer'): string {
   switch (reason) {
     case 'RequestedByPayer':
-      return 'You asked for this refund';
+      return reader === 'payee' ? 'They asked for it back' : 'You asked for this refund';
+    case 'GivenBack':
+      return reader === 'payee' ? 'You gave it back' : 'Whoever you paid gave it back';
     case 'Duplicate':
       return 'This was a duplicate payment';
     case 'Fraudulent':
       return 'Refunded after a security review';
     case 'NotDelivered':
-      return 'What you paid for was not provided';
+      return reader === 'payee' ? 'They did not get what they paid for' : 'What you paid for was not provided';
     case 'PolicyRule':
       return 'Refunded under Diaspora’s refund policy';
     case 'Goodwill':
@@ -713,8 +715,22 @@ export function presentWithdrawalStatus(status: WithdrawalStatus): StatusPresent
  * nothing. Falling back to spacing out the camel case keeps an unknown type
  * readable rather than blank.
  */
-export function describeTransactionType(type: string): { label: string; icon: string } {
+export function describeTransactionType(
+  type: string,
+  direction?: 'Credit' | 'Debit' | null
+): { label: string; icon: string } {
   switch (type) {
+    // One payment, and two people who read about it.
+    case 'DirectPayment':
+      return direction === 'Credit'
+        ? { label: 'Paid to you', icon: 'arrow-down-circle-outline' }
+        : { label: 'Paid from your wallet', icon: 'wallet-outline' };
+    case 'DirectPaymentRefund':
+      return direction === 'Debit'
+        ? { label: 'Given back', icon: 'return-up-forward-outline' }
+        : { label: 'Money back', icon: 'return-down-back-outline' };
+    case 'Deposit': return { label: 'Money added', icon: 'add-circle-outline' };
+    case 'RewardConversion': return { label: 'Reward points', icon: 'gift-outline' };
     case 'Payment': return { label: 'Payment', icon: 'card-outline' };
     case 'Withdrawal': return { label: 'Withdrawal', icon: 'arrow-up-circle-outline' };
     case 'Refund': return { label: 'Refund', icon: 'return-down-back-outline' };
@@ -757,6 +773,7 @@ export function describeLedgerEntryType(type: string): string {
     case 'Purchase': return 'Purchase';
     case 'Payout': return 'Payout';
     case 'Payment': return 'Payment';
+    case 'DirectPayment': return 'Payment between members';
     default: return type.replace(/([A-Z])/g, ' $1').trim();
   }
 }
