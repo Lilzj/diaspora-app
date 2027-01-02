@@ -289,6 +289,18 @@ describeAgainstBackend('who can make something for an organisation', () => {
     }
   });
 
+  // An answer without the field reads as one that takes sign-ups, so a renamed one would go unnoticed.
+  // `signing-up-while-away.test.tsx` shows that the pages read these names.
+  it.each([
+    ['EventResponse', 'CannotRsvpReason', ORGANISATIONS, 'EventResponse.cs'],
+    ['EventOccurrenceResponse', 'CannotRsvpReason', ORGANISATIONS, 'EventOccurrenceResponse.cs'],
+    ['MembershipProgrammeResponse', 'CannotApplyReason', PROGRAMME, 'CommunityProgrammeResponses.cs'],
+  ])('is told in %s why nobody signs up or applies for now', (name, field, module, file) => {
+    const [, body] = source(module, 'Contracts', 'V1', 'Responses', file).split(`public sealed record ${name}`);
+
+    expect(body?.split('public sealed record ')[0]).toContain(`public string? ${field} {`);
+  });
+
   it.each(forms)('asks by %s for what the server asks for', (form) => {
     const { file, from, asks } = ASKED[form];
     const code = source(...file);
