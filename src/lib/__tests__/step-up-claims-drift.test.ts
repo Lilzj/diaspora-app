@@ -29,6 +29,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { backendSourceRoot } from './support/backend-checkout';
+import { screenSource } from './support/screen-files';
 
 // Required locally with narrow signatures, as the sibling drift checks do:
 // adding `"node"` to `types` in `tsconfig.json` makes `@types/node` shadow the
@@ -50,7 +51,8 @@ const WITHDRAWAL_CONTRACTS = BACKEND_SOURCE_ROOT
     )
   : null;
 
-const SCREEN = join(__dirname, '..', '..', 'app', 'profile', 'account-security.tsx');
+const SRC = join(__dirname, '..', '..');
+const SCREEN = join(SRC, 'app', 'profile', 'account-security.tsx');
 
 /**
  * What the copy promises, and the scope each one is gated by.
@@ -111,11 +113,66 @@ describeWhenBackendPresent('the server enforces the step-up the screen promises'
     expect(block).toContain(`[RequiresStepUp(StepUpScopes.${scope})]`);
   });
 
+  it('names a refusal, and what its code is for, in the words the app reads', () => {
+    const backend = (...parts: string[]) => readFileSync(join(BACKEND_SOURCE_ROOT as string, ...parts), 'utf8');
+
+    expect(backend('Diaspora.Platform', 'Http', 'PlatformErrorCodes.cs')).toContain('"Identity.StepUp.Required"');
+    expect(backend('Diaspora.Api', 'Middleware', 'GlobalExceptionHandlingMiddleware.cs')).toContain('["stepUpScope"]');
+
+    const scopes = backend('Diaspora.Application', 'Abstractions', 'RequiresStepUpAttribute.cs');
+    const sheet = readFileSync(join(SRC, 'components', 'financial', 'StepUpSheet.tsx'), 'utf8');
+    for (const scope of ['withdrawal', 'payout-destination']) {
+      expect(scopes).toContain(`"${scope}"`);
+      expect(sheet).toMatch(new RegExp(`'?${scope}'?: 'so that `));
+    }
+  });
+
+  it('refuses a code in the words the app answers', () => {
+    const errors = readFileSync(
+      join(BACKEND_SOURCE_ROOT as string, 'Diaspora.Domain', 'Identity', 'Errors', 'OtpErrors.cs'),
+      'utf8'
+    );
+    const answered = readFileSync(join(SRC, 'lib', 'api', 'step-up-api.ts'), 'utf8');
+    const words = [...errors.matchAll(/"(Identity\.Otp\.\w+)"/g)].map((match) => match[1]);
+
+    expect(words.length).toBeGreaterThan(5);
+    // A new code is sent each time it is asked for, so this route never says "too soon".
+    expect(words.filter((word) => !answered.includes(`'${word}'`))).toEqual(['Identity.Otp.ResendTooSoon']);
+  });
+
   it('the screen is the thing these back', () => {
     // If the copy stops mentioning withdrawals, this suite is guarding a claim
     // nobody makes any more and should be re-read rather than left running.
     const copy = readFileSync(SCREEN, 'utf8');
 
     expect(copy).toContain('withdrawals');
+  });
+});
+
+describe('a page that does one of these asks for the code', () => {
+  // Without it the member is refused, and nothing on the page can help. That is how both pages were
+  // from 10 Nov 2026 until 2 Jan 2027.
+  const HOOKS = {
+    useCreateWithdrawal: 'createWithdrawal',
+    useRegisterPayoutDestination: 'registerDestination',
+    useRegisterPayoutIdentity: 'registerIdentity',
+    useRefreshPayoutDestination: 'refreshDestination',
+  };
+
+  it.each([
+    ['withdraw.tsx', ['useCreateWithdrawal']],
+    ['payout-accounts.tsx', ['useRegisterPayoutIdentity', 'useRefreshPayoutDestination']],
+  ] as const)('%s', (file, used) => {
+    const source = screenSource(join(SRC, 'app', 'wallet', file));
+
+    expect(Object.keys(HOOKS).filter((hook) => source.includes(`${hook}()`))).toEqual(used);
+    for (const hook of used) {
+      const name = HOOKS[hook];
+      const calls = source.split(`${name}.mutateAsync(`).length - 1;
+      const asked = [...source.matchAll(new RegExp(`stepUp\\.run\\(\\(\\) =>\\s*${name}\\.mutateAsync\\(`, 'g'))].length;
+      expect({ hook, calls: asked }).toEqual({ hook, calls });
+      expect(calls).toBeGreaterThan(0);
+    }
+    expect(source).toContain('<StepUpSheet {...stepUp.sheet} />');
   });
 });

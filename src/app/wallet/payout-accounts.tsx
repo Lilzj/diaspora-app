@@ -42,7 +42,7 @@ import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { Notice, type NoticeTone } from '@/components/Notice';
 import { useTheme } from '@/design-system';
-import { AccessGate, FinancialErrorInline, StatusBadge } from '@/components/financial';
+import { AccessGate, FinancialErrorInline, StatusBadge, StepUpSheet } from '@/components/financial';
 import { FinancialPermissions } from '@/lib/domain/financial-access';
 import { checkAccess } from '@/lib/domain/financial-access';
 import { useAuthStore } from '@/store/auth';
@@ -53,6 +53,7 @@ import {
   useRegisterPayoutIdentity,
   useRemovePayoutDestination,
   useStartPayoutOnboarding,
+  useStepUp,
 } from '@/hooks/financial';
 import { isSafeChallengeUrl } from '@/lib/integrations/payments';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
@@ -121,6 +122,7 @@ export default function PayoutAccountsScreen() {
   const registerIdentity = useRegisterPayoutIdentity();
   const refreshDestination = useRefreshPayoutDestination();
   const removeDestination = useRemovePayoutDestination();
+  const stepUp = useStepUp();
 
   const [error, setError] = useState<FinancialError | null>(null);
   // Each notice carries its tone: a refusal, a caution and a "not yet" are said differently.
@@ -190,18 +192,21 @@ export default function PayoutAccountsScreen() {
     }
 
     try {
-      await registerIdentity.mutateAsync({
-        identity: identity.trim(),
-        currency,
-        countryCode: country,
-      });
+      const saved = await stepUp.run(() =>
+        registerIdentity.mutateAsync({
+          identity: identity.trim(),
+          currency,
+          countryCode: country,
+        })
+      );
+      if (!saved) return;
 
       setIdentityHint(null);
       setIdentity('');
     } catch (caught) {
       setError(caught as FinancialError);
     }
-  }, [identity, currency, country, registerIdentity]);
+  }, [identity, currency, country, registerIdentity, stepUp]);
 
   const onCheckAgain = useCallback(
     async (destination: PayoutDestination) => {
@@ -209,9 +214,9 @@ export default function PayoutAccountsScreen() {
       setNotice(null);
 
       try {
-        const updated = await refreshDestination.mutateAsync(destination.destinationId);
+        const updated = await stepUp.run(() => refreshDestination.mutateAsync(destination.destinationId));
 
-        if (!updated.isVerified) {
+        if (updated && !updated.isVerified) {
           setNotice({
             tone: 'info',
             text: 'Your provider has not finished checking this yet. It can take a few minutes '
@@ -222,7 +227,7 @@ export default function PayoutAccountsScreen() {
         setError(caught as FinancialError);
       }
     },
-    [refreshDestination]
+    [refreshDestination, stepUp]
   );
 
   const onRemove = useCallback(
@@ -409,6 +414,7 @@ export default function PayoutAccountsScreen() {
           )}
         </ScrollView>
       )}
+      <StepUpSheet {...stepUp.sheet} />
     </SafeAreaView>
   );
 }

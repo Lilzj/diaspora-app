@@ -186,6 +186,17 @@ export const FinancialErrorCodes = {
 export type FinancialErrorCode =
   (typeof FinancialErrorCodes)[keyof typeof FinancialErrorCodes];
 
+/** The server wants a code from the member's phone first. Identity's own word, so not in the list above. */
+const STEP_UP_REQUIRED = 'Identity.StepUp.Required';
+
+/**
+ * What the code is to confirm, in the server's word for it, when that is why it refused. Nothing was
+ * done: with the code confirmed, the same request may be sent again. See `useStepUp`.
+ */
+export function stepUpScopeOf(cause: unknown): string | null {
+  return cause instanceof FinancialError && cause.code === STEP_UP_REQUIRED ? (cause.stepUpScope ?? null) : null;
+}
+
 /**
  * The server refuses a payment for a membership: it is not what the membership costs, or the
  * membership is not to be paid for. Each ends that payment, so the next try has to start another.
@@ -256,6 +267,8 @@ export interface FinancialErrorShape {
    * verification, which is what a payment needs. `null` offers nothing.
    */
   step?: { label: string; href: Href } | null;
+  /** What a code from the phone is to confirm, when the server asked for one. */
+  stepUpScope?: string;
 }
 
 export class FinancialError extends Error implements FinancialErrorShape {
@@ -268,6 +281,7 @@ export class FinancialError extends Error implements FinancialErrorShape {
   readonly isIndeterminate: boolean;
   readonly fieldErrors?: Record<string, string[]>;
   readonly step?: FinancialErrorShape['step'];
+  readonly stepUpScope?: string;
 
   constructor(shape: FinancialErrorShape) {
     super(shape.message);
@@ -281,6 +295,7 @@ export class FinancialError extends Error implements FinancialErrorShape {
     this.isIndeterminate = shape.isIndeterminate;
     this.fieldErrors = shape.fieldErrors;
     this.step = shape.step;
+    this.stepUpScope = shape.stepUpScope;
   }
 }
 
@@ -302,6 +317,11 @@ interface CodeCopy {
  * sentence rather than a blank screen.
  */
 const CODE_COPY: Record<string, CodeCopy> = {
+  // Seen only where a page does not ask for the code itself.
+  [STEP_UP_REQUIRED]: {
+    message: 'This needs a code from your phone.',
+    hint: 'Nothing was changed.',
+  },
   [FinancialErrorCodes.NotAuthenticated]: {
     message: 'Your session has ended.',
     hint: 'Sign in again to see your wallet.',
@@ -811,6 +831,11 @@ function fromStatusAndCode(
       isTerminal: copy.terminal ?? false,
       isIndeterminate: indeterminate,
       fieldErrors,
+      ...(code === STEP_UP_REQUIRED && {
+        // Being verified does not help here, so the button for it stays away.
+        step: null,
+        stepUpScope: typeof problem?.stepUpScope === 'string' ? problem.stepUpScope : undefined,
+      }),
     });
   }
 
