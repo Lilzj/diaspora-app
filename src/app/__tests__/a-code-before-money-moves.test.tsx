@@ -8,14 +8,16 @@
  * The real pages and hooks run against the real API client.
  */
 import React from 'react';
-import { AxiosError } from 'axios';
+import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import MockAdapter from 'axios-mock-adapter';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
 import { clearIdempotencyKeys } from '@/lib/domain/idempotency';
+import { useStepUp } from '@/hooks/financial';
 import { apiClient } from '@/lib/transport/apiClient';
+import { stepUpScopeOf, toFinancialError } from '@/lib/transport/financial-errors';
 import { NotificationProvider } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import WithdrawScreen from '../wallet/withdraw';
@@ -150,7 +152,7 @@ function renderScreen(Screen: React.ComponentType) {
 function answer(url: string, ...answers: Answer[]) {
   mock.onPost(url).reply((config) => {
     const next = answers.length > 1 ? answers.shift()! : answers[0];
-    return next === 'nothing' ? Promise.reject(new AxiosError('Network Error', 'ERR_NETWORK', config)) : next;
+    return next === 'nothing' ? Promise.reject(new AxiosError('Network Error', 'ERR_NETWORK', config as InternalAxiosRequestConfig)) : next;
   });
 }
 
@@ -170,7 +172,7 @@ async function askToWithdraw() {
 
 /** Types the code and hands it in. */
 async function enter(code: string) {
-  await waitFor(() => expect(screen.queryByText('Sending a code…')).toBeNull());
+  await waitFor(() => expect(screen.queryByText('Sending a code…')).not.toBeOnTheScreen());
   fireEvent.changeText(screen.getByTestId('step-up-code'), code);
   fireEvent.press(screen.getByRole('button', { name: 'Confirm' }));
 }
@@ -209,7 +211,7 @@ describe('taking money out', () => {
     await askToWithdraw();
     fireEvent.press(await screen.findByTestId('overlay-close'));
 
-    await waitFor(() => expect(screen.queryByTestId('step-up-sheet')).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId('step-up-sheet')).not.toBeOnTheScreen());
     expect(posted(WITHDRAW)).toHaveLength(1);
     expect(screen.queryByText('This needs a code from your phone.')).toBeNull();
     expect(screen.getByText('Arriving in your account')).toBeTruthy();
@@ -326,7 +328,7 @@ describe('where the money goes', () => {
     await enter('123456');
 
     await waitFor(() => expect(posted(IDENTITY)).toHaveLength(2));
-    await waitFor(() => expect(screen.queryByLabelText('Save this payout address')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Save this payout address')).not.toBeOnTheScreen());
   });
 
   it('keeps the address that was typed when the sheet is closed', async () => {
@@ -342,7 +344,7 @@ describe('where the money goes', () => {
     fireEvent.press(screen.getByLabelText('Save this payout address'));
     fireEvent.press(await screen.findByTestId('overlay-close'));
 
-    await waitFor(() => expect(screen.queryByTestId('step-up-sheet')).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId('step-up-sheet')).not.toBeOnTheScreen());
     expect(screen.getByLabelText('Enter your PayPal address').props.value).toBe('me@example.com');
   });
 
@@ -367,4 +369,43 @@ it('does nothing more for somebody who left the page', async () => {
 
   await act(async () => screen.unmount());
   expect(posted(WITHDRAW)).toHaveLength(1);
+});
+
+describe('the refusal', () => {
+  const refused = (data: unknown) =>
+    toFinancialError(new AxiosError('Forbidden', undefined, undefined, undefined, { status: 403, data } as never), 'mutating');
+
+  it('names what the code is for, and never offers a verification instead', () => {
+    const error = refused(refusal('withdrawal'));
+
+    expect(stepUpScopeOf(error)).toBe('withdrawal');
+    expect(error).toMatchObject({ message: 'This needs a code from your phone.', step: null });
+  });
+
+  it('is no other refusal', () => {
+    expect(stepUpScopeOf(refused({ code: 'financial.forbidden', stepUpScope: 'withdrawal' }))).toBeNull();
+    expect(stepUpScopeOf(refused({ code: 'Identity.StepUp.Required' }))).toBeNull();
+    expect(stepUpScopeOf(new Error('Forbidden'))).toBeNull();
+  });
+
+  it('asks nobody who has left the page', async () => {
+    const { result, unmount } = await renderHook(() => useStepUp());
+    let refuse: (cause: unknown) => void = () => {};
+    const outcome = result.current.run(() => new Promise((_, reject) => { refuse = reject; }));
+
+    await act(async () => unmount());
+    refuse(refused(refusal('withdrawal')));
+    await expect(outcome).resolves.toBeNull();
+  });
+
+  it('lets go of the first when a second one asks', async () => {
+    const { result } = await renderHook(() => useStepUp());
+    const ask = () => result.current.run(() => Promise.reject(refused(refusal('withdrawal'))));
+    let first: Promise<unknown> = Promise.resolve();
+    await act(async () => { first = ask(); });
+    await act(async () => { void ask(); });
+
+    await expect(first).resolves.toBeNull();
+    expect(result.current.sheet.request).not.toBeNull();
+  });
 });

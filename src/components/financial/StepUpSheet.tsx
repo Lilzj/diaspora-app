@@ -137,9 +137,6 @@ function StepUpForm({ scope, onConfirmed }: { scope: string; onConfirmed: () => 
         maxLength={CODE_LENGTH}
         accessibilityLabel="Code from the text"
       />
-      <Text style={{ color: tokens.color.text.placeholder }} className="text-xs font-semibold mt-2 leading-relaxed">
-        Never give this code to anyone. Diaspora will not ask you for it in a call or a message.
-      </Text>
 
       {error ? (
         <View className="mt-4">
@@ -177,6 +174,11 @@ function StepUpForm({ scope, onConfirmed }: { scope: string; onConfirmed: () => 
         disabled={secondsLeft > 0 || busy !== null}
         onPress={() => void send()}
       />
+
+      {/* Below the buttons: above them it pushed "Confirm" behind the keyboard of a small phone. */}
+      <Text style={{ color: tokens.color.text.placeholder }} className="text-xs font-semibold mt-4 leading-relaxed">
+        Never give this code to anyone. Diaspora will not ask you for it in a call or a message.
+      </Text>
     </View>
   );
 }
