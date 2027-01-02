@@ -1994,8 +1994,8 @@ export interface MyProgrammeOrganization {
   isVerified: boolean;
   /**
    * What stops an event for it, although their role includes that: the status it is in, `Draft` for
-   * one. Null when nothing does, and when the server does not say. It says so only to somebody who
-   * runs its events. `whyNoEvents` has the words.
+   * one. Null when nothing does, and when the server does not say. It says so only to somebody who can
+   * make something for it. `isStoppedBy` knows what else that stops, and `whyNotNow` has the words.
    */
   eventsBlockedBy: string | null;
   capabilities: OrganizationCapabilities;

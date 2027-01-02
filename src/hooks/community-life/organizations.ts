@@ -9,7 +9,7 @@ import { communityLifeKeys } from '@/lib/api/community-life-api';
 import { isUnanswered } from '@/lib/community/capability-check';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
 import { combineOrganizationCapabilities, noOrganizationCapabilities } from '@/lib/domain/community-access';
-import { ORGANIZATION_FORMS, type OrganizationForm } from '@/lib/domain/organization-forms';
+import { ORGANIZATION_FORMS, isStoppedBy, whyNotNow, type OrganizationForm } from '@/lib/domain/organization-forms';
 import { useAuthStore } from '@/store/auth';
 import type {
   AnalyticsPeriod,
@@ -170,9 +170,7 @@ export function useOrganizationsToCreateFor(form: OrganizationForm) {
   const included = (read.data ?? []).filter(
     ({ capabilities }) => combineOrganizationCapabilities(capabilities, access)[form]
   );
-  // The server asks this of an event, and of none of the other three.
-  const isStopped = ({ eventsBlockedBy }: b18.MyProgrammeOrganization) =>
-    form === 'canManageEvents' && eventsBlockedBy !== null;
+  const isStopped = ({ eventsBlockedBy }: b18.MyProgrammeOrganization) => isStoppedBy(form, eventsBlockedBy);
   const ready = included.filter((organization) => !isStopped(organization));
 
   let standing: OrganizationStanding;
@@ -197,6 +195,19 @@ export function useOrganizationsToCreateFor(form: OrganizationForm) {
     isChecking: standing === 'checking' || (standing === 'unchecked' && read.isFetching),
     checkAgain: () => void read.refetch(),
   };
+}
+
+/**
+ * Why nothing can be announced for an organisation now, to somebody whose role would let them. Null
+ * when nothing stops it, and until their organisations have been read.
+ */
+export function useWhyNotAnnounced(organizationId: string | undefined) {
+  const organization = useMyOrganizationsRead().data?.find((mine) => mine.organizationId === organizationId);
+  if (!organization?.capabilities.canPublishAnnouncements) return null;
+
+  return isStoppedBy('canPublishAnnouncements', organization.eventsBlockedBy)
+    ? whyNotNow(organization, 'publish an announcement')
+    : null;
 }
 
 /**

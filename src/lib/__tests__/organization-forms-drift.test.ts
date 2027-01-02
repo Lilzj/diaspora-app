@@ -25,7 +25,7 @@
  */
 import { CommunityCapabilities, checkCommunityAccess } from '../domain/community-access';
 import { AccessTier, toAccessTier } from '../domain/financial-access';
-import { ORGANIZATION_FORMS, whyNoEvents, type OrganizationForm } from '../domain/organization-forms';
+import { ORGANIZATION_FORMS, isStoppedBy, whyNotNow, type OrganizationForm } from '../domain/organization-forms';
 import { ROLE_CATALOGUE, type CapabilityKey } from '../domain/organization-permissions';
 import { ORGANIZATION_ROLES, isBiggerRole } from '../domain/organization-roles';
 import { backendSourceRoot } from './support/backend-checkout';
@@ -244,10 +244,31 @@ describeAgainstBackend('who can make something for an organisation', () => {
 
   it('has words for every state the server takes no event in', () => {
     const titles = statesWithoutEvents().map(
-      (eventsBlockedBy) => whyNoEvents({ name: 'It', role: 'Owner', eventsBlockedBy }).title
+      (eventsBlockedBy) => whyNotNow({ name: 'It', role: 'Owner', eventsBlockedBy }, 'host an event').title
     );
 
     expect(titles).toEqual(['It is still a draft', 'It is waiting for review', 'It is suspended', 'It is archived']);
+  });
+
+  it('is stopped by what stops it on the server, which for most of them is less than stops an event', () => {
+    const access = source(PROGRAMME, 'Application', 'Services', 'CommunityProgrammeAccessService.cs');
+    const [, rule = ''] = access.split('Task<Result> RequireCapabilityForNewAsync(');
+    const away = [...rule.slice(0, rule.indexOf('};')).matchAll(/EventsBlockedBy: "(\w+)"/g)].map(([, state]) => state);
+
+    expect(away).toHaveLength(2);
+    for (const flag of [...forms, 'canPublishAnnouncements'] as const) {
+      expect(statesWithoutEvents().filter((state) => isStoppedBy(flag, state))).toEqual(
+        flag === 'canManageEvents' ? statesWithoutEvents() : away
+      );
+    }
+  });
+
+  it.each([
+    ['polls', [PROGRAMME, 'Application', 'Polls', 'PollHandlers.cs']],
+    ['opportunities', [PROGRAMME, 'Application', 'Volunteering', 'OpportunityHandlers.cs']],
+    ['announcements', [PROGRAMME, 'Application', 'Announcements', 'AnnouncementHandlers.cs']],
+  ])('asks that of new %s', (_what, file) => {
+    expect(source(...file)).toContain('_access.RequireCapabilityForNewAsync(');
   });
 
   it.each(forms)('asks by %s for what the server asks for', (form) => {

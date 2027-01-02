@@ -15,6 +15,7 @@ import {
   ChipRow,
   CommunityGate,
   CommunityScreen,
+  OrganizationsStopped,
   OrganizationsUnchecked,
   PollCard,
   PrimaryButton,
@@ -42,7 +43,8 @@ export default function PollListScreen() {
   const { tokens } = useTheme();
   const [state, setState] = useState<'Open' | 'Closed' | ''>('Open');
 
-  const { organizations, standing, refusal, isChecking, checkAgain } = useOrganizationsToCreateFor('canManagePolls');
+  const { organizations, stopped, standing, refusal, isChecking, checkAgain } =
+    useOrganizationsToCreateFor('canManagePolls');
   const canCreate = organizations.length > 0;
 
   useEffect(() => {
@@ -127,6 +129,7 @@ export default function PollListScreen() {
 
             {/* Only to somebody whose role would let them: nobody else misses a button here. */}
             {standing === 'unverified' ? <CommunityGate refusal={refusal} compact /> : null}
+            {standing === 'stopped' ? <OrganizationsStopped form="canManagePolls" stopped={stopped} /> : null}
           </Gutter>
         ),
       }}

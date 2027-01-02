@@ -19,7 +19,7 @@ import type { OrganizationChoice } from '@/hooks/community-life';
 import {
   ORGANIZATION_FORMS,
   roleDoesNotInclude,
-  whyNoEvents,
+  whyNotNow,
   type OrganizationForm,
 } from '@/lib/domain/organization-forms';
 import { ChipRow, InlineRefusal, Section } from './CommunityPrimitives';
@@ -61,7 +61,7 @@ export function OrganizationsUnchecked({
  * What is wrong with somebody's account is not here: the shell says it before the form.
  */
 export function OrganizationNeeded({
-  choice: { form, standing, checkAgain },
+  choice: { form, standing, stopped, checkAgain },
   why,
 }: {
   choice: OrganizationChoice;
@@ -83,6 +83,12 @@ export function OrganizationNeeded({
       );
     case 'notIncluded':
       return <ListEmpty icon="lock-closed-outline" {...roleDoesNotInclude(form)} />;
+    case 'stopped':
+      return (
+        <Gutter className="pt-4">
+          <OrganizationsStopped form={form} stopped={stopped} />
+        </Gutter>
+      );
     case 'none':
       return (
         <ListEmpty
@@ -99,7 +105,7 @@ export function OrganizationNeeded({
 
 /** The organisations offered, "Me" before them where the form can be for that, and which is chosen. */
 export function OrganizationChips({
-  choice: { form, standing, organizations, organizationId, orThemself, choose },
+  choice: { form, standing, organizations, stopped, organizationId, orThemself, choose },
   accessibilityLabel,
   isNeeded = false,
 }: {
@@ -131,25 +137,29 @@ export function OrganizationChips({
           {problem}
         </Text>
       ) : null}
+      <OrganizationsStopped form={form} stopped={stopped} />
     </>
   );
 }
 
-/** An organisation whose events they run, that cannot have one now: why, and what to do about it. */
-function NoEventsNow({ organization }: { organization: OrganizationChoice['stopped'][number] }) {
-  const { title, message, canPublish } = whyNoEvents(organization);
-  const openItsPage = () => router.push(`/community-life/org/${organization.organizationId}` as never);
+/** The ones their role would let them make it for, that cannot have one now: why, and what to do about it. */
+export function OrganizationsStopped({ form, stopped }: Pick<OrganizationChoice, 'form' | 'stopped'>) {
+  return stopped.map((organization) => {
+    const { title, message, canPublish } = whyNotNow(organization, ORGANIZATION_FORMS[form].can);
+    const openItsPage = () => router.push(`/community-life/org/${organization.organizationId}` as never);
 
-  return (
-    <Notice
-      tone="info"
-      title={title}
-      actions={canPublish ? [{ label: 'Open its page', onPress: openItsPage }] : undefined}
-      className="mt-3"
-    >
-      {message}
-    </Notice>
-  );
+    return (
+      <Notice
+        key={organization.organizationId}
+        tone="info"
+        title={title}
+        actions={canPublish ? [{ label: 'Open its page', onPress: openItsPage }] : undefined}
+        className="mt-3"
+      >
+        {message}
+      </Notice>
+    );
+  });
 }
 
 /**
@@ -172,7 +182,7 @@ export function OrganizationOrMe({
   accessibilityLabel: string;
   isNeeded: boolean;
 }) {
-  const { form, standing, organizations, stopped, organizationId, isChecking, checkAgain } = choice;
+  const { form, standing, organizations, organizationId, isChecking, checkAgain } = choice;
   if (organizationId !== null && (standing === 'none' || standing === 'checking')) return null;
 
   const refusal = roleDoesNotInclude(form);
@@ -190,9 +200,6 @@ export function OrganizationOrMe({
             <InlineRefusal icon="lock-closed-outline" reason={`${refusal.title}. ${refusal.message}`} />
           </View>
         ) : null}
-        {stopped.map((organization) => (
-          <NoEventsNow key={organization.organizationId} organization={organization} />
-        ))}
       </Gutter>
     </Section>
   );

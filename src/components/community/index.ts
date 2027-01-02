@@ -70,6 +70,7 @@ export {
   OrganizationChips,
   OrganizationNeeded,
   OrganizationOrMe,
+  OrganizationsStopped,
   OrganizationsUnchecked,
 } from './OrganizationChoice';
 export { OrganizationMembershipCard } from './OrganizationMembershipCard';
