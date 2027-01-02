@@ -5,6 +5,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClie
 import { joinRsvpsToEvents } from '@/lib/domain/my-rsvps';
 import * as gapApi from '@/lib/api/community-gap-api';
 import { communityGapKeys } from '@/lib/api/community-gap-api';
+import { communityProgrammeKeys } from '@/lib/api/community-programme-api';
 import * as b12 from '@/lib/api/community-life-api';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
 import { financialKeys } from '@/lib/api/financial-api';
@@ -161,7 +162,7 @@ export function useRegisterForEvent() {
       void queryClient.invalidateQueries({ queryKey: communityGapKeys.myRegistrations() });
       if (registration.occurrenceId) {
         void queryClient.invalidateQueries({
-          queryKey: communityGapKeys.occurrence(registration.occurrenceId),
+          queryKey: communityProgrammeKeys.occurrence(registration.occurrenceId),
         });
       }
       if (registration.seriesId) {
@@ -170,6 +171,12 @@ export function useRegisterForEvent() {
         });
       }
       asksAgainWhoMayPay(queryClient, registration.occurrenceId ?? registration.eventId);
+    },
+    onError: (error, { occurrenceId }) => {
+      // Its organisation went away after the page was read, so the page is out of date.
+      if (occurrenceId && b12.refusalReason(error)) {
+        void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.occurrence(occurrenceId) });
+      }
     },
   });
 }
@@ -184,7 +191,7 @@ export function useCancelRegistration() {
       void queryClient.invalidateQueries({ queryKey: communityGapKeys.myRegistrations() });
       if (registration.occurrenceId) {
         void queryClient.invalidateQueries({
-          queryKey: communityGapKeys.occurrence(registration.occurrenceId),
+          queryKey: communityProgrammeKeys.occurrence(registration.occurrenceId),
         });
       }
     },

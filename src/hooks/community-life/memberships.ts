@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { communityGapKeys } from '@/lib/api/community-gap-api';
 import * as b18 from '@/lib/api/community-programme-api';
+import { refusalReason } from '@/lib/api/community-life-api';
 import { communityProgrammeKeys } from '@/lib/api/community-programme-api';
 import * as financialApi from '@/lib/api/financial-api';
 import { financialKeys } from '@/lib/api/financial-api';
@@ -203,6 +204,12 @@ export function useSubmitMembershipApplication() {
       void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.myMemberships() });
       void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.programme(membership.organizationId) });
       void queryClient.invalidateQueries({ queryKey: communityGapKeys.hubAll() });
+    },
+    onError: (error, { organizationId }) => {
+      // The organisation went away after the page was read, so the page is out of date.
+      if (refusalReason(error)) {
+        void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.programme(organizationId) });
+      }
     },
   });
 }

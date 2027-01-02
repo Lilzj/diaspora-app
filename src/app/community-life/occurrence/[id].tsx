@@ -119,6 +119,8 @@ export default function OccurrenceScreen() {
   const isStillToCome = occurrence !== null && new Date(occurrence.startsAt) > new Date();
   const showRegister = !isCancelled && !isPast && canRegister(registrationStatus);
   const showCancelRegistration = !isCancelled && canCancelRegistration(registrationStatus);
+  // Said where the button would be.
+  const whyNoRegister = showRegister ? (occurrence?.cannotRsvpReason ?? null) : null;
 
   return (
     <CommunityScreen
@@ -128,7 +130,7 @@ export default function OccurrenceScreen() {
       footer={
         occurrence && !isPast
           ? pinnedFooter(
-              register.isError ? (
+              register.isError && !whyNoRegister ? (
                 <View className="mb-3">
                   <FinancialErrorInline error={register.error as FinancialError} />
                 </View>
@@ -138,6 +140,8 @@ export default function OccurrenceScreen() {
                   icon="close-circle-outline"
                   reason={occurrence.cancellationReason ?? 'This date has been cancelled.'}
                 />
+              ) : whyNoRegister ? (
+                <InlineRefusal reason={whyNoRegister} />
               ) : showRegister ? (
                 <PrimaryButton
                   label={occurrence.isFull ? 'Join the waiting list' : 'Register for this date'}
@@ -254,7 +258,7 @@ export default function OccurrenceScreen() {
             </Gutter>
           </Section>
 
-          {occurrence.isFull && showRegister ? (
+          {occurrence.isFull && showRegister && !whyNoRegister ? (
             <Gutter className="mt-3">
               <InlineRefusal
                 icon="list-outline"

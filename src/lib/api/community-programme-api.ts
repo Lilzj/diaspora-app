@@ -515,6 +515,7 @@ interface ProgrammeWire {
   countryCode?: string | null;
   cityName?: string | null;
   myStatus: string;
+  cannotApplyReason?: string | null;
   myMembershipId?: string | null;
 }
 
@@ -1031,6 +1032,7 @@ function toProgramme(wire: ProgrammeWire): MembershipProgramme {
     location: toProgrammeLocation(wire),
     countryCode: wire.countryCode ?? null,
     myStatus: oneOf(wire.myStatus, MEMBERSHIP_STATUSES, 'NotAMember'),
+    cannotApplyReason: wire.cannotApplyReason ?? null,
     myMembershipId: wire.myMembershipId ?? null,
   };
 }
@@ -2290,6 +2292,7 @@ interface OccurrenceWire {
   entryPrice?: number | null;
   entryCurrency?: string | null;
   viewerRsvpStatus?: string | null;
+  cannotRsvpReason?: string | null;
   isNext: boolean;
   revision: number;
 }
@@ -2403,6 +2406,7 @@ function toOccurrence(wire: OccurrenceWire) {
     registeredCount: wire.capacity.goingCount,
     isFull: wire.capacity.isFull,
     myRegistration: oneOf(wire.viewerRsvpStatus, REGISTRATION_STATUSES, 'NotRegistered'),
+    cannotRsvpReason: wire.cannotRsvpReason ?? null,
     isNext: wire.isNext,
   };
 }

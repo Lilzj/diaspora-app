@@ -366,6 +366,8 @@ export interface Event {
   agenda?: AgendaItem[];
   contact?: EventContact;
   rsvpStatus: RSVPStatus;
+  /** Why nobody signs up for now, in the server's words: its organisation is away. An older server leaves it out. */
+  cannotRsvpReason?: string | null;
   /**
    * How full it is. Optional on the type and required on the wire: a cached
    * event stored before this field was read back has none, and a screen that

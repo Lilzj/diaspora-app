@@ -88,6 +88,7 @@ export default function MembershipProgrammeScreen() {
 
   const canApply = canApplyForMembership(programme?.myStatus ?? 'NotAMember');
   const canPay = canPayForMembership(programme?.myStatus ?? 'NotAMember');
+  const whyNot = canApply ? (programme?.cannotApplyReason ?? null) : null;
 
   const unmet = selectedTier?.requirements.filter((requirement) => !requirement.isMet) ?? [];
   // A place has the parts the organisation gave: ", , Beau Bassin-Rose Hill" when it gave one (18 Dec 2026).
@@ -100,7 +101,7 @@ export default function MembershipProgrammeScreen() {
       load={{ isLoading, error: isError ? error : null, onRetry: refetch }}
       footer={
         programme && programme.isOpen ? (
-          canApply ? (
+          whyNot ? null : canApply ? (
             <PrimaryButton
               label={selectedTier?.price ? 'Continue to join' : 'Join this community'}
               icon="arrow-forward"
@@ -195,7 +196,11 @@ export default function MembershipProgrammeScreen() {
               </View>
             ) : null}
 
-            {!programme.isOpen ? (
+            {whyNot ? (
+              <View className="mb-4">
+                <InlineRefusal reason={whyNot} />
+              </View>
+            ) : !programme.isOpen ? (
               <View className="mb-4">
                 <InlineRefusal
                   icon="lock-closed-outline"
@@ -224,9 +229,11 @@ export default function MembershipProgrammeScreen() {
           <Section
             title="Membership options"
             subtitle={
-              programme.requiresApproval
-                ? 'Applications are reviewed by the organisation'
-                : 'You can join straight away'
+              whyNot
+                ? undefined
+                : programme.requiresApproval
+                  ? 'Applications are reviewed by the organisation'
+                  : 'You can join straight away'
             }
           >
             <Gutter>

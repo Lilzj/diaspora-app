@@ -64,6 +64,7 @@ export { RecurrenceEditor, describeDraft, EMPTY_RECURRENCE } from './RecurrenceE
 export { OperatingHoursEditor, toDrafts, toRequest } from './OperatingHoursEditor';
 
 export { EntryCostField } from './EntryCostField';
+export { EventAnswer } from './EventAnswer';
 export { EventEntryPayment } from './EventEntryPayment';
 export { EventOrganiserUnchecked } from './EventOrganiserUnchecked';
 export {
