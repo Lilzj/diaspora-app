@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as b18 from '@/lib/api/community-programme-api';
+import { refusalReason } from '@/lib/api/community-life-api';
 import { communityProgrammeKeys } from '@/lib/api/community-programme-api';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
 import {
@@ -109,6 +110,14 @@ export function useSubmitVolunteerApplication() {
       void queryClient.invalidateQueries({
         queryKey: communityProgrammeKeys.opportunity(application.opportunityId),
       });
+    },
+    onError: (error, variables) => {
+      // Its organisation went away after the page was read, so the page is out of date.
+      if (refusalReason(error)) {
+        void queryClient.invalidateQueries({
+          queryKey: communityProgrammeKeys.opportunity(variables.opportunityId),
+        });
+      }
     },
   });
 }

@@ -27,6 +27,7 @@ import { useTheme } from '@/design-system';
 import {
   Card,
   CommunityScreen,
+  CommunityStatusBadge,
   CommunityStatusPanel,
   DetailRow,
   EmptyState,
@@ -95,6 +96,8 @@ export default function PollScreen() {
 
   const refusal = checkCommunityAccess(CommunityCapabilities.VotePoll, accountState, isAuthenticated);
   const state = describePoll(poll?.status ?? 'Draft');
+  // Why an open poll takes no vote from whoever reads it. "Open for voting" would not be true for them.
+  const whyNoVote = poll && pollAcceptsVotes(poll.status) && !poll.canVote ? poll.cannotVoteReason : null;
   const displayedResult = justVoted ?? result;
 
   const canSubmit =
@@ -141,7 +144,7 @@ export default function PollScreen() {
       footer={
         poll && !showResults ? (
           <View>
-            {vote.isError ? (
+            {vote.isError && poll.canVote ? (
               <View className="mb-3">
                 <FinancialErrorInline error={vote.error as FinancialError} />
               </View>
@@ -191,7 +194,12 @@ export default function PollScreen() {
             ) : null}
 
             <View className="flex-row items-center mb-3">
-              <CommunityStatusPanel state={state} />
+              {whyNoVote && !showResults ? (
+                // The reason stands where the button would be.
+                <CommunityStatusBadge state={state} />
+              ) : (
+                <CommunityStatusPanel state={whyNoVote ? { ...state, detail: whyNoVote } : state} />
+              )}
             </View>
 
             <Text
