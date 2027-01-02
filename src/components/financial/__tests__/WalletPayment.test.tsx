@@ -490,7 +490,7 @@ describe('whoever was paid', () => {
     );
     show(<DirectPaymentPanel payment={payment()} />);
 
-    expect(await screen.findByText('You keep this money')).toBeTruthy();
+    expect(await screen.findByText('The money stays where it is')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Appeal' })).toBeNull();
   });
 

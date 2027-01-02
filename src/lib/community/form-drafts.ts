@@ -194,7 +194,17 @@ export const ORGANIZATION_DRAFT: DraftKind<OrganizationDraft> = {
 };
 
 const SCHEDULE = ['startsAt', 'endsAt', 'timeZoneId'] as const;
-const CONTENT = ['title', 'summary', 'description', 'categoryKey', 'hostName', 'isFree', 'contact'] as const;
+const CONTENT = [
+  'title',
+  'summary',
+  'description',
+  'categoryKey',
+  'hostName',
+  'isFree',
+  'entryPrice',
+  'entryCurrency',
+  'contact',
+] as const;
 const PLACE = ['countryCode', 'regionName', 'cityName', 'venue'] as const;
 
 /**

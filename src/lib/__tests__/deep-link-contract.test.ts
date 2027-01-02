@@ -98,6 +98,7 @@ const NOTICE_SCREENS = [
   '/community-life/org/[id]',
   '/community-life/org/members/[id]',
   '/community-life/org/ownership/[id]',
+  '/community-life/org/wallet/[id]',
   '/community-life/poll/[id]',
   '/community-life/volunteer/[id]',
   '/community-life/volunteer/dashboard',

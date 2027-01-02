@@ -80,12 +80,19 @@ export const FinancialErrorCodes = {
   DirectPaymentOwnSubject: 'financial.direct_payment.own_subject',
   DirectPaymentNoPrice: 'financial.direct_payment.no_price',
   DirectPaymentNotNow: 'financial.direct_payment.not_now',
+  DirectPaymentPlaceFirst: 'financial.direct_payment.place_first',
   DirectPaymentSubjectOver: 'financial.direct_payment.subject_over',
   DirectPaymentNoPlacesLeft: 'financial.direct_payment.no_places_left',
   DirectPaymentAlreadyPaid: 'financial.direct_payment.already_paid',
   DirectPaymentPriceChanged: 'financial.direct_payment.price_changed',
   DirectPaymentPayeeUnavailable: 'financial.direct_payment.payee_unavailable',
   DirectPaymentKeyReused: 'financial.direct_payment.key_reused',
+
+  // What an organisation has
+  OrganizationWalletNotFound: 'financial.organization_wallet.not_found',
+  OrganizationWalletOwnerOnly: 'financial.organization_wallet.owner_only',
+  OrganizationWalletSuspended: 'financial.organization_wallet.suspended',
+  OrganizationWalletKeyReused: 'financial.organization_wallet.key_reused',
 
   // Refunds
   RefundNotAllowed: 'financial.refund.not_allowed',
@@ -423,6 +430,26 @@ const CODE_COPY: Record<string, CodeCopy> = {
     hint: 'You have not been charged.',
     terminal: true,
   },
+  [FinancialErrorCodes.OrganizationWalletNotFound]: {
+    message: 'There is nothing here for you to see.',
+    hint: 'Only the owners and administrators of an organisation see its wallet.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.OrganizationWalletOwnerOnly]: {
+    message: 'Only an owner can take money out of this wallet.',
+    hint: 'Nothing was moved.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.OrganizationWalletSuspended]: {
+    message: 'Money cannot be taken out while the organisation is suspended.',
+    hint: 'Nothing was moved. The money stays in the wallet.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.OrganizationWalletKeyReused]: {
+    message: 'This could not be sent.',
+    hint: 'Nothing was moved. Go back and start again.',
+    terminal: true,
+  },
   [FinancialErrorCodes.DirectPaymentOwnSubject]: {
     message: 'This is yours, so there is nobody to pay.',
     terminal: true,
@@ -435,6 +462,11 @@ const CODE_COPY: Record<string, CodeCopy> = {
   [FinancialErrorCodes.DirectPaymentNotNow]: {
     message: 'This cannot be paid for at the moment.',
     hint: 'You have not been charged. Try again later.',
+    terminal: true,
+  },
+  [FinancialErrorCodes.DirectPaymentPlaceFirst]: {
+    message: 'You need a place first.',
+    hint: 'You have not been charged. Say that you are going, then pay.',
     terminal: true,
   },
   [FinancialErrorCodes.DirectPaymentSubjectOver]: {

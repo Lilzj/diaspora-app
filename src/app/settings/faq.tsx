@@ -72,7 +72,11 @@ const GROUPS: Group[] = [
       {
         q: 'Then what is the Wallet for?',
         // Since 1 Jan 2027 members pay each other from it.
-        a: `Money you have added or been paid. With a Pay button you can pay another member from it, for something they sell or the deposit for a home, and what others pay you arrives there. It also shows what you have paid Diaspora, what you have given to causes, your points and your statement. ${CREDIT_IS_ONE_WAY}`,
+        a: `Money you have added or been paid. With a Pay button you can pay another member from it, for something they sell, the deposit for a home or entry to an event, and what others pay you arrives there. It also shows what you have paid Diaspora, what you have given to causes, your points and your statement. ${CREDIT_IS_ONE_WAY}`,
+      },
+      {
+        q: 'Where does the money for an event go?',
+        a: 'To whoever organises it. When that is an organisation, it arrives in the wallet of the organisation. Its owners and administrators see it there, only an owner can take it out, and the others are told when one does. You need a place first, if the event takes answers. Some events are paid at the door instead, and their page has no Pay button.',
       },
       {
         q: 'Can I get a refund?',

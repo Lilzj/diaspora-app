@@ -619,9 +619,8 @@ export async function fetchEvent(eventId: string): Promise<Event> {
  * `DateTimeOffset` members, composed by `convertToInstant`, and `date`/`time`/
  * `endTime` are gone because no field ever bound them.
  *
- * There is no `price`: paid events are out of scope and the DTO has no member
- * for one. There is no `status`: the route lands a private draft whatever the
- * body says. There is no `id`: `POST /events` does not upsert — editing is
+ * There is no `status`: the route lands a private draft whatever the body says.
+ * There is no `id`: `POST /events` does not upsert — editing is
  * `PATCH /events/{eventId}`.
  */
 export interface CreateEventRequest {
@@ -652,6 +651,9 @@ export interface CreateEventRequest {
   isChildFriendly?: boolean;
   isStudentFocused?: boolean;
   isFree?: boolean;
+  /** For one person. Nought is no price: people pay at the door. */
+  entryPrice?: number;
+  entryCurrency?: string;
   dressCode?: string;
   accessibilityNotes?: string;
   contact?: ContactDetailsRequest;
@@ -899,6 +901,9 @@ export interface CreateEventSeriesRequest {
   venue?: { addressLine1?: string; landmark?: string; latitude?: number; longitude?: number };
   contact?: { phone?: string; whatsApp?: string; email?: string; website?: string };
   isFree: boolean;
+  /** For one person, on one date. Nought is no price: people pay at the door. */
+  entryPrice?: number;
+  entryCurrency?: string;
   isFamilyFriendly: boolean;
   isChildFriendly: boolean;
   isStudentFocused: boolean;
@@ -1662,6 +1667,9 @@ export interface UpdateEventFields {
   categoryKey?: string;
   hostName?: string;
   isFree?: boolean;
+  /** Nought takes the price away. Left out, it stays as it is. */
+  entryPrice?: number;
+  entryCurrency?: string;
   contact?: ContactDetailsWire | ContactDetailsRequest;
   /** The revision it was written against. Each thing that is changed raises it, within one PATCH too. */
   baseRevision?: number;

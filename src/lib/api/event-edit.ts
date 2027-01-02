@@ -15,6 +15,7 @@
 // All of them can be sent twice. An event that already says so stays as it is.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { entryCostFrom, entryCostProblem, entryCostToSend, type EntryCost } from '@/lib/community/entry-cost';
 import { isSomewhere, placeFrom, toRelocation, type EventPlace } from '@/lib/community/event-place';
 import { timesFrom, timesProblem, tidyTimes, toInstants, type EventTimes } from '@/lib/community/event-times';
 import {
@@ -46,7 +47,7 @@ export interface EventEditForm {
   title: string;
   summary: string;
   description: string;
-  isFree: boolean;
+  cost: EntryCost;
   contact: Record<(typeof CONTACT_KEYS)[number], string>;
   categoryKey: string;
   /** As typed. Empty is "no limit". */
@@ -75,14 +76,14 @@ const EVERY_PART: readonly EventPart[] = [
   'title',
   'summary',
   'description',
-  'isFree',
+  'cost',
   'contact',
   'categoryKey',
   'capacity',
 ];
 
 /** Of a date of a series. It has a form of its own for the rest. */
-const PARTS_OF_A_DATE: readonly EventPart[] = ['isFree', 'categoryKey'];
+const PARTS_OF_A_DATE: readonly EventPart[] = ['cost', 'categoryKey'];
 
 /** The series it is one date of. Null for an event that is held once. */
 export const seriesOf = ({ seriesId }: EventWire): string | null => (typeof seriesId === 'string' ? seriesId : null);
@@ -108,7 +109,7 @@ export function eventEditFormFrom(event: EventWire): EventEditForm {
     title: event.title ?? '',
     summary: event.summary ?? '',
     description: event.description ?? '',
-    isFree: event.isFree ?? true,
+    cost: entryCostFrom(event),
     contact: { phone, whatsApp, email, website },
     categoryKey: event.categoryKey ?? '',
     capacity: capacityOf(event).maximum?.toString() ?? '',
@@ -126,8 +127,16 @@ function plain(value: unknown): unknown {
     .filter(([, one]) => one !== '');
 }
 
+/** A price that was typed and then switched off says nothing, and nor does the currency of none. */
+const asCounted = ({ isFree, price, currency }: EntryCost) =>
+  isFree ? 'free' : { price, currency: price.trim() && currency };
+
 const said = (form: EventEditForm, part: EventPart) =>
-  JSON.stringify(plain(part === 'when' && form.when ? tidyTimes(form.when) : form[part]));
+  JSON.stringify(
+    plain(
+      part === 'when' && form.when ? tidyTimes(form.when) : part === 'cost' ? asCounted(form.cost) : form[part]
+    )
+  );
 
 const isSame = (one: EventEditForm, other: EventEditForm, part: EventPart) => said(one, part) === said(other, part);
 
@@ -197,7 +206,7 @@ export function eventEditProblem(form: EventEditForm, changed: readonly EventPar
     return 'Places must be a whole number above zero, or empty for no limit.';
   }
   if (website && !HTTP_URL.test(website)) return 'The website must start with https://';
-  return null;
+  return entryCostProblem(form.cost);
 }
 
 // ── What is sent ─────────────────────────────────────────────────────────────
@@ -245,16 +254,16 @@ export function changesTo(event: EventWire, eventId: string, form: EventEditForm
   }
 
   const words = {
-    title: form.title.trim(),
-    summary: form.summary.trim(),
+    title: { title: form.title.trim() },
+    summary: { summary: form.summary.trim() },
     // An emptied one goes as "", which the server keeps as none.
-    description: form.description.trim(),
-    isFree: form.isFree,
-    contact: contactFrom(form.contact, readContact(event.contact).contactName),
-  } satisfies UpdateEventFields;
+    description: { description: form.description.trim() },
+    cost: entryCostToSend(form.cost),
+    contact: { contact: contactFrom(form.contact, readContact(event.contact).contactName) },
+  } satisfies Partial<Record<EventPart, UpdateEventFields>>;
   const changedWords = changed.filter((part): part is keyof typeof words => part in words);
   if (changedWords.length > 0) {
-    const request = Object.fromEntries(changedWords.map((part) => [part, words[part]]));
+    const request: UpdateEventFields = Object.assign({}, ...changedWords.map((part) => words[part]));
     add(changedWords, (baseRevision) => updateEvent(eventId, { ...request, baseRevision }));
   }
 

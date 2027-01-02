@@ -50,18 +50,21 @@ const OUTGOING = new Set([
 
 interface TransactionRowProps {
   transaction: Transaction;
+  /** Who paid or took it, said in place of what kind of transaction it was. */
+  who?: string;
   onPress?: () => void;
   /** The row spans the screen, in a page's list: its content starts on the screen gutter. */
   spansScreen?: boolean;
 }
 
-export function TransactionRow({ transaction, onPress, spansScreen = false }: TransactionRowProps) {
+export function TransactionRow({ transaction, who, onPress, spansScreen = false }: TransactionRowProps) {
   const { tokens, colorScheme } = useTheme();
   const isDark = colorScheme === 'dark';
   const gutter = useScreenGutter();
 
   const status = presentTransactionStatus(transaction.status);
-  const { label: typeLabel, icon } = describeTransactionType(transaction.transactionType, transaction.direction);
+  const { label, icon } = describeTransactionType(transaction.transactionType, transaction.direction);
+  const typeLabel = who ?? label;
   const outgoing = transaction.direction
     ? transaction.direction === 'Debit'
     : OUTGOING.has(transaction.transactionType);
@@ -100,14 +103,13 @@ export function TransactionRow({ transaction, onPress, spansScreen = false }: Tr
           {transaction.description}
         </Text>
 
-        <View className="flex-row items-center mt-1">
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-semibold"
-          >
-            {typeLabel} · {formatRelativeTime(transaction.occurredAt)}
-          </Text>
-        </View>
+        {/* Directly in the column, so that a long name wraps. In a row of its own it ran on under the amount. */}
+        <Text
+          style={{ color: tokens.color.text.placeholder }}
+          className="text-[11px] font-semibold mt-1"
+        >
+          {typeLabel} · {formatRelativeTime(transaction.occurredAt)}
+        </Text>
 
         {/* The badge only appears when the state is worth interrupting for.
             A completed transaction in a list of completed transactions is

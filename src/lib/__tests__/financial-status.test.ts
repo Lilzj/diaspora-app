@@ -151,7 +151,7 @@ describe('vocabulary translation', () => {
     expect(describeTransactionType('DirectPaymentRefund', 'Debit').label).toBe('Given back');
 
     expect(describeRefundReason('GivenBack')).toBe('Whoever you paid gave it back');
-    expect(describeRefundReason('GivenBack', 'payee')).toBe('You gave it back');
+    expect(describeRefundReason('GivenBack', 'payee')).toBe('It was given back');
     expect(describeRefundReason('NotDelivered', 'payee')).toBe('They did not get what they paid for');
     expect(describeRefundReason('RequestedByPayer', 'payee')).not.toMatch(/you asked/i);
   });

@@ -117,6 +117,7 @@ describe('createEventSeries', () => {
     cityName: 'Rose Hill',
     areaName: '',
     addressLine: 'Royal Road',
+    cost: { isFree: true, price: '', currency: '' },
     publish: false,
   } as unknown as Parameters<typeof createEventSeries>[0];
 

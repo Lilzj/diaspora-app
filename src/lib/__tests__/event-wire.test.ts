@@ -245,6 +245,7 @@ describe('money', () => {
 
   it('invents no amount, because the platform sends none', () => {
     expect(toEvent(detailWire({ isFree: false })).price).toBeUndefined();
+    expect(toEvent(detailWire({ isFree: false, entryPrice: null, entryCurrency: null })).price).toBeUndefined();
   });
 
   it('still names an amount when one is genuinely known', () => {

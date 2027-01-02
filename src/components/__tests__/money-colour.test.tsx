@@ -165,7 +165,7 @@ describe('paying', () => {
     expect(primary.map(({ file }) => file)).toEqual([]);
     const callers = FILES.filter(({ text }) => /<SubjectPaymentButton\b/.test(text)).map(({ file }) => file);
     expect(callers).toEqual(
-      expect.arrayContaining(['app/housing/[id].tsx', 'app/marketplace/[id].tsx', 'app/community-life/event/[id].tsx'])
+      expect.arrayContaining(['app/housing/[id].tsx', 'app/marketplace/[id].tsx', 'components/community/EventEntryPayment.tsx'])
     );
 
     const causes = code('app/marketplace/donation-causes.tsx');
