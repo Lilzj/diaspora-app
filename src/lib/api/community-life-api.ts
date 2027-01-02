@@ -313,10 +313,11 @@ export function toWriteError(cause: unknown): FinancialError {
   return withOwnReason(cause, toFinancialError(cause, 'mutating'));
 }
 
-/** Why an organisation takes nothing new, which the modules beside this one say in words of their own. */
+/** Why an organisation takes nothing new, no vote and no volunteer, which the modules beside this one say in words of their own. */
 const ORGANISATION_IS_AWAY = [
   'communities.organization.suspended',
   'communities.organization.archived',
+  'communities.organization.not-active',
   'financial.campaign.organization_closed',
 ];
 

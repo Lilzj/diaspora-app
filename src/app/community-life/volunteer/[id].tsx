@@ -92,6 +92,8 @@ export default function OpportunityScreen() {
   );
   const showApplyButton =
     opportunity && canApplyToVolunteer(opportunity.myApplicationStatus) && opportunity.canApply;
+  // What somebody wrote waits while the organisation takes no applications, and comes back with the form.
+  const showForm = isApplying && Boolean(opportunity?.canApply);
   const showWithdraw =
     opportunity && canWithdrawVolunteerApplication(opportunity.myApplicationStatus);
 
@@ -122,12 +124,12 @@ export default function OpportunityScreen() {
       footer={
         opportunity
           ? pinnedFooter(
-              submit.isError ? (
+              submit.isError && opportunity.canApply ? (
                 <View className="mb-3">
                   <FinancialErrorInline error={submit.error as FinancialError} />
                 </View>
               ) : null,
-              isApplying ? (
+              showForm ? (
                 <PrimaryButton
                   label="Send application"
                   icon="paper-plane-outline"
@@ -220,7 +222,7 @@ export default function OpportunityScreen() {
             ) : null}
           </Gutter>
 
-          {!isApplying ? (
+          {!showForm ? (
             <>
               <Gutter>
                 <Text

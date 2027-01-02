@@ -23,11 +23,13 @@
  * more state without events. In each case the app would offer what the server refuses, name the
  * wrong people, or not say why.
  */
+import { refusalReason } from '../api/community-life-api';
 import { CommunityCapabilities, checkCommunityAccess } from '../domain/community-access';
 import { AccessTier, toAccessTier } from '../domain/financial-access';
 import { ORGANIZATION_FORMS, isStoppedBy, whyNotNow, type OrganizationForm } from '../domain/organization-forms';
 import { ROLE_CATALOGUE, type CapabilityKey } from '../domain/organization-permissions';
 import { ORGANIZATION_ROLES, isBiggerRole } from '../domain/organization-roles';
+import { FinancialError } from '../transport/financial-errors';
 import { backendSourceRoot } from './support/backend-checkout';
 
 // Required locally with narrow signatures, as the sibling drift checks do.
@@ -269,6 +271,22 @@ describeAgainstBackend('who can make something for an organisation', () => {
     ['announcements', [PROGRAMME, 'Application', 'Announcements', 'AnnouncementHandlers.cs']],
   ])('asks that of new %s', (_what, file) => {
     expect(source(...file)).toContain('_access.RequireCapabilityForNewAsync(');
+  });
+
+  // The codes that the app keeps the server's own sentence for. Any other reads "already handled".
+  it('repeats what the server says about an organisation that is away', () => {
+    const codes = source(PROGRAMME, 'CommunityProgrammeErrorCodes.cs');
+    const suffixes = [...codes.matchAll(/Organization(?:Suspended|Archived|NotActive) = Prefix \+ "([^"]+)"/g)];
+    const away = suffixes.map(([, suffix]) => `communities${suffix}`);
+
+    expect(codes).toContain('const string Prefix = "communities"');
+    expect(away).toHaveLength(3);
+    for (const code of away) {
+      const refusal = new FinancialError({
+        kind: 'conflict', code, message: 'Why not.', isRetryable: false, isTerminal: false, isIndeterminate: false,
+      });
+      expect([code, refusalReason(refusal)]).toEqual([code, 'Why not.']);
+    }
   });
 
   it.each(forms)('asks by %s for what the server asks for', (form) => {
