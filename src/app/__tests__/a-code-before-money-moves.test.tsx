@@ -133,7 +133,10 @@ afterEach(() => {
 });
 
 function renderScreen(Screen: React.ComponentType) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0, gcTime: 0 } } });
+  const client = new QueryClient({
+    // A finished request is remembered for five minutes otherwise, and Jest waits for that.
+    defaultOptions: { queries: { retry: false, retryDelay: 0, gcTime: 0 }, mutations: { gcTime: 0 } },
+  });
 
   return render(
     <QueryClientProvider client={client}>
@@ -295,6 +298,9 @@ describe('the code itself', () => {
     fireEvent.changeText(screen.getByTestId('step-up-code'), '12345');
     expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
     expect(screen.getByText('Enter all 6 digits to go on.')).toBeTruthy();
+
+    fireEvent.changeText(screen.getByTestId('step-up-code'), '123456');
+    expect(screen.queryByText('Enter all 6 digits to go on.')).toBeNull();
   });
 
   it('can be sent again once the wait is over, and the one typed before it is cleared', async () => {
@@ -306,6 +312,7 @@ describe('the code itself', () => {
     fireEvent.press(await screen.findByText('Send a new code', {}, { timeout: 4000 }));
 
     expect(await screen.findByText('New code in 60 s')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'New code in 60 s' })).toBeDisabled();
     expect(screen.getByTestId('step-up-code').props.value).toBe('');
   });
 });

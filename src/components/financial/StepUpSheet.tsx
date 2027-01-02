@@ -157,14 +157,16 @@ function StepUpForm({ scope, onConfirmed }: { scope: string; onConfirmed: () => 
         disabled={!isComplete || busy !== null}
         onPress={() => void confirm()}
       />
-      {isComplete ? null : (
-        <Text
-          style={{ color: tokens.color.text.secondary }}
-          className="text-xs font-semibold text-center mt-2"
-        >
-          Enter all {CODE_LENGTH} digits to go on.
-        </Text>
-      )}
+      {/* It keeps its room when it has nothing more to say: the sheet stands on the bottom of the screen, and
+          "Confirm" moved down just as somebody reached for it. */}
+      <Text
+        style={{ color: tokens.color.text.secondary, opacity: isComplete ? 0 : 1 }}
+        className="text-xs font-semibold text-center mt-2"
+        accessibilityElementsHidden={isComplete}
+        importantForAccessibility={isComplete ? 'no-hide-descendants' : 'auto'}
+      >
+        Enter all {CODE_LENGTH} digits to go on.
+      </Text>
       <Button
         label={secondsLeft > 0 ? `New code in ${secondsLeft} s` : 'Send a new code'}
         variant="outline"
