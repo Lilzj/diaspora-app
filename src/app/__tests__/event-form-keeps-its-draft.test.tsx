@@ -142,7 +142,7 @@ describe('going on after "Save draft"', () => {
 
     goTo('Email address');
     type('Email address', 'hello@example.org');
-    turnOn('Charge on the door');
+    turnOn('People pay to come');
     finish();
 
     expect(await screen.findByText('Event created')).toBeOnTheScreen();
@@ -151,6 +151,7 @@ describe('going on after "Save draft"', () => {
       description: 'Bring a dish.',
       startsAt: `${defaultScheduleDate()}T14:00:00.000Z`,
       isFree: false,
+      entryPrice: 0,
       contact: { email: 'hello@example.org' },
       venue: { addressLine1: '12 Royal Road' },
     });

@@ -78,7 +78,8 @@ export function AmountInput({
    * be told afterwards that it became £10.01.
    */
   const handleChange = (next: string) => {
-    const cleaned = next.replace(/[^0-9.]/g, '');
+    // A French keyboard has a comma where an English one has a point. Dropped, it made 12,50 into 1250.
+    const cleaned = next.replace(/,/g, '.').replace(/[^0-9.]/g, '');
 
     const parts = cleaned.split('.');
     if (parts.length > 2) return;

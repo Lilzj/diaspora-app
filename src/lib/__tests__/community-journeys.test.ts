@@ -11,6 +11,7 @@
 // simulates a payment.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { FREE_ENTRY } from '@/lib/community/entry-cost';
 import MockAdapter from 'axios-mock-adapter';
 import { apiClient } from '../transport/apiClient';
 import { setupCommunityGapMocks } from '@/mocks/handlers/community-gaps';
@@ -379,7 +380,7 @@ describe('Journey 7 — organiser creates a recurring event and manages attendee
       cityName: 'London',
       areaName: 'Peckham',
       addressLine: '12 Rye Lane',
-      isFree: true,
+      cost: FREE_ENTRY,
       organizationId: 'org-1',
       publish: true,
     });
@@ -423,7 +424,7 @@ describe('Journey 7 — organiser creates a recurring event and manages attendee
         cityName: 'London',
         areaName: 'Peckham',
         addressLine: '1 Road',
-        isFree: true,
+        cost: FREE_ENTRY,
         organizationId: 'org-2',
         publish: true,
       })

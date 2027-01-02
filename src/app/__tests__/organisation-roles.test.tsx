@@ -11,7 +11,7 @@
 import MockAdapter from 'axios-mock-adapter';
 import React from 'react';
 import { fireEvent, screen, within } from '@testing-library/react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { OrganizationManagementSheet } from '@/components/creator/organization/OrganizationManagementSheet';
 import { OrganizationSwitcher } from '@/components/creator/OrganizationSwitcher';
 import { CAPABILITY_LABELS, type CapabilityKey } from '@/lib/domain/organization-permissions';
@@ -308,12 +308,14 @@ describe('an organisation’s dashboard', () => {
     expect(await screen.findByText(FIGURES)).toHaveTextContent(
       'Financial figures are limited to the owner and administrators. Ask one of them if you need the figures.'
     );
+    expect(screen.queryByText('Wallet')).toBeNull();
   });
 
-  it.each(['Owner', 'Administrator'] as const)('does not say so to somebody who does: %s', async (mine) => {
+  it.each(['Owner', 'Administrator'] as const)('leads somebody who does to the wallet: %s', async (mine) => {
     open(mine);
 
-    expect(await screen.findByText('Members')).toBeTruthy();
+    fireEvent.press(await screen.findByRole('button', { name: 'Wallet. What people paid, and taking it out.' }));
+    expect(router.push).toHaveBeenCalledWith(`/community-life/org/wallet/${ORG_ID}`);
     expect(screen.queryByText(FIGURES)).toBeNull();
   });
 

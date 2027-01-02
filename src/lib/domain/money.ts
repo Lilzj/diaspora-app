@@ -97,6 +97,10 @@ export function fromMajorUnits(
  * a plain decimal number — a caller showing a validation message needs to know
  * the difference between "nothing typed" and "typed nonsense", so callers pass
  * their own empty check first.
+ *
+ * A comma before one or two last digits is a decimal one, as in "12,50": half
+ * the places people live write it so, and their keypads have no other. Thousands
+ * come in threes, so it can be nothing else.
  */
 export function parseAmountInput(
   input: string,
@@ -104,7 +108,7 @@ export function parseAmountInput(
   exponent: number,
   symbol?: string | null
 ): Money | null {
-  const cleaned = input.replace(/[\s,]/g, '');
+  const cleaned = input.trim().replace(/,(\d{1,2})$/, '.$1').replace(/[\s,]/g, '');
   if (cleaned.length === 0) return null;
   if (!/^-?\d*\.?\d*$/.test(cleaned)) return null;
 

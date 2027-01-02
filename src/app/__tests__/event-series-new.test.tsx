@@ -54,6 +54,8 @@ const made = (request: Record<string, never>): SeriesWire => ({
   venue: request.venue,
   capacity: request.capacity ?? null,
   isFree: request.isFree ?? true,
+  entryPrice: request.entryPrice || null,
+  entryCurrency: request.entryCurrency ?? null,
   status: request.publish ? 'Published' : 'Draft',
 });
 
@@ -150,7 +152,7 @@ describe('the form for a new series', () => {
     await press('Support session');
     type('Area, optional', 'Holbeck');
     type('Places per date, optional', '40');
-    fireEvent(screen.getByRole('switch', { name: 'Charge on the door' }), 'valueChange', true);
+    fireEvent(screen.getByRole('switch', { name: 'People pay to come' }), 'valueChange', true);
     expect(screen.getByText('Pay on the door')).toBeTruthy();
     await publish();
 
@@ -174,6 +176,7 @@ describe('the form for a new series', () => {
           venue: { addressLine1: '1 High Street' },
           capacity: 40,
           isFree: false,
+          entryPrice: 0,
           publish: true,
         },
       },
@@ -191,11 +194,26 @@ describe('the form for a new series', () => {
     expect(rows('Cost')).toEqual(['Cost: Free entry']);
   });
 
-  it('asks for no amount, and says where one belongs', async () => {
+  it('takes what one person pays to come, in the currency of whoever organises it', async () => {
     await startSeries();
+    expect(screen.queryByLabelText(/^Price per person/)).toBeNull();
+    fireEvent(screen.getByRole('switch', { name: 'People pay to come' }), 'valueChange', true);
+    fireEvent.changeText(screen.getByLabelText('Price per person in GBP (optional)'), '12.50');
+    expect(screen.getByText('£12.50 per person')).toBeTruthy();
+    await publish();
 
-    expect(screen.queryByLabelText(/^Price/)).toBeNull();
-    expect(screen.getByText(/Say what it costs where you describe the event/)).toBeTruthy();
+    expect(sent()[0].body).toMatchObject({ isFree: false, entryPrice: 12.5, entryCurrency: 'GBP' });
+    expect(rows('Cost')).toEqual(['Cost: £12.50 per person']);
+  });
+
+  it('does not publish a price that is no number', async () => {
+    await startSeries();
+    fireEvent(screen.getByRole('switch', { name: 'People pay to come' }), 'valueChange', true);
+    fireEvent.changeText(screen.getByLabelText('Price per person in GBP (optional)'), 'ten');
+    await press('Publish');
+
+    expect(screen.getByText(/The entry price must be a number above zero/)).toBeTruthy();
+    expect(sent()).toEqual([]);
   });
 });
 

@@ -37,7 +37,6 @@ import {
   PrimaryButton,
   SecondaryButton,
   Section,
-  entryCostWords,
   readableDate,
 } from '@/components/community';
 import { notCancelled } from '@/components/community/not-cancelled';
@@ -49,6 +48,7 @@ import { publishEventSeries } from '@/lib/api/community-life-api';
 import type { EventOccurrence } from '@/types/community-advanced';
 import { Icon } from '@/components/Icon';
 import { StatusPill } from '@/components/StatusPill';
+import { entryCostWords } from '@/lib/community/entry-cost';
 import { Gutter } from '@/components/layout/gutter';
 import { dateWords, timeWords } from '@/lib/domain/date-words';
 
@@ -380,7 +380,7 @@ export default function SeriesDetailScreen() {
                 <DetailRow
                   label="Cost"
                   icon="cash-outline"
-                  value={entryCostWords(series.isFree)}
+                  value={entryCostWords(series)}
                 />
                 {/* The server sends the dates called off and those with a new time in one list, and
                     does not say which is which. Each says so itself in the list of dates. */}

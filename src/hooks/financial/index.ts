@@ -25,6 +25,7 @@
 export * from './wallet';
 export * from './payments';
 export * from './direct-payments';
+export * from './organization-wallets';
 export * from './commerce';
 export * from './giving';
 export * from './payouts';

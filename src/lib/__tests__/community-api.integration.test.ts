@@ -19,6 +19,7 @@
 // handlers, because those routes are real and must keep working unchanged.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { FREE_ENTRY } from '@/lib/community/entry-cost';
 import MockAdapter from 'axios-mock-adapter';
 import { apiClient } from '../transport/apiClient';
 import { setupCommunityGapMocks } from '@/mocks/handlers/community-gaps';
@@ -393,7 +394,7 @@ describe('event series and occurrences', () => {
       cityName: 'London',
       areaName: 'Peckham',
       addressLine: '88 Queens Road',
-      isFree: true,
+      cost: FREE_ENTRY,
       publish: true,
     });
 

@@ -257,7 +257,7 @@ export function describeRefundReason(reason: string, reader: 'payer' | 'payee' =
     case 'RequestedByPayer':
       return reader === 'payee' ? 'They asked for it back' : 'You asked for this refund';
     case 'GivenBack':
-      return reader === 'payee' ? 'You gave it back' : 'Whoever you paid gave it back';
+      return reader === 'payee' ? 'It was given back' : 'Whoever you paid gave it back';
     case 'Duplicate':
       return 'This was a duplicate payment';
     case 'Fraudulent':

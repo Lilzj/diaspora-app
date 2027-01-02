@@ -2,6 +2,8 @@
 // Community Life Module — Types and Interfaces
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { EntryCost } from '@/lib/community/entry-cost';
+
 export type EventCategory =
   | 'Wedding'
   | 'Naming Ceremony'
@@ -308,11 +310,10 @@ export interface Event {
   timezone: string;
   location: EventLocation;
   /**
-   * The entry fee, when one is known.
+   * What one person pays to come, when it is paid here.
    *
-   * **The platform sends no amount.** `EventResponse` says only `isFree`, so
-   * this is 0 for a free event and `undefined` for a paid one — read
-   * `isFree`, not the absence of a price, or you relabel every paid event FREE.
+   * 0 for a free event and `undefined` for one that is paid for at the door —
+   * read `isFree`, not the absence of a price, or you relabel that one FREE.
    */
   price?: number;
   currency?: string; // GBP, USD, NGN, etc.
@@ -783,16 +784,8 @@ export interface EventFormState {
   whatsapp?: string;
   website?: string;
   email?: string;
-  /**
-   * Whether there is anything to pay at the door.
-   *
-   * Replaces `price` and `currency`. The server has **no price field** and says
-   * why: *"paid events and ticketing are explicitly out of scope, and a price
-   * field would be the first half of a payment system."* So the amount a member
-   * typed was collected, shown back to them on the confirm step, and dropped —
-   * and an event advertised at £15 in the preview would have published as free.
-   */
-  isFree: boolean;
+  /** Free, or what one person pays and in which currency. */
+  cost: EntryCost;
   /**
    * Recurrence is a **separate contract** — `POST /community-life/events/series`
    * with its own occurrence model. `CreateEventRequest` has no recurrence field

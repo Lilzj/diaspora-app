@@ -29,13 +29,18 @@ const name = (file: string) => path.relative(SRC, file).replace(/\\/g, '/');
 /** Each screen that offers a payment, and the name it gives "the viewer owns this". */
 const OWNER: Record<string, string> = {
   'app/community-life/event/[id].tsx': 'isOrganiser',
+  'app/community-life/occurrence/[id].tsx': 'organiser',
   'app/housing/[id].tsx': 'isOwner',
   'app/marketplace/[id].tsx': 'canManage',
 };
 
+const OFFERS = /<(SubjectPaymentButton|EventEntryPayment)\b/;
+/** Draws the button for two screens, which know who is looking. */
+const SHARED = 'components/community/EventEntryPayment.tsx';
+
 it('knows every screen that offers a payment', () => {
   // A new payment button needs its owner check named here.
-  const payers = filesUnder(SRC).filter((file) => code(file).includes('<SubjectPaymentButton')).map(name);
+  const payers = filesUnder(SRC).filter((file) => OFFERS.test(code(file))).map(name).filter((file) => file !== SHARED);
 
   expect(payers.sort()).toEqual(Object.keys(OWNER).sort());
 });
@@ -49,7 +54,7 @@ describe.each(Object.entries(OWNER))('%s', (file, owner) => {
   });
 
   it(`draws no payment button when ${owner}`, () => {
-    const buttons = lines.flatMap((line, index) => (line.includes('<SubjectPaymentButton') ? [index] : []));
+    const buttons = lines.flatMap((line, index) => (OFFERS.test(line) ? [index] : []));
     expect(buttons.length).toBeGreaterThan(0);
 
     for (const index of buttons) {

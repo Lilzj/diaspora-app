@@ -90,14 +90,14 @@ export function ReviewDetailRow({
       <Text style={{ color: tokens.color.text.secondary }} className="text-sm font-semibold">
         {label}
       </Text>
-      <View className="flex-row items-center">
+      {/* A long name takes a second line. It ran on out of the card before (1 Jan 2027). */}
+      <View className="flex-1 flex-row items-center justify-end ml-4">
         {icon ? (
           <Icon name={icon as never} size="xs" tone="primary" style={{ marginRight: 6 }} />
         ) : null}
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-sm font-bold tracking-tight"
-          numberOfLines={1}
+          className="shrink text-sm font-bold tracking-tight text-right"
         >
           {value}
         </Text>

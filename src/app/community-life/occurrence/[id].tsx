@@ -21,17 +21,18 @@ import {
   CommunityStatusPanel,
   DetailRow,
   EmptyState,
+  EventEntryPayment,
   EventOrganiserUnchecked,
   InlineRefusal,
   PrimaryButton,
   SecondaryButton,
   Section,
-  entryCostWords,
   readableDate,
 } from '@/components/community';
 import { notCancelled } from '@/components/community/not-cancelled';
 import { pinnedFooter } from '@/components/community/pinned-footer';
 import { FinancialErrorInline } from '@/components/financial';
+import { entryCostWords } from '@/lib/community/entry-cost';
 import {
   useCancelRegistration,
   useCommunityAccess,
@@ -114,6 +115,7 @@ export default function OccurrenceScreen() {
 
   const isCancelled = occurrence?.status === 'Cancelled';
   const isPast = occurrence?.status === 'Completed';
+  const cost = occurrence?.isFree === undefined ? series : occurrence;
   const isStillToCome = occurrence !== null && new Date(occurrence.startsAt) > new Date();
   const showRegister = !isCancelled && !isPast && canRegister(registrationStatus);
   const showCancelRegistration = !isCancelled && canCancelRegistration(registrationStatus);
@@ -244,9 +246,9 @@ export default function OccurrenceScreen() {
                       : `${occurrence.registeredCount} registered`
                   }
                 />
-                {/* Only the series says. */}
-                {series ? (
-                  <DetailRow label="Cost" icon="cash-outline" value={entryCostWords(series.isFree)} />
+                {/* A date can cost something else than its series. An older server says it of the series alone. */}
+                {cost ? (
+                  <DetailRow label="Cost" icon="cash-outline" value={entryCostWords(cost)} />
                 ) : null}
               </Card>
             </Gutter>
@@ -257,6 +259,22 @@ export default function OccurrenceScreen() {
               <InlineRefusal
                 icon="list-outline"
                 reason="Every place for this date is taken. You can join the waiting list and Diaspora will tell you if one opens up."
+              />
+            </Gutter>
+          ) : null}
+
+          {/* Who organises it is known once the series is. Nobody pays themself. On a date that is over or
+              called off, whoever paid still finds their payment here. */}
+          {series && cost && !isOrganiserUnknown && !organiser.canManage ? (
+            <Gutter>
+              <EventEntryPayment
+                eventId={occurrence.occurrenceId}
+                title={occurrence.title}
+                price={cost.entryPrice}
+                currency={cost.entryCurrency}
+                payeeName={series.organizerName || 'the organiser'}
+                details={[{ label: 'Date', value: readableDate(occurrence.date) }]}
+                isWaiting={registrationStatus === 'Waitlisted'}
               />
             </Gutter>
           ) : null}

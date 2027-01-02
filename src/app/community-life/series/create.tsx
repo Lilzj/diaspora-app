@@ -35,6 +35,7 @@ import { useLocationStore } from '@/store/location';
 import type { RecurrenceRule } from '@/types/community-advanced';
 import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { FREE_ENTRY, entryCostProblem } from '@/lib/community/entry-cost';
 import { deviceTimeZone } from '@/lib/platform/event-timezone';
 import { Gutter } from '@/components/layout/gutter';
 
@@ -76,7 +77,7 @@ export default function CreateSeriesScreen() {
   const [endTime, setEndTime] = useState('20:00');
   const [areaName, setAreaName] = useState('');
   const [addressLine, setAddressLine] = useState('');
-  const [isFree, setIsFree] = useState(true);
+  const [cost, setCost] = useState(FREE_ENTRY);
   const [capacity, setCapacity] = useState('');
   const [recurrence, setRecurrence] = useState<RecurrenceRule>(EMPTY_RECURRENCE);
   const [showValidation, setShowValidation] = useState(false);
@@ -91,7 +92,7 @@ export default function CreateSeriesScreen() {
   ].filter(Boolean) as string[];
 
   const submit = (publish: boolean) => {
-    if (missing.length > 0) {
+    if (missing.length > 0 || entryCostProblem(cost)) {
       setShowValidation(true);
       return;
     }
@@ -100,7 +101,7 @@ export default function CreateSeriesScreen() {
       frequency: recurrence.frequency,
       organizationId: organizationId || undefined,
       category,
-      isFree,
+      isFree: cost.isFree,
     });
 
     create.mutate(
@@ -124,7 +125,7 @@ export default function CreateSeriesScreen() {
         areaName: areaName.trim(),
         addressLine: addressLine.trim(),
         organizationId: organizationId || undefined,
-        isFree,
+        cost,
         capacity: capacity.trim() ? Number(capacity) : undefined,
         publish,
       },
@@ -281,9 +282,11 @@ export default function CreateSeriesScreen() {
         <Gutter>
           <View className="mb-4">
             <EntryCostField
-              isFree={isFree}
-              onChange={setIsFree}
+              cost={cost}
+              onChange={setCost}
               labelClassName="text-xs font-bold text-content-primary mb-1"
+              isForOrganisation={Boolean(organizationId)}
+              isChecked={showValidation}
             />
           </View>
           {field('Places per date', capacity, setCapacity, {

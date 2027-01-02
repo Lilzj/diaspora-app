@@ -126,10 +126,10 @@ describe('community life owner edits', () => {
     });
 
     it('sends the words, the category and the places by themselves, in the wire spelling', async () => {
-      await save({ categoryKey: 'music', capacity: '120', isFree: false });
+      await save({ categoryKey: 'music', capacity: '120', cost: { isFree: false, price: '500', currency: 'MUR' } });
 
       expect(mock.history.patch.map(({ data }) => JSON.parse(data))).toEqual([
-        { isFree: false, baseRevision: 4 },
+        { isFree: false, entryPrice: 500, entryCurrency: 'MUR', baseRevision: 4 },
         { categoryKey: 'music', baseRevision: 4 },
       ]);
       expect(mock.history.put.map(({ data }) => JSON.parse(data))).toEqual([{ capacity: 120, baseRevision: 4 }]);

@@ -1,12 +1,13 @@
 // Community Life hooks: attendance. ./index.ts is the overview of the whole module.
 
 import { useMemo } from 'react';
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { joinRsvpsToEvents } from '@/lib/domain/my-rsvps';
 import * as gapApi from '@/lib/api/community-gap-api';
 import { communityGapKeys } from '@/lib/api/community-gap-api';
 import * as b12 from '@/lib/api/community-life-api';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
+import { financialKeys } from '@/lib/api/financial-api';
 import { shouldRetryQuery, toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import {
   acquireIdempotencyKey,
@@ -105,8 +106,14 @@ export function useSetRsvp() {
       // whole point of answering an RSVP. Without this the "Going to" screen
       // shows yesterday's commitments after somebody makes a new one.
       void queryClient.invalidateQueries({ queryKey: communityLifeKeys.myRsvpsAll() });
+      asksAgainWhoMayPay(queryClient, rsvp.eventId);
     },
   });
+}
+
+/** Who has a place may pay to come, so each answer changes that (1 Jan 2027). */
+function asksAgainWhoMayPay(queryClient: QueryClient, eventId: string | null | undefined) {
+  if (eventId) void queryClient.invalidateQueries({ queryKey: financialKeys.directPaymentQuote('Event', eventId) });
 }
 
 // ── Registration ─────────────────────────────────────────────────────────────
@@ -162,6 +169,7 @@ export function useRegisterForEvent() {
           queryKey: communityGapKeys.seriesOccurrences(registration.seriesId),
         });
       }
+      asksAgainWhoMayPay(queryClient, registration.occurrenceId ?? registration.eventId);
     },
   });
 }

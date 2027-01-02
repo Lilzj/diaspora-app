@@ -47,6 +47,8 @@ import type {
   MonetizationProduct,
   Money,
   MonetizationPurchase,
+  OrganizationTransaction,
+  OrganizationWallet,
   PayDirectlyRequest,
   PaymentIntent,
   PayoutDestination,
@@ -65,6 +67,7 @@ import type {
   SavedPaymentMethod,
   Subscription,
   SubscriptionPlan,
+  TakeOutRequest,
   Transaction,
   UpcomingCharge,
   Wallet,
@@ -109,6 +112,11 @@ export const financialKeys = {
     ['financial', 'payments', 'quote', subjectType, subjectId] as const,
   directPayment: (id: string) => ['financial', 'payments', 'direct', id] as const,
   receivedPayments: () => ['financial', 'payments', 'received'] as const,
+
+  /** Under `wallets()`, because a payment that is given back changes the organisation's as well. */
+  organizationWallet: (organizationId: string) => ['financial', 'wallets', 'organization', organizationId] as const,
+  organizationTransactions: (organizationId: string) =>
+    ['financial', 'wallets', 'organization', organizationId, 'transactions'] as const,
 
   catalog: (params?: CatalogParams) => ['financial', 'catalog', params ?? {}] as const,
   purchases: (status?: string) => ['financial', 'purchases', status ?? 'all'] as const,
@@ -371,6 +379,29 @@ export function requestRefund(paymentIntentId: string, request: CreateRefundRequ
 /** Takes back a request that nobody has answered. */
 export function withdrawRefundRequest(refundRequestId: string): Promise<RefundRequest> {
   return write<RefundRequest>('post', `/refund-requests/${refundRequestId}/withdraw`);
+}
+
+// ── What an organisation has (1 Jan 2027) ────────────────────────────────────
+
+/** What an organisation has, for the people who run it. Anybody else is told that there is nothing. */
+export function fetchOrganizationWallet(organizationId: string): Promise<OrganizationWallet> {
+  return read<OrganizationWallet>(`/organizations/${organizationId}/wallet`);
+}
+
+/**
+ * What changed it, newest first. Paged like the points history: `before` is inclusive, and
+ * `excludeIds` names what was shown at that instant.
+ */
+export function fetchOrganizationTransactions(
+  organizationId: string,
+  params: { before?: string; excludeIds?: string[]; pageSize?: number } = {}
+): Promise<OrganizationTransaction[]> {
+  return read<OrganizationTransaction[]>(`/organizations/${organizationId}/wallet/transactions`, params);
+}
+
+/** Moves money from an organisation's wallet into the caller's own. The same key moves it once. */
+export function takeOutOfOrganizationWallet(organizationId: string, request: TakeOutRequest): Promise<Transaction> {
+  return write<Transaction>('post', `/organizations/${organizationId}/wallet/take-out`, request);
 }
 
 // ── Catalogue, purchases and placements ──────────────────────────────────────

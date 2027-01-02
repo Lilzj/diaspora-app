@@ -24,7 +24,7 @@ const NAMES: Record<EventPart | 'photos', string> = {
   title: 'the title',
   summary: 'the summary',
   description: 'the description',
-  isFree: 'the price',
+  cost: 'the price',
   contact: 'the contact details',
   categoryKey: 'the category',
   capacity: 'the number of places',

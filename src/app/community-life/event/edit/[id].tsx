@@ -38,6 +38,7 @@ import { PagePhoto } from '@/components/PagePhoto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Gutter } from '@/components/layout/gutter';
+import { EntryCostField } from '@/components/community/EntryCostField';
 import { EventTimezoneCard, EventWhenFields } from '@/components/community/EventWhenFields';
 import { EventAddressFields, EventTownFields } from '@/components/community/EventWhereFields';
 import { useEventEdits, useEventOrganiser } from '@/hooks/community-life';
@@ -300,11 +301,11 @@ function EditEventForm({ eventId, opened }: { eventId: string; opened: EventWire
               </View>
             )}
 
-            <Toggle
-              label="Free to attend"
-              hint="Untick it if people pay to come, and say how in the description."
-              checked={form.isFree}
-              onToggle={() => change({ isFree: !form.isFree })}
+            <EntryCostField
+              cost={form.cost}
+              onChange={(cost) => change({ cost })}
+              labelClassName="text-sm font-semibold text-content-strong mb-2"
+              isForOrganisation={Boolean(event.organizationId)}
             />
 
             {seriesId ? null : (
@@ -490,31 +491,4 @@ function SectionLabel({ children, className = '' }: { children: React.ReactNode;
 
 function Hint({ children }: { children: React.ReactNode }) {
   return <Text className="text-xs text-content-muted mb-6 leading-relaxed">{children}</Text>;
-}
-
-function Toggle({
-  label,
-  hint,
-  checked,
-  onToggle,
-}: {
-  label: string;
-  hint?: string;
-  checked: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <Card
-      className="flex-row items-center justify-between mt-2"
-      accessibilityRole="switch"
-      accessibilityState={{ checked }}
-      onPress={onToggle}
-    >
-      <View className="flex-1 mr-3">
-        <Text className="text-sm font-bold text-content-primary">{label}</Text>
-        {hint ? <Text className="text-xs text-content-muted mt-0.5">{hint}</Text> : null}
-      </View>
-      <Icon name={checked ? 'checkbox' : 'square-outline'} size="sm" tone={checked ? 'selection-control' : 'muted'} />
-    </Card>
-  );
 }
