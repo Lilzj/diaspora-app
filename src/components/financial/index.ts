@@ -55,6 +55,7 @@ export type { PaymentSheetProps } from './PaymentSheet';
 
 export { QuickAction, QuickActionRow } from './QuickActions';
 export { AccessGate } from './AccessGate';
+export { StepUpSheet } from './StepUpSheet';
 
 export { DirectPaymentPanel, useReaderOfPayment } from './DirectPaymentPanel';
 

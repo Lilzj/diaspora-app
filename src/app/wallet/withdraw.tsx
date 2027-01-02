@@ -46,12 +46,14 @@ import {
   ReviewDetailRow,
   ReviewRow,
   StatusBanner,
+  StepUpSheet,
   WalletBalanceInline,
   useParsedAmount,
 } from '@/components/financial';
 import {
   useCanTransact,
   useCreateWithdrawal,
+  useStepUp,
   useCurrencies,
   useFinancialCapabilities,
   usePayoutAvailability,
@@ -157,6 +159,7 @@ export default function WithdrawScreen() {
   const limitsQuery = useWithdrawalLimits(currency);
   const destinationsQuery = usePayoutDestinations();
   const createWithdrawal = useCreateWithdrawal();
+  const stepUp = useStepUp();
 
   const [amountText, setAmountText] = useState('');
   const [destinationId, setDestinationId] = useState<string | null>(null);
@@ -258,12 +261,14 @@ export default function WithdrawScreen() {
           onPress: async () => {
             setError(null);
             try {
-              const withdrawal = await createWithdrawal.mutateAsync({
-                amount: toRequestAmount(amount),
-                currency: amount.currency,
-                destinationId: destination.destinationId,
-              });
-              setWithdrawalId(withdrawal.withdrawalId);
+              const withdrawal = await stepUp.run(() =>
+                createWithdrawal.mutateAsync({
+                  amount: toRequestAmount(amount),
+                  currency: amount.currency,
+                  destinationId: destination.destinationId,
+                })
+              );
+              if (withdrawal) setWithdrawalId(withdrawal.withdrawalId);
             } catch (cause) {
               setError(toFinancialError(cause, 'mutating'));
             }
@@ -271,7 +276,7 @@ export default function WithdrawScreen() {
         },
       ],
     });
-  }, [amount, destination, netAmount, fee, createWithdrawal, showAlert]);
+  }, [amount, destination, netAmount, fee, createWithdrawal, stepUp, showAlert]);
 
   // A capability report that did not arrive says nothing about withdrawals. A
   // failed one, or one held offline, used to read as `payoutsEnabled: false`, and
@@ -539,6 +544,7 @@ export default function WithdrawScreen() {
         />
       </Gutter>
     </KeyboardAvoidingView>
+      <StepUpSheet {...stepUp.sheet} />
     </SafeAreaView>
   );
 }

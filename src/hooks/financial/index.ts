@@ -29,4 +29,5 @@ export * from './organization-wallets';
 export * from './commerce';
 export * from './giving';
 export * from './payouts';
+export * from './step-up';
 export * from './deposits';
