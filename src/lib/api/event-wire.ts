@@ -139,6 +139,8 @@ export interface EventWire {
   /** Goes up with every change, which is how a save can tell that somebody else made one. */
   revision?: number;
   viewerRsvpStatus?: string | null;
+  /** Why nobody signs up for now. Null unless its organisation stands in the way. */
+  cannotRsvpReason?: string | null;
   viewCount?: number;
   createdAt?: string;
   [key: string]: unknown;
@@ -406,6 +408,7 @@ export function toEvent(wire: EventWire): Event {
     contact: (wire.contact ?? undefined) as Event['contact'],
     capacity: (wire.capacity ?? null) as Event['capacity'],
     rsvpStatus: toRsvpStatus(wire.viewerRsvpStatus),
+    cannotRsvpReason: wire.cannotRsvpReason ?? null,
     viewCount: wire.viewCount ?? 0,
     createdAt: wire.createdAt ?? '',
   } as Event;

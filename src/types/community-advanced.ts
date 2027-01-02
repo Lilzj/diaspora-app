@@ -199,6 +199,8 @@ export interface MembershipProgramme {
   countryCode?: string | null;
   /** The caller's own state against this programme. */
   myStatus: MembershipStatus;
+  /** Why nobody applies for now, in the server's words: the organisation is away. An older server leaves it out. */
+  cannotApplyReason?: string | null;
   myMembershipId?: string | null;
 }
 
@@ -432,6 +434,8 @@ export interface EventOccurrence {
   /** Server-decided. §51's "Event full". */
   isFull: boolean;
   myRegistration: RegistrationStatus;
+  /** Why nobody signs up for now, in the server's words: its organisation is away. An older server leaves it out. */
+  cannotRsvpReason?: string | null;
   /** True for the next scheduled occurrence, decided by the server. */
   isNext: boolean;
 }

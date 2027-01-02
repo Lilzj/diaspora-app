@@ -150,7 +150,10 @@ export default function MembershipApplyScreen() {
       availability={{ refusal }}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch }}
       footer={
-        tier ? (
+        tier && programme?.cannotApplyReason ? (
+          // What somebody wrote stays on the page, and the button comes back with the organisation.
+          <InlineRefusal reason={programme.cannotApplyReason} />
+        ) : tier ? (
           <View>
             {submit.isError ? (
               <View className="mb-3">

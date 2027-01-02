@@ -13,7 +13,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
 import { backOr } from '@/lib/platform/navigation';
-import { describeCapacity, describeDoor, rsvpActionLabel } from '@/lib/domain/event-capacity';
+import { describeCapacity, describeDoor } from '@/lib/domain/event-capacity';
 import { eventHost, eventHostOrgId, eventOrganiserUserId } from '@/lib/api/event-host';
 import { describeEventPrice } from '@/lib/api/event-wire';
 import { parseCapacity } from '@/lib/platform/event-capacity-prompt';
@@ -37,12 +37,11 @@ import { palettes, useTheme } from '@/design-system';
 import { useEffectRefresh } from '@/hooks/usePullToRefresh';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
-import { deleteEvent, fetchEvent } from '@/lib/api/community-life-api';
+import { deleteEvent, fetchEvent, refusalReason } from '@/lib/api/community-life-api';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { EventCommunityLink } from '@/components/EventCommunityLink';
-import { EventEntryPayment, EventOrganiserUnchecked } from '@/components/community';
+import { EventAnswer, EventEntryPayment, EventOrganiserUnchecked } from '@/components/community';
 import { Button } from '@/components/Button';
-import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { PagePhoto } from '@/components/PagePhoto';
@@ -415,9 +414,8 @@ export default function EventDetailScreen() {
     void submitCapacity(parsed);
   };
 
-  const handleRsvpChange = async (status: 'Going' | 'Interested') => {
+  const handleRsvpChange = async (newStatus: 'Going' | 'Interested' | null) => {
     const previous = rsvpStatus;
-    const newStatus = rsvpStatus === status ? null : status;
 
     // Optimistic, then reconciled against what the server actually stored — a
     // full event may answer `Waitlisted` rather than `Going`, and the member
@@ -457,6 +455,16 @@ export default function EventDetailScreen() {
       // organizer never received.
       setRsvpStatus(previous);
       console.error('Failed to update RSVP', err);
+
+      // It used to go back without a word (2 Jan 2027).
+      const reason = refusalReason(err);
+      showAlert({
+        type: 'question',
+        title: 'That did not save',
+        message: reason ?? 'Your answer could not be saved. Try again in a moment.',
+      });
+      // The server knows something this page does not: that its organisation went away, for one.
+      if (reason) void fetchEvent(String(id)).then(setEvent, () => undefined);
     }
   };
 
@@ -852,25 +860,12 @@ export default function EventDetailScreen() {
             </View>
           ) : null}
 
-          <View className="flex-row gap-3">
-            {[
-              // Remediation Wave A′: two options, because the platform has two.
-              // "Maybe" was a third button that could never be stored — the
-              // server's `RsvpStatus` has no such member, so tapping it recorded
-              // nothing while looking exactly like the other two.
-              { status: 'Going' as const, label: 'Going', icon: 'checkmark-circle' as const },
-              { status: 'Interested' as const, label: 'Interested', icon: 'star' as const }
-            ].map((option) => (
-              <Chip
-                key={option.status}
-                label={rsvpActionLabel(option.status, rsvpStatus, event.capacity)}
-                icon={option.icon}
-                selected={rsvpStatus === option.status}
-                onPress={() => handleRsvpChange(option.status)}
-                className="flex-1 justify-center"
-              />
-            ))}
-          </View>
+          <EventAnswer
+            answer={rsvpStatus}
+            capacity={event.capacity}
+            whyNot={event.cannotRsvpReason}
+            onChange={(next) => void handleRsvpChange(next)}
+          />
 
           {/* Paying to come, never offered to the organiser. The server takes money only from somebody who has a
               place. The payee is whoever is really paid, who need not be the person that fronts the event. */}
